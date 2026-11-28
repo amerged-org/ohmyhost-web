@@ -1412,4 +1412,25 @@ describe("signup attribution", () => {
       '<meta name="ohmyhost-signup-source" content="partner-a">',
     );
   });
+
+  it("embeds the pinned OpenAI oaiq contents_viewed conversion pixel on HTML pages", async () => {
+    const assets = new SiteAssetFixture();
+    for (const url of ["https://ohmyho.st/", "https://ohmyho.st/pricing"]) {
+      const response = await worker.fetch(new Request(url), { ASSETS: assets });
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      const csp = response.headers.get("content-security-policy") ?? "";
+      expect(html).toContain('pixelId:"SfPX2M62tCoHqKxz13wywr"');
+      expect(html).toContain(
+        'oaiq("measure","contents_viewed",{type:"contents"})',
+      );
+      expect(csp).toContain("https://bzrcdn.openai.com");
+      expect(csp).toContain("https://bzr.openai.com");
+      expect(csp.match(/script-src[^;]+/u)?.[0]).not.toContain("unsafe-inline");
+    }
+    const md = await worker.fetch(new Request("https://ohmyho.st/pricing.md"), {
+      ASSETS: assets,
+    });
+    expect(await md.text()).not.toContain("oaiq");
+  });
 });
