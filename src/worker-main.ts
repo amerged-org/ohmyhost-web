@@ -16,6 +16,8 @@ import { websiteIndexNowKey } from "./indexnow.js";
 // A shell-single-quoted assignment carries this value into the installer script.
 const SHELL_SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 const HOME = "https://ohmyho.st/";
+const OPENAI_CONVERSION_TAG =
+  '<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"SfPX2M62tCoHqKxz13wywr",debug:true});oaiq("measure","contents_viewed",{type:"contents"});</script>';
 /** Search and answer engines are welcome; the login and referral variants stay out of the index. */
 const ROBOTS = [
   "User-agent: *",
@@ -408,6 +410,10 @@ export default {
       if (attribution) documentText = loginLinks(documentText, attribution);
       if (document.type.startsWith("text/html")) {
         documentText = campaignLinks(documentText, campaign, attribution);
+        documentText = documentText.replace(
+          "</head>",
+          () => `${OPENAI_CONVERSION_TAG}</head>`,
+        );
         const hashes = [];
         for (const script of documentText.matchAll(
           /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gu,
@@ -422,7 +428,7 @@ export default {
         }
         headers.set(
           "content-security-policy",
-          `default-src 'none'; script-src 'self' https://www.googletagmanager.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+          `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://bzrcdn.openai.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://bzr.openai.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
         );
         if (source)
           documentText = documentText.replace("</head>", () =>
@@ -582,6 +588,8 @@ export default {
     if (type.startsWith("text/html")) {
       if (attribution) body = loginLinks(body, attribution);
       body = campaignLinks(body, campaign, attribution);
+      if (page !== "brand.html")
+        body = body.replace("</head>", () => `${OPENAI_CONVERSION_TAG}</head>`);
       const hashes: string[] = [];
       for (const script of body.matchAll(
         /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gu,
@@ -596,7 +604,7 @@ export default {
       }
       headers.set(
         "content-security-policy",
-        `default-src 'none'; script-src 'self' https://www.googletagmanager.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://bzrcdn.openai.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://bzr.openai.com; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       );
       headers.set(
         "link",
