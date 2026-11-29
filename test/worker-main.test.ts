@@ -1097,6 +1097,19 @@ describe("public entry and unassigned Free-host fallback", () => {
     );
   });
 
+  it.each([
+    ["GET", "/chatgpt-plugin"],
+    ["HEAD", "/chatgpt-plugin/?utm_source=example"],
+  ])("opens the official ChatGPT listing for %s %s", async (method, path) => {
+    const response = await worker.fetch(
+      new Request(`https://ohmyho.st${path}`, { method }),
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(
+      "https://chatgpt.com/plugins/plugin_asdk_app_6ac65badeff48191b585ba035bb78f6b",
+    );
+  });
+
   it("redirects bare and unassigned Free hosts to the fixed home without ticket or query", async () => {
     for (const method of ["GET", "HEAD"]) {
       const response = await worker.fetch(

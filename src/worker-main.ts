@@ -222,6 +222,13 @@ export default {
       return new Response(null, { status: 308, headers });
     }
     const withoutSlash = url.pathname.replace(/\/+$/u, "");
+    if (host === "ohmyho.st" && withoutSlash === "/chatgpt-plugin") {
+      headers.set(
+        "location",
+        "https://chatgpt.com/plugins/plugin_asdk_app_6ac65badeff48191b585ba035bb78f6b",
+      );
+      return new Response(null, { status: 302, headers });
+    }
     if (
       host === "ohmyho.st" &&
       withoutSlash &&
