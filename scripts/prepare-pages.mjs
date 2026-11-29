@@ -8,6 +8,7 @@ import TurndownService from "turndown";
 import { SITE_NAME, WEBSITE } from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
 import { startSiteAnalytics } from "../site/analytics.js";
+import { startConversionReceipt } from "../site/conversion-receipt.js";
 import {
   clientRelease,
   creditPricingRates,
@@ -142,6 +143,10 @@ const footerCss =
   ".footer-github:is(:hover,:focus-visible) img{opacity:1}" +
   ':root[data-theme="light"] .footer-github img{filter:brightness(0)}';
 const frameOverrides = navigationCss + contrastCss + footerCss;
+const receiptScript = `(${startConversionReceipt.toString()})(${appendPaidCampaign.toString()});`;
+const receiptScriptHash = createHash("sha256")
+  .update(receiptScript)
+  .digest("base64");
 if (!sharedCss) throw new Error("The approved design stylesheet is missing");
 await writeFile(
   `${directory}src/generated-site-frame.ts`,
@@ -151,6 +156,8 @@ await writeFile(
       `export const ACCOUNT_LINK = ${JSON.stringify(accountLink)};\n` +
       `export const SITE_ICON = ${JSON.stringify(await readFile(`${brandAssets}/favicon.svg`, "utf8"))};\n` +
       `export const PRIVACY_UI = ${JSON.stringify(privacyUi)};\n` +
+      `export const CONVERSION_RECEIPT_SCRIPT = ${JSON.stringify(receiptScript)};\n` +
+      `export const CONVERSION_RECEIPT_HASH = ${JSON.stringify(receiptScriptHash)};\n` +
       `export const SITE_SCRIPT = ${JSON.stringify(await readFile(`${directory}site/site-requests.js`, "utf8"))};\n` +
       `export const FIGURE_SCRIPT = ${JSON.stringify(await readFile(`${directory}site/figure-count.js`, "utf8"))};\n` +
       `export const OG_IMAGES: readonly string[] = ${JSON.stringify(await renderedOgSlugs())};\n`,

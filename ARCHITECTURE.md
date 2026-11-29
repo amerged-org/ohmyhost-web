@@ -46,7 +46,7 @@ only that committed file, so a build is deterministic and offline.
 | W004 | Implemented | The agent surface (`llms.txt`, `AGENTS.md`, the Skill pages and the MCP catalog) is served by this repository, generated from the platform inputs. |
 | W005 | Implemented | Client downloads, the project-address hostnames and the REST API stay with the platform.                                                           |
 
-| W006 | Implemented | Website and docs share the GA4 web stream G-C1PWJM238R and a versioned 180-day analytics preference; Google loads only after consent on the two public hosts, with explicit sanitized page views, consent-gated fixed-label login clicks and prompt-copy outcomes, and no advertising features; Accept/Edit opens a preference dialog and the only persistent control is a cookie icon in the footer. |
+| W006 | Implemented | Website and docs share GA4 stream G-C1PWJM238R for consented public page views and fixed-label acquisition actions. The website offers a separate signup and first-payment preference in cookie settings. Prior page analytics consent retains its original purpose. |
 | W007 | Implemented | An article illustration is an SVG beside its post (`content/<path>/figures/<name>.svg`), rendered by `node scripts/site-capture.mjs figures` into `public/images/<name>.png` with a source-hash manifest and served at `/images/<name>.png`. |
 | W008 | Implemented | Support means the customer's agent reports a bug, issue or feature request with MCP `feedback_submit` or CLI `feedback submit` and follows it with `feedback_status`; the footer links the docs Support page, and `/contact` stays for what an agent cannot report. |
 
@@ -104,6 +104,12 @@ Valid, bounded `utm_*` entry parameters follow known internal navigation links w
 cookie. The local `/login` redirect carries the validated referral source, literal
 `intent=signup` hint and recognized paid campaign labels to the portal. The website uses the same
 public campaign field allowlist for this handoff and its consented GA4 page views. The platform owns signup attribution.
+
+The production portal delivers confirmed events to an isolated `/analytics/conversion-receipt` iframe
+on ohmyho.st. The frame checks the parent origin, current conversion grant and grant timestamp before
+loading GA4. It sends a signup or the first paid subscription, without a portal page view. A random
+receipt ID suppresses duplicate submissions in that browser. The portal owns event verification,
+the payment amount and currency, and eligibility from the consent timestamp.
 
 The header holds the theme toggle, the “Start in 1 click” button centered on the homepage, and one
 44 px door-entry icon at the right edge named “Log in or sign up”. The icon links to the local `/login`

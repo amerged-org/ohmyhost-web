@@ -19,6 +19,7 @@ function browser(host = "ohmyho.st", initialCookie = "") {
     initialCookie ? [["omh_analytics", initialCookie]] : [],
   );
   const listeners = new Map<string, ((event?: unknown) => unknown)[]>();
+  const localEntries = new Map<string, string>();
   const scripts: Element[] = [];
   class Element {
     id = "";
@@ -115,6 +116,7 @@ function browser(host = "ohmyho.st", initialCookie = "") {
     history,
     URL,
     Date,
+    localStorage: { removeItem: (key: string) => localEntries.delete(key) },
     navigator: { clipboard: { writeText: async () => {} } },
     trackAcquisition: undefined as
       | undefined
@@ -175,6 +177,7 @@ function browser(host = "ohmyho.st", initialCookie = "") {
     navigations,
     prevented: () => prevented,
     nodes,
+    localEntries,
     cookies,
     scripts,
     click,
@@ -255,8 +258,12 @@ it("loads no Google code until explicit consent and stops after withdrawal", asy
   expect(b.scripts).toHaveLength(0);
   b.context.trackAcquisition?.("cta_click", { cta: "login" });
   expect(b.context.dataLayer).toHaveLength(0);
-  expect(b.nodes.get("omh-analytics-accept")?.textContent).toBe("Accept");
-  expect(b.nodes.get("omh-analytics-edit")?.textContent).toBe("Edit");
+  expect(b.nodes.get("omh-analytics-accept")?.textContent).toBe(
+    "Allow page analytics",
+  );
+  expect(b.nodes.get("omh-analytics-edit")?.textContent).toBe(
+    "Choose settings",
+  );
   expect(b.nodes.get("omh-analytics-settings")?.parentElement).toBe(b.footer());
   expect(b.nodes.get("omh-analytics-settings")?.textContent).toBe("");
   b.click("omh-analytics-edit");
@@ -431,6 +438,136 @@ it("never initializes on app, Dev, previews or with a legacy notice preference",
   const b = browser("ohmyho.st", "invalid");
   b.run();
   expect(b.scripts).toHaveLength(0);
+});
+
+it("preserves a prior page consent while asking separately about completions", () => {
+  const b = browser("ohmyho.st", "v1.granted");
+  b.run();
+  expect(b.scripts).toHaveLength(1);
+  expect(b.nodes.get("cookie-notice")?.hidden).toBe(false);
+  expect(b.cookies.has("omh_ga_conversions")).toBe(false);
+  expect(b.cookies.has("omh_ga_conversions_since")).toBe(false);
+  b.click("omh-analytics-edit");
+  expect(b.nodes.get("omh-analytics-toggle")?.checked).toBe(true);
+  const completions = b.nodes.get("omh-conversions-toggle");
+  if (!completions) throw new Error("Missing conversion preference");
+  expect(completions.checked).toBe(false);
+  completions.checked = true;
+  b.click("omh-cookie-close");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  expect(b.cookies.get("omh_analytics")).toBe("v1.granted");
+  expect(b.nodes.get("cookie-notice")?.hidden).toBe(true);
+  b.click("omh-analytics-settings");
+  expect(completions.checked).toBe(false);
+});
+
+it("saves independent conversion consent, and clears it and local receipts on withdrawal", () => {
+  const b = browser();
+  b.run();
+  b.click("omh-analytics-edit");
+  const completions = b.nodes.get("omh-conversions-toggle");
+  if (!completions) throw new Error("Missing conversion preference");
+  expect(completions.checked).toBe(false);
+  completions.checked = true;
+  b.click("omh-analytics-save");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.granted");
+  expect(b.cookies.get("omh_ga_conversions_since")).toMatch(/^\d{13}$/u);
+  expect(b.cookies.get("omh_analytics")).toBe("v1.denied");
+  expect(b.context.dataLayer).toHaveLength(0);
+  expect(b.scripts).toHaveLength(0);
+  b.localEntries.set("omh_conversion_receipts_v1", "recent");
+  b.cookies.set("_ga", "shared");
+  b.click("omh-analytics-settings");
+  expect(completions.checked).toBe(true);
+  b.click("omh-cookie-close");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.granted");
+  b.click("omh-analytics-settings");
+  b.click("omh-analytics-off");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  expect(b.cookies.get("omh_analytics")).toBe("v1.denied");
+  expect(b.cookies.has("omh_ga_conversions_since")).toBe(false);
+  expect(b.localEntries.size).toBe(0);
+  expect(b.cookies.has("_ga")).toBe(false);
+  expect(b.context.dataLayer).toHaveLength(0);
+});
+
+it("offers decline on the notice and never treats page analytics as permission for completions", () => {
+  const b = browser();
+  b.run();
+  b.click("omh-analytics-decline");
+  expect(b.cookies.get("omh_analytics")).toBe("v1.denied");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  expect(b.scripts).toHaveLength(0);
+  const pages = browser();
+  pages.run();
+  pages.click("omh-analytics-accept");
+  expect(pages.cookies.get("omh_analytics")).toBe("v1.granted");
+  expect(pages.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  const priorDenial = browser("ohmyho.st", "v1.denied");
+  priorDenial.run();
+  expect(priorDenial.nodes.get("cookie-notice")?.hidden).toBe(true);
+  expect(priorDenial.cookies.has("omh_ga_conversions")).toBe(false);
+});
+
+it("keeps shared GA cookies when only conversion consent is withdrawn", () => {
+  const b = browser("ohmyho.st", "v1.granted");
+  b.cookies.set("omh_ga_conversions", "v1.granted");
+  b.cookies.set("omh_ga_conversions_since", String(Date.now() - 1000));
+  b.cookies.set("_ga", "shared");
+  b.localEntries.set("omh_conversion_receipts_v1", "recent");
+  b.run();
+  b.click("omh-analytics-settings");
+  const completions = b.nodes.get("omh-conversions-toggle");
+  if (!completions) throw new Error("Missing conversion preference");
+  completions.checked = false;
+  b.click("omh-analytics-save");
+  expect(b.cookies.get("omh_analytics")).toBe("v1.granted");
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  expect(b.cookies.get("_ga")).toBe("shared");
+  expect(b.localEntries.size).toBe(0);
+  expect(b.reloads()).toBe(0);
+});
+
+it("keeps an uninterrupted conversion grant timestamp and starts a new one on regrant", () => {
+  const b = browser("ohmyho.st", "v1.granted");
+  const original = String(Date.now() - 10000);
+  b.cookies.set("omh_ga_conversions", "v1.granted");
+  b.cookies.set("omh_ga_conversions_since", original);
+  b.run();
+  b.click("omh-analytics-settings");
+  const pages = b.nodes.get("omh-analytics-toggle");
+  const completions = b.nodes.get("omh-conversions-toggle");
+  if (!pages || !completions) throw new Error("Missing purpose preferences");
+  pages.checked = false;
+  expect(completions.checked).toBe(true);
+  b.click("omh-analytics-save");
+  expect(b.cookies.get("omh_ga_conversions_since")).toBe(original);
+  b.click("omh-analytics-settings");
+  b.click("omh-analytics-off");
+  expect(b.cookies.has("omh_ga_conversions_since")).toBe(false);
+  b.click("omh-analytics-settings");
+  completions.checked = true;
+  b.click("omh-analytics-save");
+  expect(Number(b.cookies.get("omh_ga_conversions_since"))).toBeGreaterThan(
+    Number(original),
+  );
+});
+
+it("requires a new positive choice when the conversion grant timestamp is missing or invalid", () => {
+  for (const since of ["", "not-a-time", String(Date.now() + 86400000)]) {
+    const b = browser("ohmyho.st", "v1.granted");
+    b.cookies.set("omh_ga_conversions", "v1.granted");
+    b.localEntries.set("omh_conversion_receipts_v1", "stale");
+    if (since) b.cookies.set("omh_ga_conversions_since", since);
+    b.run();
+    expect(b.localEntries.size).toBe(0);
+    expect(b.nodes.get("cookie-notice")?.hidden).toBe(false);
+    b.click("omh-analytics-edit");
+    expect(b.nodes.get("omh-conversions-toggle")?.checked).toBe(false);
+    b.click("omh-cookie-close");
+    expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+    expect(b.cookies.has("omh_ga_conversions_since")).toBe(false);
+  }
 });
 
 it("dismisses settings without consent and keeps the icon in a replaced Docs footer", () => {

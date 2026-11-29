@@ -10,7 +10,11 @@ import {
 } from "./customer-entry.js";
 import { BRAND_ASSET_FILES } from "./brand-assets.js";
 import { appendPaidCampaign } from "./paid-campaign.js";
-import { SITE_ICON } from "./generated-site-frame.js";
+import {
+  CONVERSION_RECEIPT_HASH,
+  CONVERSION_RECEIPT_SCRIPT,
+  SITE_ICON,
+} from "./generated-site-frame.js";
 import { sitemapEntries, WEBSITE_PAGE_PATHS } from "./page-meta.js";
 import { editorialResponse, prefersMarkdown } from "./editorial-response.js";
 import { websiteIndexNowKey } from "./indexnow.js";
@@ -207,6 +211,20 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       headers.set("allow", "GET, HEAD");
       return new Response(null, { status: 405, headers });
+    }
+    if (
+      url.origin === "https://ohmyho.st" &&
+      url.pathname === "/analytics/conversion-receipt"
+    ) {
+      headers.set("x-robots-tag", "noindex, nofollow");
+      if (url.search) return new Response(null, { status: 404, headers });
+      headers.set("content-type", "text/html; charset=utf-8");
+      headers.set(
+        "content-security-policy",
+        `default-src 'none'; script-src 'sha256-${CONVERSION_RECEIPT_HASH}' https://www.googletagmanager.com; connect-src https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com; img-src https://www.google-analytics.com https://region1.google-analytics.com; base-uri 'none'; form-action 'none'; frame-ancestors https://app.ohmyho.st`,
+      );
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ohmyho.st</title></head><body><script>${CONVERSION_RECEIPT_SCRIPT}</script></body></html>`;
+      return new Response(request.method === "HEAD" ? null : html, { headers });
     }
     const sources = url.searchParams.getAll("r");
     const campaign = campaignParameters(url.searchParams);
