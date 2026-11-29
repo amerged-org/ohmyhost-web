@@ -109,7 +109,7 @@ The production portal delivers confirmed events to an isolated `/analytics/conve
 on ohmyho.st. The frame checks the parent origin, current conversion grant and grant timestamp before
 loading GA4. It sends a signup or the first paid subscription, without a portal page view. A random
 receipt ID suppresses duplicate submissions in that browser. The portal owns event verification,
-the payment amount and currency, and eligibility from the consent timestamp.
+the subscription amount before tax, its currency, and eligibility from the consent timestamp.
 
 The header holds the theme toggle, the “Start in 1 click” button centered on the homepage, and one
 44 px door-entry icon at the right edge named “Log in or sign up”. The icon links to the local `/login`

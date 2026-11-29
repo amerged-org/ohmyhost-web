@@ -6,8 +6,13 @@ export function startConversionReceipt(appendPaidCampaign) {
   if (location.href !== receiptUrl || globalThis.parent === globalThis || document.referrer) return;
   const granted = () => {
     const cookies = document.cookie.split(';').map(part => part.trim());
-    const since = cookies.find(part => part.startsWith('omh_ga_conversions_since='))?.split('=')[1] ?? '';
-    return cookies.includes('omh_ga_conversions=v1.granted') && /^\d{13}$/u.test(since) && Number(since) > 0 && Number(since) <= Date.now();
+    const single = name => {
+      const prefix = name + '=';
+      const matches = cookies.filter(part => part.startsWith(prefix));
+      return matches.length === 1 ? matches[0].slice(prefix.length) : '';
+    };
+    const since = single('omh_ga_conversions_since');
+    return single('omh_ga_conversions') === 'v1.granted' && /^\d{13}$/u.test(since) && Number(since) > 0 && Number(since) <= Date.now();
   };
   const reply = message => globalThis.parent.postMessage({ ...message, version: 1 }, parentOrigin);
   const receiptId = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;

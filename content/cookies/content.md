@@ -4,7 +4,7 @@ Effective date: September 24, 2026. Optional analytics choices updated November 
 
 ## Technical cookies and optional analytics
 
-You can choose two separate Google Analytics purposes. **Page analytics** measures public website and documentation visits and certain website actions. **Signup and first-payment analytics** lets us measure a confirmed signup and the first paid subscription payment against public campaign labels when available. A purchase event includes the amount paid, currency and a random transaction reference for deduplication. Google receives no names, email addresses, account IDs, payment-provider IDs or invoice numbers in these events.
+You can choose two separate Google Analytics purposes. **Page analytics** measures public website and documentation visits and certain website actions. **Signup and first-payment analytics** lets us measure a confirmed signup and the first paid subscription payment against public campaign labels when available. A purchase event includes the subscription amount before tax, currency and a random transaction reference for deduplication. Google receives no names, email addresses, account IDs, payment-provider IDs or invoice numbers in these events.
 
 Use **Choose settings** to enable either purpose and **Save preferences**. **Allow page analytics** enables page measurement only. **Decline both** and **Turn off all** leave both purposes off. Existing page analytics consent keeps its original scope. You can withdraw either choice through the cookie icon on [ohmyho.st](/) and continue to use the service. A new signup or payment choice takes effect from the time you grant it.
 

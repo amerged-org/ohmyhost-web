@@ -131,7 +131,7 @@ export function startSiteAnalytics(appendPaidCampaign) {
       return input;
     };
     const toggle = option('omh-analytics', 'Page analytics', 'Google Analytics measures website and documentation visits, login-link clicks and prompt copies.');
-    const conversions = option('omh-conversions', 'Signup and first-payment analytics', 'Share confirmed signups and first subscription payments with Google Analytics. Payments include the amount, currency and a random transaction reference. We include recognized campaign labels and exclude names, emails and account or billing IDs.');
+    const conversions = option('omh-conversions', 'Signup and first-payment analytics', 'Share confirmed signups and first subscription payments with Google Analytics. Payments include the subscription amount before tax, currency and a random transaction reference. We include recognized campaign labels and exclude names, emails and account or billing IDs.');
     const actions = document.createElement('div'); actions.className = 'omh-cookie-actions'; dialog.appendChild(actions);
     document.body.appendChild(dialog);
     const button = (parent, key, label, action) => {

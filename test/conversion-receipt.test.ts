@@ -163,6 +163,9 @@ it.each([
   "omh_ga_conversions=v1.denied",
   "omh_ga_conversions=v1.granted",
   "omh_ga_conversions=v1.granted; omh_ga_conversions_since=9999999999999",
+  grant + "; omh_ga_conversions=v1.denied",
+  "omh_ga_conversions=v1.denied; " + grant,
+  grant + "; omh_ga_conversions_since=1700000000000",
 ])(
   "loads no Google code without both a specific grant and valid grant time (%s)",
   async (cookie) => {
