@@ -9,6 +9,7 @@ import {
   documentationRedirect,
 } from "./customer-entry.js";
 import { BRAND_ASSET_FILES } from "./brand-assets.js";
+import { appendPaidCampaign } from "./paid-campaign.js";
 import { SITE_ICON } from "./generated-site-frame.js";
 import { sitemapEntries, WEBSITE_PAGE_PATHS } from "./page-meta.js";
 import { editorialResponse, prefersMarkdown } from "./editorial-response.js";
@@ -397,6 +398,7 @@ export default {
       const intents = url.searchParams.getAll("intent");
       if (intents.length === 1 && intents[0] === "signup")
         target.searchParams.set("intent", "signup");
+      appendPaidCampaign(url.searchParams, target.searchParams);
       headers.set("location", target.href);
       return new Response(null, { status: 302, headers });
     }

@@ -6,6 +6,8 @@ import { mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath, URL } from "node:url";
 import TurndownService from "turndown";
 import { SITE_NAME, WEBSITE } from "../src/site-identity.ts";
+import { appendPaidCampaign } from "../src/paid-campaign.ts";
+import { startSiteAnalytics } from "../site/analytics.js";
 import {
   clientRelease,
   creditPricingRates,
@@ -100,7 +102,7 @@ const fontCss = await readFile(`${directory}site/fonts.css`, "utf8");
 // The website affiliate tab links to the guide for both the flag bonus and referral rewards.
 // Customer-site powered-by flags and their attribution stay owned by the platform.
 const privacyUi =
-  `<style>${await readFile(`${directory}site/analytics.css`, "utf8")}</style><script>${await readFile(`${directory}site/analytics.js`, "utf8")}</script>` +
+  `<style>${await readFile(`${directory}site/analytics.css`, "utf8")}</style><script>(${startSiteAnalytics.toString()})(${appendPaidCampaign.toString()});</script>` +
   `${await readFile(`${directory}site/privacy-ui.html`, "utf8")}<script>${await readFile(`${directory}site/privacy-ui.js`, "utf8")}</script>` +
   (await readFile(`${directory}site/powered-by-flag.html`, "utf8"))
     .trim()

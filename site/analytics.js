@@ -1,30 +1,14 @@
 /* Shared, consent-gated analytics for the public website and Mintlify docs. */
-(() => {
+export function startSiteAnalytics(appendPaidCampaign) {
   if (!['ohmyho.st', 'docs.ohmyho.st'].includes(location.hostname) || globalThis.omhAnalytics) return;
   globalThis.omhAnalytics = true;
   const id = 'G-C1PWJM238R';
   const consent = () => document.cookie.split(';').map(v => v.trim()).find(v => v.startsWith('omh_analytics='))?.split('=')[1];
   const clean = value => { try { const url = new globalThis.URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin + url.pathname : ''; } catch { return ''; } };
-  const creativeLabels = new Set([
-    'vercel_supabase_alternative', 'keep_nextjs_leave_vercel', 'one_tiny_app_three_bills',
-    'publish_with_ohmyhost', 'supabase_just_for_postgres',
-  ]);
   // Rebuild the measurement URL from known public campaign labels. Never copy the raw query.
   const pageLocation = () => {
     const target = new globalThis.URL(location.origin + location.pathname);
-    const query = new globalThis.URL(location.href).searchParams;
-    const single = key => {
-      const entries = query.getAll(key);
-      return entries.length === 1 ? entries[0] : '';
-    };
-    const campaign = { utm_source: 'chatgpt', utm_medium: 'paid', utm_campaign: 'ohmyho_kampagne' };
-    if (!Object.entries(campaign).every(([key, value]) => single(key) === value)) return target.href;
-    for (const [key, value] of Object.entries(campaign)) target.searchParams.set(key, value);
-    const creative = single('utm_content');
-    if (creativeLabels.has(creative)) target.searchParams.set('utm_content', creative);
-    const campaignId = single('utm_id');
-    if (campaignId.length === 37 && /^cmpn_[a-f0-9]{32}$/u.test(campaignId)) target.searchParams.set('utm_id', campaignId);
-    if (single('utm_source_platform') === 'chatgpt_ads') target.searchParams.set('utm_source_platform', 'chatgpt_ads');
+    appendPaidCampaign(new globalThis.URL(location.href).searchParams, target.searchParams);
     return target.href;
   };
   let loaded = false, lastPage = '', granted = consent() === 'v1.granted', footerButton;
@@ -159,4 +143,4 @@
   globalThis.addEventListener('focus', sync);
   globalThis.setInterval(sync, 1000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-})();
+}

@@ -1318,6 +1318,58 @@ class SiteAssetFixture {
 }
 
 describe("signup attribution", () => {
+  it.each([
+    ["vercel_supabase_alternative", "stack_switchers"],
+    ["keep_nextjs_leave_vercel", "business_apps"],
+    ["one_tiny_app_three_bills", "indie_builders"],
+    ["publish_with_ohmyhost", "broad_control"],
+    ["supabase_just_for_postgres", ""],
+  ])(
+    "forwards public campaign labels through /login for %s",
+    async (creative, segment) => {
+      const expected = new URLSearchParams({
+        r: "partner-a",
+        intent: "signup",
+        utm_source: "chatgpt",
+        utm_medium: "paid",
+        utm_campaign: "ohmyho_kampagne",
+        utm_content: creative,
+        utm_source_platform: "chatgpt_ads",
+        utm_id: "cmpn_0123456789abcdef0123456789abcdef",
+      });
+      if (segment) expected.set("utm_term", segment);
+      const response = await worker.fetch(
+        new Request(
+          `https://ohmyho.st/login?${expected}&next=https://example.org&email=private&ad_id=private&oppref=private`,
+        ),
+      );
+      expect(response.status).toBe(302);
+      const target = new URL(response.headers.get("location") ?? "");
+      expect(target.origin + target.pathname).toBe(
+        "https://app.ohmyho.st/login",
+      );
+      expect(Object.fromEntries(target.searchParams)).toEqual(
+        Object.fromEntries(expected),
+      );
+      expect(response.headers.get("set-cookie") ?? "").not.toContain("utm");
+    },
+  );
+
+  it("drops unknown or ambiguous public campaign fields from the account handoff", async () => {
+    const root =
+      "https://ohmyho.st/login?utm_source=chatgpt&utm_medium=paid&utm_campaign=ohmyho_kampagne";
+    const response = await worker.fetch(
+      new Request(
+        root +
+          "&utm_content=private&utm_id=cmpn_bad&utm_term=indie_builders&utm_term=private&utm_source_platform=private&utm_secret=private",
+      ),
+    );
+    const target = new URL(response.headers.get("location") ?? "");
+    expect(target.search).toBe(
+      "?utm_source=chatgpt&utm_medium=paid&utm_campaign=ohmyho_kampagne",
+    );
+  });
+
   it("keeps referral and campaign labels on the website's account links", async () => {
     const assets = new SiteAssetFixture();
     const query = new URLSearchParams([

@@ -101,8 +101,9 @@ Any cookie, authorization header, referral or UTM query or Set-Cookie response k
 validators. Dynamic API, contact and login responses retain their existing policies.
 
 Valid, bounded `utm_*` entry parameters follow known internal navigation links without a website
-cookie. The local `/login` redirect forwards only a valid referral source and the literal
-`intent=signup` hint to the portal. The platform owns signup attribution.
+cookie. The local `/login` redirect carries the validated referral source, literal
+`intent=signup` hint and recognized paid campaign labels to the portal. The website uses the same
+public campaign field allowlist for this handoff and its consented GA4 page views. The platform owns signup attribution.
 
 The header holds the theme toggle, the “Start in 1 click” button centered on the homepage, and one
 44 px door-entry icon at the right edge named “Log in or sign up”. The icon links to the local `/login`

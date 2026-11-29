@@ -2,6 +2,17 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 
+// Exercise the exact inline script assembled for the browser by pages:prepare.
+const home = readFileSync(
+  new URL("../public/pages/home.html", import.meta.url),
+  "utf8",
+);
+const analyticsScript =
+  [...home.matchAll(/<script>([\s\S]*?)<\/script>/gu)].find((match) =>
+    match[1]?.includes("globalThis.omhAnalytics"),
+  )?.[1] ?? "";
+if (!analyticsScript) throw new Error("Missing website analytics script");
+
 function browser(host = "ohmyho.st", initialCookie = "") {
   const nodes = new Map<string, Element>();
   const cookies = new Map(
@@ -125,11 +136,7 @@ function browser(host = "ohmyho.st", initialCookie = "") {
       return 0;
     },
   };
-  const run = () =>
-    runInNewContext(
-      readFileSync(new URL("../site/analytics.js", import.meta.url), "utf8"),
-      context,
-    );
+  const run = () => runInNewContext(analyticsScript, context);
   const click = (id: string) => {
     const node = nodes.get(id);
     expect(node, id).toBeDefined();
@@ -366,6 +373,26 @@ it("keeps arbitrary or ambiguous campaign values out of measurement URLs", () =>
   });
   expect(JSON.stringify(b.context.dataLayer)).not.toContain("private");
 });
+
+it.each([
+  "stack_switchers",
+  "business_apps",
+  "indie_builders",
+  "broad_control",
+])(
+  "recognizes the public %s campaign experiment label after consent",
+  (segment) => {
+    const b = browser();
+    const measured = `https://ohmyho.st/?${paidCampaign}&utm_content=publish_with_ohmyhost&utm_term=${segment}`;
+    b.location.href = measured + "&email=private";
+    b.run();
+    expect(b.context.dataLayer).toHaveLength(0);
+    b.click("omh-analytics-accept");
+    const views = b.context.dataLayer.filter((row) => row[1] === "page_view");
+    expect(views).toHaveLength(1);
+    expect(views[0]?.[2]).toMatchObject({ page_location: measured });
+  },
+);
 
 it("uses shared consent on Docs and counts each route once including browser back", () => {
   const b = browser("docs.ohmyho.st", "v1.granted");
