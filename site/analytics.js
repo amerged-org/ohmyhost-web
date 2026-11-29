@@ -5,6 +5,28 @@
   const id = 'G-C1PWJM238R';
   const consent = () => document.cookie.split(';').map(v => v.trim()).find(v => v.startsWith('omh_analytics='))?.split('=')[1];
   const clean = value => { try { const url = new globalThis.URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin + url.pathname : ''; } catch { return ''; } };
+  const creativeLabels = new Set([
+    'vercel_supabase_alternative', 'keep_nextjs_leave_vercel', 'one_tiny_app_three_bills',
+    'publish_with_ohmyhost', 'supabase_just_for_postgres',
+  ]);
+  // Rebuild the measurement URL from known public campaign labels. Never copy the raw query.
+  const pageLocation = () => {
+    const target = new globalThis.URL(location.origin + location.pathname);
+    const query = new globalThis.URL(location.href).searchParams;
+    const single = key => {
+      const entries = query.getAll(key);
+      return entries.length === 1 ? entries[0] : '';
+    };
+    const campaign = { utm_source: 'chatgpt', utm_medium: 'paid', utm_campaign: 'ohmyho_kampagne' };
+    if (!Object.entries(campaign).every(([key, value]) => single(key) === value)) return target.href;
+    for (const [key, value] of Object.entries(campaign)) target.searchParams.set(key, value);
+    const creative = single('utm_content');
+    if (creativeLabels.has(creative)) target.searchParams.set('utm_content', creative);
+    const campaignId = single('utm_id');
+    if (campaignId.length === 37 && /^cmpn_[a-f0-9]{32}$/u.test(campaignId)) target.searchParams.set('utm_id', campaignId);
+    if (single('utm_source_platform') === 'chatgpt_ads') target.searchParams.set('utm_source_platform', 'chatgpt_ads');
+    return target.href;
+  };
   let loaded = false, lastPage = '', granted = consent() === 'v1.granted', footerButton;
   const placeSettings = () => {
     if (!footerButton) return;
@@ -36,8 +58,9 @@
     if (path === lastPage) return;
     const previous = lastPage || clean(document.referrer);
     lastPage = path;
-    tag('set', { page_location: path, page_referrer: previous });
-    tag('event', 'page_view', { send_to: id, page_location: path, page_title: document.title, page_referrer: previous });
+    const measured = pageLocation();
+    tag('set', { page_location: measured, page_referrer: previous });
+    tag('event', 'page_view', { send_to: id, page_location: measured, page_title: document.title, page_referrer: previous });
   };
   const start = () => {
     if (consent() !== 'v1.granted') return;
@@ -46,7 +69,7 @@
       loaded = true;
       tag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       tag('js', new Date());
-      tag('config', id, { send_page_view: false, page_location: location.origin + location.pathname, page_referrer: clean(document.referrer), cookie_domain: 'ohmyho.st', cookie_expires: 15552000, allow_google_signals: false, allow_ad_personalization_signals: false });
+      tag('config', id, { send_page_view: false, page_location: pageLocation(), page_referrer: clean(document.referrer), cookie_domain: 'ohmyho.st', cookie_expires: 15552000, allow_google_signals: false, allow_ad_personalization_signals: false });
       const script = document.createElement('script');
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;

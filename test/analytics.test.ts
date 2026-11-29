@@ -312,6 +312,61 @@ it("loads no Google code until explicit consent and stops after withdrawal", asy
   expect(events()).toHaveLength(5);
 });
 
+const paidCampaign =
+  "utm_source=chatgpt&utm_medium=paid&utm_campaign=ohmyho_kampagne";
+
+it.each([
+  "vercel_supabase_alternative",
+  "keep_nextjs_leave_vercel",
+  "one_tiny_app_three_bills",
+  "publish_with_ohmyhost",
+  "supabase_just_for_postgres",
+])(
+  "attributes one consented page view to the public %s creative",
+  (creative) => {
+    const b = browser();
+    const id = "cmpn_0123456789abcdef0123456789abcdef";
+    const measured = `https://ohmyho.st/?${paidCampaign}&utm_content=${creative}&utm_id=${id}&utm_source_platform=chatgpt_ads`;
+    b.location.href = `${measured}&utm_term=private%40example.org&oppref=private&ad_id=private&email=private#private`;
+    b.run();
+    expect(b.context.dataLayer).toHaveLength(0);
+    b.click("omh-analytics-accept");
+    b.history.replaceState(null, "", "/");
+    b.flush();
+    const config = b.context.dataLayer.find((row) => row[0] === "config");
+    expect(config?.[2]).toMatchObject({
+      send_page_view: false,
+      page_location: measured,
+    });
+    const views = b.context.dataLayer.filter((row) => row[1] === "page_view");
+    expect(views).toHaveLength(1);
+    expect(views[0]?.[2]).toMatchObject({
+      page_location: measured,
+      page_referrer: "https://example.com/",
+    });
+    expect(JSON.stringify(b.context.dataLayer)).not.toContain("private");
+  },
+);
+
+it("keeps arbitrary or ambiguous campaign values out of measurement URLs", () => {
+  const b = browser("ohmyho.st", "v1.granted");
+  b.location.href = `https://ohmyho.st/?${paidCampaign}&utm_content=private%40example.org&utm_id=private&utm_source_platform=private&utm_extra=private#private`;
+  b.run();
+  const views = () =>
+    b.context.dataLayer.filter((row) => row[1] === "page_view");
+  expect(views()[0]?.[2]).toMatchObject({
+    page_location: `https://ohmyho.st/?${paidCampaign}`,
+  });
+  b.location.href = `https://ohmyho.st/pricing?${paidCampaign}&utm_source=private&utm_content=one_tiny_app_three_bills`;
+  b.history.pushState(null, "", "/pricing");
+  b.flush();
+  expect(views()[1]?.[2]).toMatchObject({
+    page_location: "https://ohmyho.st/pricing",
+    page_referrer: "https://ohmyho.st/",
+  });
+  expect(JSON.stringify(b.context.dataLayer)).not.toContain("private");
+});
+
 it("uses shared consent on Docs and counts each route once including browser back", () => {
   const b = browser("docs.ohmyho.st", "v1.granted");
   b.run();

@@ -1,6 +1,6 @@
 # Privacy notice
 
-Effective date: September 24, 2026. Infrastructure disclosure updated October 30, 2026; AI service disclosure updated November 3, 2026.
+Effective date: September 24, 2026. Infrastructure disclosure updated October 30, 2026; AI service disclosure updated November 3, 2026. Website campaign measurement updated November 29, 2026.
 
 ## 1. Responsibility and contact
 
@@ -12,7 +12,7 @@ When a customer uses ohmyhost to process personal data in an application, the cu
 
 | Activity | Data | Purpose and legal basis |
 | --- | --- | --- |
-| Optional website and docs analytics | Page paths, referrer, browser/device and approximate location information, pseudonymous visitor/session identifiers, website login-link clicks and prompt-copy success or failure | Understand use of our public content with Google Analytics; only after consent, Article 6(1)(a) GDPR; withdraw through the footer cookie settings |
+| Optional website and docs analytics | Page paths, referrer, public ad campaign and creative labels, campaign ID, browser/device and approximate location information, pseudonymous visitor/session identifiers, website login-link clicks and prompt-copy success or failure | Understand use of our public content with Google Analytics; only after consent, Article 6(1)(a) GDPR; withdraw through the footer cookie settings |
 | Website delivery and security | Network address, request time, requested resource, browser/protocol information and necessary security events | Deliver pages, prevent abuse and diagnose faults; our legitimate interests in a secure, available service, Article 6(1)(f) GDPR |
 | Earlier interest registrations (closed) | Email address, submission time and the consent version accepted at the time | Registration closed when public signup opened: we collect no new registrations and only keep existing records until they expire; consent, Article 6(1)(a) |
 | Referral and signup source | The entry link’s r value and UTM campaign parameters, and the source associated with a verified signup | Remember the selected entry and administer configured referral eligibility; Article 6(1)(b) for requested benefits, and Article 6(1)(f) for proportionate acquisition analysis |
@@ -53,7 +53,7 @@ Restricted transfers require an applicable adequacy decision or another valid Ch
 
 ## 6. Retention
 
-Google Analytics user-level and event-level data are retained according to the Google Analytics property settings; standard aggregated reports have separate retention. The analytics choice and cookies last up to 180 days. Our login-link and prompt-copy events use fixed labels and do not include the prompt, account IDs, email, raw URLs or campaign values. A copied prompt or separate agent sign-in is not linked to a website visitor. We do not send account IDs, emails, API keys or URL query strings through our page-view measurement, and do not enable Google Signals or advertising personalization.
+Google Analytics user-level and event-level data are retained according to the Google Analytics property settings; standard aggregated reports have separate retention. The analytics choice and cookies last up to 180 days. The custom fields for login-link and prompt-copy events contain fixed action labels. A copied prompt or separate agent sign-in is not linked to a website visitor. After consent, page views from our paid ChatGPT ads can include the public campaign name and ID, source, medium, source platform and creative label. We rebuild the measured page URL from these campaign fields and omit other query parameters and fragments. Google Signals and advertising personalization are disabled.
 
 For service improvement, detailed Growth events are retained for up to {{ number growthRetention.detailedEventDays }} days and pseudonymous milestones and daily activity for up to {{ number growthRetention.milestoneDays }} days. Coarse daily cohort records are retained for up to {{ number growthRetention.cohortCalendarMonths }} calendar months. Access is limited to explicitly authorised platform operators; identifying a person requires separate permission. Raw Growth records are not exported to third parties. When Growth data is deleted, a minimal suppression digest may remain while a source can replay the deleted record, to prevent its restoration. This does not change the separate retention of account, billing or security records.
 
