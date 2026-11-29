@@ -198,6 +198,10 @@ it("submits one consented signup with clean context and public campaign values",
   expect(
     f.calls.filter((call) => call[0] === "event").map((call) => call[1]),
   ).toEqual(["sign_up"]);
+  expect(f.calls.find((call) => call[0] === "event")?.[2]).toMatchObject({
+    acquisition_creative: "publish_with_ohmyhost",
+    acquisition_context: "broad_control",
+  });
   expect(JSON.stringify(f.calls)).not.toMatch(/private|7406c7fa/u);
   expect(f.records.at(-1)).toEqual([
     {
@@ -222,6 +226,8 @@ it("records a positive first purchase with only approved financial fields and an
     value: 19.75,
     currency: "EUR",
     invoice_id: "private",
+    acquisition_creative: "one_tiny_app_three_bills",
+    acquisition_context: "indie_builders",
     email: "private",
     callback: portal + "/private",
   };
@@ -231,11 +237,16 @@ it("records a positive first purchase with only approved financial fields and an
   expect(sent).toHaveLength(1);
   expect(sent[0]?.[1]).toBe("purchase");
   expect(sent[0]?.[2]).toMatchObject({
+    acquisition_creative: "one_tiny_app_three_bills",
+    acquisition_context: "indie_builders",
     value: 19.75,
     currency: "EUR",
     transaction_id: id,
     items: [{ item_id: "subscription", quantity: 1, price: 19.75 }],
   });
+  expect(f.calls.find((call) => call[0] === "config")?.[2]).not.toHaveProperty(
+    "campaign_source",
+  );
   expect(JSON.stringify(f.calls)).not.toContain("private");
   for (const change of [
     { value: 0 },
@@ -247,6 +258,22 @@ it("records a positive first purchase with only approved financial fields and an
     expect(await invalid.send({ ...purchase, ...change })).toBe("invalid");
     expect(invalid.scripts).toHaveLength(0);
   }
+});
+
+it("omits unverified purchase cohorts and disregards purchase-session UTMs for acquisition", async () => {
+  const f = await frame();
+  await f.send({
+    ...receipt,
+    event: "purchase",
+    value: 12,
+    currency: "USD",
+    acquisition_creative: "private@example.test",
+    acquisition_context: "other",
+  });
+  const fields = f.calls.find((call) => call[0] === "event")?.[2];
+  expect(fields).not.toHaveProperty("acquisition_creative");
+  expect(fields).not.toHaveProperty("acquisition_context");
+  expect(JSON.stringify(f.calls)).not.toContain("private");
 });
 
 it("does not claim failed loads or enqueue conversions after withdrawal", async () => {

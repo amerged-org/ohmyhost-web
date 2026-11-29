@@ -2,6 +2,7 @@
 export function appendPaidCampaign(
   source: URLSearchParams,
   target: URLSearchParams,
+  scope: "campaign" | "cohort" = "campaign",
 ): void {
   const single = (key: string) => {
     const values = source.getAll(key);
@@ -12,9 +13,13 @@ export function appendPaidCampaign(
     utm_medium: "paid",
     utm_campaign: "ohmyho_kampagne",
   };
-  if (!Object.entries(campaign).every(([key, value]) => single(key) === value))
-    return;
-  for (const [key, value] of Object.entries(campaign)) target.set(key, value);
+  if (scope === "campaign") {
+    if (
+      !Object.entries(campaign).every(([key, value]) => single(key) === value)
+    )
+      return;
+    for (const [key, value] of Object.entries(campaign)) target.set(key, value);
+  }
   const labels = {
     utm_content: [
       "vercel_supabase_alternative",
@@ -34,6 +39,7 @@ export function appendPaidCampaign(
     const value = single(key);
     if (value && allowed.includes(value)) target.set(key, value);
   }
+  if (scope === "cohort") return;
   const campaignId = single("utm_id");
   if (campaignId?.length === 37 && /^cmpn_[a-f0-9]{32}$/u.test(campaignId))
     target.set("utm_id", campaignId);

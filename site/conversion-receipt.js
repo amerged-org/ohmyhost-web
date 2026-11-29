@@ -33,6 +33,19 @@ export function startConversionReceipt(appendPaidCampaign) {
     return Object.fromEntries(Array.from(safe, ([key, value]) => [fields[key], value]));
   }
 
+  function cohortFields(message, signupCampaign) {
+    const raw = new globalThis.URLSearchParams(), safe = new globalThis.URLSearchParams();
+    const creative = signupCampaign.campaign_content ?? message.acquisition_creative;
+    const context = signupCampaign.campaign_term ?? message.acquisition_context;
+    if (typeof creative === 'string' && creative.length <= 64) raw.set('utm_content', creative);
+    if (typeof context === 'string' && context.length <= 64) raw.set('utm_term', context);
+    appendPaidCampaign(raw, safe, 'cohort');
+    const fields = {};
+    if (safe.has('utm_content')) fields.acquisition_creative = safe.get('utm_content');
+    if (safe.has('utm_term')) fields.acquisition_context = safe.get('utm_term');
+    return fields;
+  }
+
   function loadTag() {
     return new Promise(resolve => {
       const script = document.createElement('script');
@@ -66,12 +79,13 @@ export function startConversionReceipt(appendPaidCampaign) {
       globalThis.localStorage.setItem(key, JSON.stringify(ledger));
       tag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
       tag('js', new Date());
+      const signupCampaign = message.event === 'sign_up' ? campaignConfig(message.campaign) : {};
       tag('config', stream, {
         send_page_view: false, page_location: receiptUrl, page_referrer: '', page_title: 'ohmyho.st',
         cookie_domain: 'ohmyho.st', cookie_expires: 15552000, allow_google_signals: false,
-        allow_ad_personalization_signals: false, ...campaignConfig(message.campaign),
+        allow_ad_personalization_signals: false, ...signupCampaign,
       });
-      const fields = { send_to: stream, page_location: receiptUrl, page_referrer: '', page_title: 'ohmyho.st' };
+      const fields = { send_to: stream, page_location: receiptUrl, page_referrer: '', page_title: 'ohmyho.st', ...cohortFields(message, signupCampaign) };
       if (message.event === 'purchase') Object.assign(fields, {
         transaction_id: message.receipt_id, value: message.value, currency: message.currency,
         items: [{ item_id: 'subscription', price: message.value, quantity: 1 }],
