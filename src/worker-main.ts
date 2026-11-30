@@ -25,23 +25,8 @@ const SHELL_SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 const HOME = "https://ohmyho.st/";
 const OPENAI_CONVERSION_TAG =
   '<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"SfPX2M62tCoHqKxz13wywr",debug:true});oaiq("measure","contents_viewed",{type:"contents"});</script>';
-/** Search and answer engines are welcome; the login and referral variants stay out of the index. */
 const ROBOTS = [
   "User-agent: *",
-  "Allow: /",
-  "Disallow: /login",
-  "Disallow: /*?r=",
-  "",
-  ...[
-    "GPTBot",
-    "OAI-SearchBot",
-    "ChatGPT-User",
-    "ClaudeBot",
-    "anthropic-ai",
-    "Claude-SearchBot",
-    "PerplexityBot",
-    "Google-Extended",
-  ].map((agent) => `User-agent: ${agent}`),
   "Allow: /",
   "",
   "Sitemap: https://ohmyho.st/sitemap.xml",
