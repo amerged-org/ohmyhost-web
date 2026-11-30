@@ -35,6 +35,7 @@ export const OG_IMAGES: readonly string[] = [
   "blog-run-your-own-container-jobs",
   "blog-six-things-that-break-when-a-vibe-coded-app-meets-production",
   "blog-supabase-vs-vercel-do-you-need-both",
+  "blog-vibe-coding-study-2027",
   "blog-what-vercel-supabase-resend-cost-for-five-side-projects",
   "changelog",
   "contact",
