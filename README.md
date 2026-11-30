@@ -61,6 +61,13 @@ modification date for substantive changes. Existing articles may be improved tog
 5. After publication, verify the live article and the revised older pages, including their links,
    author byline and Markdown representation.
 
+To schedule an article, set its published status and use a full UTC timestamp such as
+`2026-12-23T17:00:00Z` for `published`. Deploy the reviewed article before that time. The
+Worker opens the article, Markdown, cover, blog index and sitemap on the first request at or
+after its release. To delay a related paragraph until another publication is available,
+enclose it on separate lines in `<!-- publish-at: 2026-12-23T17:15:00Z -->` and
+`<!-- end-publish-at -->`.
+
 The link pass is part of each publication or meaningful update; it is independent of content
 generation and does not automatically rewrite prose or create links.
 

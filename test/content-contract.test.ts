@@ -1,3 +1,4 @@
+import { releaseMarkdown } from "../src/publication.js";
 import { existsSync } from "node:fs";
 
 import { SKILL_RESOURCES } from "../src/generated-skills.js";
@@ -209,7 +210,8 @@ it("keeps every editorial page inside the words, numbers and sources contract", 
       (skill) => `/skills/${skill.skillName}/${skill.relativePath}`,
     ),
   );
-  for (const [path, markdown] of Object.entries(DOCUMENTATION)) {
+  for (const [path, source] of Object.entries(DOCUMENTATION)) {
+    const markdown = releaseMarkdown(source, Number.POSITIVE_INFINITY);
     if (path.endsWith(".md") || path === "/login") continue;
     const html = customerDocument(path)?.text ?? "";
     if (LEGAL.test(path)) continue;

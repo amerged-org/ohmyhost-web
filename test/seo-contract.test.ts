@@ -1,13 +1,17 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
-import { expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { schemaDate } from "../src/site-identity.js";
 
 import { DOCUMENTATION, customerDocument } from "../src/customer-entry.js";
 import { PAGE_META, pageMeta } from "../src/page-meta.js";
 import { footerColumnsHtml } from "../src/site-links.js";
 import worker from "../src/worker-main.js";
+
+// These contracts inspect every compiled article in its published state.
+beforeAll(() => vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2100, 0, 1)));
+afterAll(() => vi.restoreAllMocks());
 
 const publicDir = new URL("../public/", import.meta.url);
 

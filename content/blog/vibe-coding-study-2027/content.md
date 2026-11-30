@@ -19,3 +19,7 @@ In an early trial, METR randomly allowed or disallowed AI tools on issues that e
 Consider a team paying for a tool that routes equipment requests to a manager. In one scenario for 2027, the team builds and hosts a small internal app for that job. Any savings depend on which subscriptions or seats it can cancel and how much it spends on hosting, access controls, support and repairs. A telling measure would be how many teams retire the paid tool after the replacement has been in regular use.
 
 The report sets out several ways these workflows could develop in 2027 and the evidence that would help distinguish them. For a concrete example of the checks between a working preview and a live application, see our [guide to reviewing a vibe-coded app before launch](/blog/six-things-that-break-when-a-vibe-coded-app-meets-production).
+
+<!-- publish-at: 2026-12-23T17:00:00Z -->
+[Read the findings on when a team can replace a SaaS subscription](/blog/vibe-coding-2027-evidence-and-outlook).
+<!-- end-publish-at -->

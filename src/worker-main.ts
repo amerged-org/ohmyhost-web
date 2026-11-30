@@ -18,6 +18,7 @@ import {
 } from "./generated-site-frame.js";
 import { sitemapEntries, WEBSITE_PAGE_PATHS } from "./page-meta.js";
 import { editorialResponse, prefersMarkdown } from "./editorial-response.js";
+import { isUnreleased, publicationCacheSeconds } from "./publication.js";
 import { websiteIndexNowKey } from "./indexnow.js";
 // A shell-single-quoted assignment carries this value into the installer script.
 const SHELL_SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
@@ -198,6 +199,9 @@ export default {
     });
     if (!ownHost || !["https:", "http:"].includes(url.protocol))
       return new Response(null, { status: 404, headers });
+    const asOf = Date.now();
+    if (url.origin === "https://ohmyho.st" && isUnreleased(url.pathname, asOf))
+      return new Response(null, { status: 404, headers });
     if (url.origin === "https://ohmyho.st") {
       const answered = await siteRequestResponse(request, env?.CONTROL_API);
       if (answered) {
@@ -285,7 +289,7 @@ export default {
       url.pathname === "/docs.md" ||
       url.pathname === "/docs" ||
       url.pathname.startsWith("/docs/") ||
-      customerDocument(url.pathname)?.type.startsWith("text/html");
+      customerDocument(url.pathname, asOf)?.type.startsWith("text/html");
     if (
       host === "ohmyho.st" &&
       url.protocol === "https:" &&
@@ -412,11 +416,16 @@ export default {
     }
     if (url.pathname === "/sitemap.xml") {
       headers.set("content-type", "application/xml; charset=utf-8");
-      headers.set("cache-control", "public, max-age=3600");
+      headers.set(
+        "cache-control",
+        `public, max-age=${publicationCacheSeconds(asOf, 3600)}`,
+      );
       return new Response(
         request.method === "HEAD"
           ? null
-          : `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapEntries()
+          : `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapEntries(
+              asOf,
+            )
               .map(
                 ({ path, lastmod }) =>
                   `<url><loc>https://ohmyho.st${path}</loc><lastmod>${lastmod}</lastmod></url>`,
@@ -446,7 +455,7 @@ export default {
       wantsMarkdown && WEBSITE_PAGE_PATHS.has(url.pathname)
         ? `${url.pathname}.md`
         : url.pathname;
-    const document = customerDocument(documentPath);
+    const document = customerDocument(documentPath, asOf);
     if (document) {
       let documentText = document.text;
       if (attribution) documentText = loginLinks(documentText, attribution);
@@ -491,7 +500,13 @@ export default {
         ? documentPath.slice(0, -3)
         : documentPath;
       if (WEBSITE_PAGE_PATHS.has(canonicalPath))
-        return editorialResponse(request, documentText, headers, canonicalPath);
+        return editorialResponse(
+          request,
+          documentText,
+          headers,
+          canonicalPath,
+          asOf,
+        );
       if (document.type.startsWith("text/markdown"))
         headers.set("x-robots-tag", "noindex, follow");
       return new Response(request.method === "HEAD" ? null : documentText, {

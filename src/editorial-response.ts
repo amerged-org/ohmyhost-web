@@ -1,3 +1,4 @@
+import { publicationCacheSeconds } from "./publication.js";
 import { isIndexablePage } from "./page-meta.js";
 import { SITE_ORIGIN } from "./site-identity.js";
 
@@ -7,11 +8,12 @@ export async function editorialResponse(
   body: string,
   headers: Headers,
   canonicalPath: string,
+  asOf = Number.POSITIVE_INFINITY,
 ): Promise<Response> {
   const url = new URL(request.url);
   headers.set(
     "x-robots-tag",
-    isIndexablePage(url.pathname) ? "index, follow" : "noindex, follow",
+    isIndexablePage(url.pathname, asOf) ? "index, follow" : "noindex, follow",
   );
   const markdown = headers.get("content-type")?.startsWith("text/markdown");
   if (markdown)
@@ -34,7 +36,7 @@ export async function editorialResponse(
       "cache-control",
       navigation && !markdown
         ? "private, no-cache"
-        : "public, max-age=0, s-maxage=300, must-revalidate",
+        : `public, max-age=0, s-maxage=${publicationCacheSeconds(asOf, 300)}, must-revalidate`,
     );
     const digest = new Uint8Array(
       await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),

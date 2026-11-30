@@ -1,5 +1,6 @@
 import type { PageKind } from "./content/types.js";
 import { BLOG_POSTS, CONTENT_PAGE_LIST } from "./pages/index.js";
+import { isUnreleased, visibleBlogPosts } from "./publication.js";
 
 /** Head metadata and schema kind for one route; one entry per HTML page the site serves. */
 export interface PageMeta {
@@ -187,9 +188,16 @@ export const PAGE_META: Record<string, PageMeta> = {
   ),
 };
 
-export function pageMeta(path: string): PageMeta {
+export function pageMeta(
+  path: string,
+  asOf = Number.POSITIVE_INFINITY,
+): PageMeta {
   const meta = PAGE_META[path];
   if (!meta) throw new Error(`Page metadata missing: ${path}`);
+  if (path === "/blog" && Number.isFinite(asOf)) {
+    const modified = visibleBlogPosts(asOf)[0]?.modified ?? SITE_MODIFIED;
+    return { ...meta, modified };
+  }
   return meta;
 }
 
@@ -230,10 +238,23 @@ const INDEXABLE_PATHS = new Set([
   ),
 ]);
 
-export function isIndexablePage(path: string): boolean {
-  return INDEXABLE_PATHS.has(path);
+export function isIndexablePage(
+  path: string,
+  asOf = Number.POSITIVE_INFINITY,
+): boolean {
+  return INDEXABLE_PATHS.has(path) && !isUnreleased(path, asOf);
 }
 
-export function sitemapEntries(): Array<{ path: string; lastmod: string }> {
-  return WEBSITE_PAGES.filter(({ path }) => isIndexablePage(path));
+export function sitemapEntries(
+  asOf = Number.POSITIVE_INFINITY,
+): Array<{ path: string; lastmod: string }> {
+  return WEBSITE_PAGES.filter(({ path }) => isIndexablePage(path, asOf)).map(
+    (entry) =>
+      entry.path === "/blog"
+        ? {
+            ...entry,
+            lastmod: pageMeta(entry.path, asOf).modified.slice(0, 10),
+          }
+        : entry,
+  );
 }
