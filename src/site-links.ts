@@ -12,7 +12,7 @@ export const SITE_LINKS: readonly SiteLinkGroup[] = [
     heading: "product",
     links: [
       ["Log in", "/login"],
-      ["Pricing", "/pricing"],
+      ["Pricing details", "/pricing"],
       ["Stack", "/#stack"],
       ["Export", "/#export"],
       ["Changelog", "/changelog"],
