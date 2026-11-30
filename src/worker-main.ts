@@ -346,7 +346,9 @@ export default {
         { status: asset.status, headers },
       );
     }
+    const studyPdf = url.pathname === "/research/vibe-coding-study-2027.pdf";
     if (
+      studyPdf ||
       url.pathname === "/review/2026-10-08/ohmyhost-review.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v2.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v3.mp4"
@@ -369,15 +371,27 @@ export default {
       );
       for (const [name, value] of headers) response.headers.set(name, value);
       if (response.ok || response.status === 304) {
-        response.headers.set("content-type", "video/mp4");
-        response.headers.set(
-          "cache-control",
-          "public, max-age=31536000, immutable",
-        );
-        response.headers.set(
-          "content-security-policy",
-          "default-src 'none'; media-src 'self'; base-uri 'none'; frame-ancestors 'none'",
-        );
+        if (studyPdf) {
+          response.headers.set("content-type", "application/pdf");
+          response.headers.set(
+            "content-disposition",
+            'attachment; filename="vibe-coding-study-2027.pdf"',
+          );
+          response.headers.set(
+            "cache-control",
+            "public, max-age=0, must-revalidate",
+          );
+        } else {
+          response.headers.set("content-type", "video/mp4");
+          response.headers.set(
+            "cache-control",
+            "public, max-age=31536000, immutable",
+          );
+          response.headers.set(
+            "content-security-policy",
+            "default-src 'none'; media-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+          );
+        }
       }
       return response;
     }

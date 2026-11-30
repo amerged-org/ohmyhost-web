@@ -30,7 +30,9 @@ describe("public entry and unassigned Free-host fallback", () => {
             ? "!.well-known/openai-apps-challenge"
             : entry.name === "review"
               ? "!review/2026-10-08/ohmyhost-review.mp4"
-              : `!${entry.name}/**`,
+              : entry.name === "research"
+                ? "!research/vibe-coding-study-2027.pdf"
+                : `!${entry.name}/**`,
         );
     expect(assetRules).not.toContain("!.well-known/**");
     const assets = new SiteAssetFixture();
@@ -679,6 +681,39 @@ describe("public entry and unassigned Free-host fallback", () => {
         path,
       ).toBe(404);
     expect(requests).toHaveLength(3);
+  });
+
+  it("serves the research PDF and its download filename for GET and HEAD", async () => {
+    const url = "https://ohmyho.st/research/vibe-coding-study-2027.pdf";
+    const file = await readFile(
+      new URL("../public/research/vibe-coding-study-2027.pdf", import.meta.url),
+    );
+    expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+    const assets = {
+      fetch: async (request: Request) => {
+        expect(request.url).toBe(url);
+        return new Response(
+          request.method === "HEAD" ? null : new Uint8Array(file),
+          {
+            headers: { "content-length": String(file.length) },
+          },
+        );
+      },
+    };
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(new Request(url, { method }), {
+        ASSETS: assets,
+      });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/pdf");
+      expect(response.headers.get("content-disposition")).toBe(
+        'attachment; filename="vibe-coding-study-2027.pdf"',
+      );
+      expect(response.headers.get("content-length")).toBe(String(file.length));
+      expect(Buffer.from(await response.arrayBuffer())).toEqual(
+        method === "GET" ? file : Buffer.alloc(0),
+      );
+    }
   });
 
   it("serves the original reviewed MP4 and preserves the asset response without forwarding credentials", async () => {

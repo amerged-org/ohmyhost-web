@@ -15,6 +15,8 @@
 !shots/**
 !.well-known/
 !.well-known/openai-apps-challenge
+!research/
+!research/vibe-coding-study-2027.pdf
 !review/
 !review/2026-10-08/
 !review/2026-10-08/ohmyhost-review.mp4
