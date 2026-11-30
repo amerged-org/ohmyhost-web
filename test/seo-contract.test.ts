@@ -527,7 +527,7 @@ it("gives the homepage search description the free alternative intent and the un
     "<title>ohmyhost — Vercel, Supabase &amp; Resend alternative, free plan</title>",
   );
   expect(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u)?.[1]).toBe(
-    '<span class="thin">Vercel, Supabase &amp; Resend.</span><br>One alternative from $10/month.',
+    '<span class="thin">Cloud for</span> Small Software',
   );
   expect(html).toContain('<link rel="canonical" href="https://ohmyho.st/">');
   expect(html).not.toMatch(/<meta name="robots" content="[^"]*noindex/u);

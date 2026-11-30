@@ -58,11 +58,10 @@ await writeFile(
   `${directory}src/generated-mcp-tools.json`,
   `${JSON.stringify(mcpTools(), null, 2)}\n`,
 );
-const { number, priceLine, priceWorkload, scenarioUsd } = await import(
+const { number, priceLine, priceWorkload } = await import(
   "../src/content/format.ts"
 );
-const { SCENARIOS, WORKLOADS } = await import("../src/content/sources.ts");
-const stackPrice = scenarioUsd(SCENARIOS.threeSubscriptions);
+const { WORKLOADS } = await import("../src/content/sources.ts");
 const smallAppCredits = Math.round(
   priceWorkload(WORKLOADS.smallApp).microcredits / 1_000_000,
 );
@@ -307,12 +306,6 @@ for (const [name, digest] of Object.entries(templates)) {
       /(?<![\w@:/.-])(?<!Powered by )ohmyho\.st(?![\w/.-])/gu,
       SITE_NAME,
     );
-  if (name === "home") {
-    // Owner-requested homepage lead keeps the website's domain spelling.
-    const lead = `Their three Pro plans total $${stackPrice}/month. ohmyhost brings hosting, Postgres and email into one balance. Start with one prompt in your coding agent.`;
-    if (!html.includes(lead)) throw new Error("Homepage lead boundary missing");
-    html = html.replace(lead, () => lead.replace("ohmyhost", "ohmyho.st"));
-  }
   // The domain remains an alternate name, while every public schema uses the primary brand.
   if (name === "home")
     html = html.replace(
@@ -452,14 +445,16 @@ function applyApprovedHomepageChanges(html) {
     "<span>© 2026 ohmyho.st</span>\n    <span>Made in the EU</span>":
       "<span>© 2026 ohmyho.st — Made in Europe</span>",
 
-    "Built it with <b>Claude Code, Cursor, Codex or Lovable</b>? Paste one prompt. Your agent deploys it — skip Vercel, Resend and Supabase.": `Their three Pro plans total $${stackPrice}/month. ohmyho.st brings hosting, Postgres and email into one balance. Start with one prompt in your coding agent.`,
+    "Built it with <b>Claude Code, Cursor, Codex or Lovable</b>? Paste one prompt. Your agent deploys it — skip Vercel, Resend and Supabase.":
+      "An all-in-one hosting alternative to AWS, Azure, Vercel, Supabase, and Resend. Ship tools for yourself or your team with built-in Postgres and email.",
 
     "header{text-align:center;padding:80px 0 0}":
       "header{text-align:center;padding:48px 0 0}",
     "h1{font-size:clamp(44px,9vw,80px)": "h1{font-size:clamp(36px,7.2vw,64px)",
     ".art{margin:40px auto 0;max-width:900px;width:100%}":
       ".art{margin:40px auto 0;max-width:855px;width:95%}",
-    '<span class="thin">Ten dollars.</span><br>Host your vibe-coded apps.': `<span class="thin">Vercel, Supabase &amp; Resend.</span><br>One alternative from $${plans.paidUsd}/month.`,
+    '<span class="thin">Ten dollars.</span><br>Host your vibe-coded apps.':
+      '<span class="thin">Cloud for</span> Small Software',
     "<title>Hosting for vibe-coded apps — $10/mo for all your projects, not per project | ohmyho.st</title>": `<title>${seoTitle}</title><meta name="description" content="${seoDescription}">`,
     '"logo": "https://ohmyho.st/logo.png",':
       '"logo": "https://ohmyho.st/logo.png", "alternateName": "ohmyhost", "legalName": "Amerged B.V.", "identifier": {"@type":"PropertyValue","propertyID":"KVK","value":"42154221"}, "contactPoint": {"@type":"ContactPoint","contactType":"Customer support","url":"https://ohmyho.st/contact"},',
