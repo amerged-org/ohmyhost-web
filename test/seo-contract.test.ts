@@ -243,18 +243,9 @@ it("serves crawler, cache and transport metadata", async () => {
     new Request("https://ohmyho.st/robots.txt"),
   );
   const rules = await robots.text();
-  expect(rules).toContain(
-    "User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /*?r=\n",
+  expect(rules).toBe(
+    "User-agent: *\nAllow: /\n\nSitemap: https://ohmyho.st/sitemap.xml\n",
   );
-  for (const agent of [
-    "GPTBot",
-    "ClaudeBot",
-    "anthropic-ai",
-    "PerplexityBot",
-    "OAI-SearchBot",
-  ])
-    expect(rules).toContain(`User-agent: ${agent}\n`);
-  expect(rules).toContain("Sitemap: https://ohmyho.st/sitemap.xml\n");
   expect(robots.headers.get("cache-control")).toBe("public, max-age=3600");
   const sitemap = await worker.fetch(
     new Request("https://ohmyho.st/sitemap.xml"),
