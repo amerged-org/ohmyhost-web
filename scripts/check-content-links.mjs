@@ -37,6 +37,7 @@ const workerTargets = new Set([
   "/robots.txt",
   "/sitemap.xml",
   "/0.sh",
+  "/research/vibe-coding-study-2027.pdf",
 ]);
 const brandTargets = new Set(
   BRAND_ASSET_FILES.map((file) => `/brand/assets/${file}`),

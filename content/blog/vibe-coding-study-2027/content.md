@@ -4,7 +4,7 @@ By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · November 30, 2
 
 How far can someone get by describing software in plain language? This English report from ohmyho.st reviews public research on who builds that way, how long it takes to get a first version working, and where people spend time checking or changing the result.
 
-[Download the Vibe Coding Study for 2027 (PDF)](https://github.com/amerged-org/ohmyhost-web/releases/download/vibe-coding-study-2027-v1.1/vibe-coding-study-2027.pdf)
+[Download the Vibe Coding Study for 2027 (PDF)](https://ohmyho.st/research/vibe-coding-study-2027.pdf)
 
 ## Who is using it?
 
