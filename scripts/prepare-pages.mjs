@@ -135,7 +135,7 @@ nav .r{gap:8px}
 nav .r>.btn{min-width:0;min-height:44px;padding:9px 16px;font-size:13.5px}
 nav:has(#navcopy){position:relative}
 nav .r>#navcopy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
-@media(max-width:760px){
+@media(max-width:760px),(hover:none) and (pointer:coarse){
   #themer{display:none}
   :root[data-theme="light"]{color-scheme:light}
   :root[data-theme="dark"]{color-scheme:dark}

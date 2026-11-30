@@ -111,8 +111,9 @@ receipt ID suppresses duplicate submissions in that browser. The portal owns eve
 the subscription amount before tax, its currency, and eligibility from the consent timestamp.
 
 The homepage header centers “Start in 1 click” and places a 44 px door-entry icon named “Log in
-or sign up” at the right edge. At widths up to 760 px the website follows the device's color scheme
-and hides the theme switch. Desktop visitors can switch themes on the homepage and brand page.
+or sign up” at the right edge. At widths up to 760 px and on devices with a coarse primary pointer
+and no hover, the website follows the device's color scheme and hides the theme switch. On larger
+desktop screens visitors can switch themes on the homepage and brand page.
 The icon links to the local `/login`
 redirect, whose portal page offers sign-in and account creation; the header carries no text login or
 sign-up buttons. Editorial pages keep “Copy prompt” and the same icon at the right.

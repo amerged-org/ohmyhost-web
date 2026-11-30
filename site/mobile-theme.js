@@ -1,5 +1,5 @@
 (() => {
-  const mobile = matchMedia("(max-width: 760px)");
+  const mobile = matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)");
   const light = matchMedia("(prefers-color-scheme: light)");
   const root = document.documentElement;
   const chromeColor = document.querySelector('meta[name="theme-color"]');

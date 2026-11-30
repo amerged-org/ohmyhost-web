@@ -11,8 +11,13 @@ it("follows the mobile system theme and restores the desktop selection after res
   runInNewContext(MOBILE_THEME_SCRIPT, {
     document: { documentElement: root, querySelector: () => themeColor },
     localStorage: { theme: "dark" },
-    matchMedia: (query: string) =>
-      query.includes("width") ? mobileViewport : systemLight,
+    matchMedia: (query: string) => {
+      if (query === "(prefers-color-scheme: light)") return systemLight;
+      expect(query).toBe(
+        "(max-width: 760px), (hover: none) and (pointer: coarse)",
+      );
+      return mobileViewport;
+    },
   });
   expect(root.dataset.theme).toBe("light");
   expect(themeColor.content).toBe("#ffffff");
