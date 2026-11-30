@@ -9,7 +9,7 @@ import {
   type PageMeta,
 } from "./page-meta.js";
 import { OG_IMAGES } from "./generated-site-frame.js";
-import { BLOG_POSTS } from "./pages/index.js";
+import { visibleBlogPosts } from "./publication.js";
 
 /** The page's rendered social card when one exists, else the declared or site-wide image. */
 export function ogImagePath(path: string, meta: PageMeta): string {
@@ -111,6 +111,7 @@ export function jsonLdGraph(
   path: string,
   meta: PageMeta,
   markdown: string,
+  asOf = Number.POSITIVE_INFINITY,
 ): object[] {
   const url = `${SITE_ORIGIN}${path}`;
   const image = `${SITE_ORIGIN}${ogImagePath(path, meta)}`;
@@ -222,7 +223,7 @@ export function jsonLdGraph(
       "@id": `${url}#blog`,
       name: meta.title,
       publisher: { "@id": ORGANIZATION_ID },
-      blogPost: BLOG_POSTS.map((post) => ({
+      blogPost: visibleBlogPosts(asOf).map((post) => ({
         "@type": "BlogPosting",
         "@id": `${SITE_ORIGIN}${post.path}#article`,
         headline: post.title,
@@ -249,6 +250,7 @@ export function headTags(
   path: string,
   meta: PageMeta,
   markdown: string,
+  asOf = Number.POSITIVE_INFINITY,
 ): string {
   const url = `${SITE_ORIGIN}${path}`;
   const image = `${SITE_ORIGIN}${ogImagePath(path, meta)}`;
@@ -287,7 +289,7 @@ export function headTags(
     );
   const graph = JSON.stringify({
     "@context": "https://schema.org",
-    "@graph": jsonLdGraph(path, meta, markdown),
+    "@graph": jsonLdGraph(path, meta, markdown, asOf),
   }).replaceAll("<", "\\u003c");
   tags.push(`<script type="application/ld+json">${graph}</script>`);
   return tags.join("");

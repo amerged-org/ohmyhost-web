@@ -1,9 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import worker from "../src/worker-main.js";
 import { PAGE_META } from "../src/page-meta.js";
 import { schemaDate, WEBSITE } from "../src/site-identity.js";
 import { longDate } from "../src/pages/index.js";
+
+// These contracts inspect every compiled article in its published state.
+beforeAll(() => vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2100, 0, 1)));
+afterAll(() => vi.restoreAllMocks());
 
 const assets = {
   async fetch(request: Request) {
@@ -173,8 +177,8 @@ it("defines the same website on the homepage and emits dated article metadata wi
         expect(article[field]).toMatch(
           /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u,
         );
-      expect(article.datePublished.slice(0, 10)).toBe(
-        PAGE_META[path]?.published,
+      expect(article.datePublished).toBe(
+        schemaDate(PAGE_META[path]?.published ?? ""),
       );
     }
   }
