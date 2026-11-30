@@ -1,13 +1,13 @@
 {
-  "title": "Deploy a Bolt.new export: host your Bolt app — ohmyhost",
-  "description": "Exported from Bolt.new? Connect GitHub or push the ZIP, paste one prompt, and your agent recreates the .env, deploys to Dev and promotes to Prod on ohmyhost.",
+  "title": "Deploy a Bolt.new export: host your Bolt app — OhMyHost",
+  "description": "Exported from Bolt.new? Connect GitHub or push the ZIP, paste one prompt, and your agent recreates the .env, deploys to Dev and promotes to Prod on OhMyHost.",
   "kind": "howto",
   "status": "published",
   "crumb": "From Bolt",
   "social": {
     "image": "/og/from-bolt.png",
-    "alt": "ohmyhost. An alternative home for your Bolt app. Bring your exported app and prepare it for deployment.",
-    "title": "ohmyhost — An alternative home for your Bolt app",
+    "alt": "OhMyHost. An alternative home for your Bolt app. Bring your exported app and prepare it for deployment.",
+    "title": "OhMyHost — An alternative home for your Bolt app",
     "description": "Bring your exported app and prepare it for deployment."
   },
   "modified": "2026-10-25"

@@ -1,6 +1,7 @@
 /** Shared identity for the homepage and every editorial page. */
 export const SITE_ORIGIN = "https://ohmyho.st";
-export const SITE_NAME = "ohmyhost";
+export const SITE_NAME = "OhMyHost";
+export const SITE_WORDMARK = "OhMy<i>Host</i>";
 export const WEBSITE = {
   "@type": "WebSite",
   "@id": `${SITE_ORIGIN}/#website`,

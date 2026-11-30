@@ -1,13 +1,13 @@
 {
-  "title": "Deploy a Claude Code app in one prompt — ohmyhost",
+  "title": "Deploy a Claude Code app in one prompt — OhMyHost",
   "description": "Deploy a local or cloud Claude Code project with ohmyho.st. Sign in with a browser link and code, save your source and verify the deployed app in Live Preview.",
   "kind": "howto",
   "status": "published",
   "crumb": "Claude Code",
   "social": {
     "image": "/og/for-claude-code.png",
-    "alt": "ohmyhost. Your Claude Code hosting workflow. Sign in, deploy and open a live preview.",
-    "title": "ohmyhost — Your Claude Code hosting workflow",
+    "alt": "OhMyHost. Your Claude Code hosting workflow. Sign in, deploy and open a live preview.",
+    "title": "OhMyHost — Your Claude Code hosting workflow",
     "description": "Sign in from your computer or cloud session, deploy a supported app and open a live preview."
   },
   "modified": "2026-11-22"

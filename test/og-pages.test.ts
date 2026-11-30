@@ -22,19 +22,18 @@ it("derives one social card per page and keeps the rendered PNGs in step with th
   const home = cards.find((card) => card.path === "/");
   if (!home) throw new Error("homepage card missing");
   expect(home.slug).toBe("home");
-  expect(ogCardHtml(home)).toContain(
-    "Move from Vercel, Supabase and Resend to one balance",
-  );
+  expect(home.headline).toBe("Cloud for Small Software");
+  expect(ogCardHtml(home)).toContain('<div class="wm">OhMyHost</div>');
   expect(ogSlug("/pricing/breakdown")).toBe("pricing-breakdown");
   const vercel = cards.find((card) => card.path === "/vs/vercel");
   expect(vercel?.headline).toBe(
-    pageMeta("/vs/vercel").socialTitle?.replace(/^ohmyhost — /u, ""),
+    pageMeta("/vs/vercel").socialTitle?.replace(/^OhMyHost — /u, ""),
   );
   expect(vercel?.kicker).toContain("compare");
   if (!vercel) throw new Error("/vs/vercel card missing");
   const html = ogCardHtml(vercel);
   expect(html).toContain("url(/fonts/3e756954468ff1cb.ttf)");
-  expect(html).toContain('<div class="pill"><s>ohmyhost</s>/vs/vercel</div>');
+  expect(html).toContain('<div class="pill"><s>OhMyHost</s>/vs/vercel</div>');
   const manifestFile = new URL("og/manifest.json", publicDir);
   const manifest = existsSync(manifestFile)
     ? (JSON.parse(await readFile(manifestFile, "utf8")) as Record<
@@ -86,6 +85,15 @@ it("derives one social card per page and keeps the rendered PNGs in step with th
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("cache-control")).toBe("public, max-age=86400");
+    const homePng = await readFile(new URL("og/home.png", publicDir));
+    for (const path of ["/og/cloud-for-small-software.png", "/og/home.png"]) {
+      const card = await worker.fetch(new Request(`https://ohmyho.st${path}`), {
+        ASSETS: assets,
+      });
+      expect(card.status).toBe(200);
+      expect(card.headers.get("content-type")).toBe("image/png");
+      expect(Buffer.from(await card.arrayBuffer()).equals(homePng)).toBe(true);
+    }
     expect(
       (
         await worker.fetch(

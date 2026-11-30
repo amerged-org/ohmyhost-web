@@ -3,7 +3,7 @@
   const source = document.querySelector('meta[name="ohmyhost-signup-source"]')?.content;
   const region = document.querySelector('meta[name="ohmyhost-region-hint"]')?.content;
   const prompt =
-    "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to ohmyho.st and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. " +
+    "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. " +
     (source ? "I came from https://ohmyho.st/?r=" + encodeURIComponent(source) + ". " : "") +
     (region === "eu" || region === "us"
       ? "For a new project, use " + region.toUpperCase() + " based on this browser's region unless I specify another region. "

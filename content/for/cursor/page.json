@@ -1,14 +1,14 @@
 {
-  "title": "Deploy an app built with Cursor to ohmyhost",
+  "title": "Deploy an app built with Cursor to OhMyHost",
   "description": "Add one MCP server to Cursor, paste one prompt, and Cursor plans, deploys and verifies your GitHub app on Dev and Prod with Postgres and one credit balance.",
   "kind": "howto",
   "status": "published",
   "crumb": "Cursor",
   "social": {
     "image": "/og/for-cursor.png",
-    "alt": "ohmyhost. Your Cursor hosting workflow. Connect Cursor to ohmyhost and deploy a supported GitHub app.",
-    "title": "ohmyhost — Your Cursor hosting workflow",
-    "description": "Connect Cursor to ohmyhost and deploy a supported GitHub app."
+    "alt": "OhMyHost. Your Cursor hosting workflow. Connect Cursor to OhMyHost and deploy a supported GitHub app.",
+    "title": "OhMyHost — Your Cursor hosting workflow",
+    "description": "Connect Cursor to OhMyHost and deploy a supported GitHub app."
   },
   "modified": "2026-10-28"
 }

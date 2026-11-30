@@ -5,7 +5,7 @@ export type SiteLinkGroup = {
 };
 
 export const FOOTER_GITHUB_LINK =
-  '<a class="footer-github" href="https://github.com/amerged-org/ohmyhost" rel="noopener"><img src="/logos/github.svg" alt="ohmyhost on GitHub" width="18" height="18" loading="lazy"></a>';
+  '<a class="footer-github" href="https://github.com/amerged-org/ohmyhost" rel="noopener"><img src="/logos/github.svg" alt="OhMyHost on GitHub" width="18" height="18" loading="lazy"></a>';
 
 export const SITE_LINKS: readonly SiteLinkGroup[] = [
   {

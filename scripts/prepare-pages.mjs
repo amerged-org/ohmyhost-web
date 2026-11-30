@@ -5,7 +5,13 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath, URL } from "node:url";
 import TurndownService from "turndown";
-import { SITE_NAME, WEBSITE } from "../src/site-identity.ts";
+import {
+  HOME_DESCRIPTION,
+  HOME_IMAGE_ALT,
+  HOME_IMAGE_PATH,
+  HOME_TITLE,
+} from "../src/home-positioning.ts";
+import { SITE_NAME, SITE_WORDMARK, WEBSITE } from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
 import { startSiteAnalytics } from "../site/analytics.js";
 import { startConversionReceipt } from "../site/conversion-receipt.js";
@@ -110,6 +116,10 @@ const privacyUi =
   `<script>${await readFile(`${directory}site/affiliate-flag.js`, "utf8")}</script>`;
 const approvedHome = await readFile(`${directory}site/home.html`, "utf8");
 const sharedCss = approvedHome.match(/<style>([\s\S]*?)<\/style>/u)?.[1];
+const mobileThemeScript = await readFile(
+  `${directory}site/mobile-theme.js`,
+  "utf8",
+);
 const contrastCss =
   ".mark i,.eyebrow,.fcol .fh,.fbot{color:var(--muted-foreground)}footer .fslogan{opacity:1!important}";
 const accountLink =
@@ -125,13 +135,22 @@ nav .r{gap:8px}
 nav .r>.btn{min-width:0;min-height:44px;padding:9px 16px;font-size:13.5px}
 nav:has(#navcopy){position:relative}
 nav .r>#navcopy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+@media(max-width:760px){
+  #themer{display:none}
+  :root[data-theme="light"]{color-scheme:light}
+  :root[data-theme="dark"]{color-scheme:dark}
+  :root[data-theme="light"] nav .mark img{filter:brightness(0)}
+}
 @media(max-width:480px){
-  nav:has(.nav-door){height:auto;flex-wrap:wrap;row-gap:4px;padding-block:6px}
-  nav:has(#navcopy) .r{width:100%;margin-left:0;display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
-  nav .r>#navcopy{position:static;transform:none}
-  nav .r>.themer{justify-self:start}
-  nav .r>.nav-door{justify-self:end}
+  nav:has(.nav-door){height:66px;flex-wrap:nowrap;gap:8px;padding-block:0}
+  nav .fbrandrow{gap:6px}
+  nav .fbrandrow .ohm{width:18px;height:18px;flex-basis:18px}
+  nav .fbrandrow .mark{font-size:13px}
   nav .r>.btn{padding-inline:12px}
+}
+@media(max-width:389px){
+  #top>.wrap{padding-inline:12px}
+  nav .r>#navcopy .ohm{display:none}
 }
 @media(max-width:360px){nav a[href="https://docs.ohmyho.st/"]{display:none}}
 `;
@@ -152,6 +171,7 @@ await writeFile(
   await format(
     "// Generated from the approved template and site request assets.\n" +
       `export const SITE_CSS = ${JSON.stringify(fontCss + sharedCss + frameOverrides)};\n` +
+      `export const MOBILE_THEME_SCRIPT = ${JSON.stringify(mobileThemeScript)};\n` +
       `export const ACCOUNT_LINK = ${JSON.stringify(accountLink)};\n` +
       `export const SITE_ICON = ${JSON.stringify(await readFile(`${brandAssets}/favicon.svg`, "utf8"))};\n` +
       `export const PRIVACY_UI = ${JSON.stringify(privacyUi)};\n` +
@@ -168,6 +188,7 @@ for (const [name, digest] of Object.entries(templates)) {
   if (createHash("sha256").update(original).digest("hex") !== digest)
     throw new Error(`The supplied ${name} template was changed`);
   let html = original
+    .replace("</head>", `<script>${mobileThemeScript}</script></head>`)
     .replace(
       /<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>/gu,
       "",
@@ -213,7 +234,7 @@ for (const [name, digest] of Object.entries(templates)) {
       .replaceAll("omh deploy", "ohmyhost project status --help");
     html = html.replaceAll(
       "Read https://ohmyho.st/llms.txt and set up hosting for this repo on ohmyho.st: create the project, provision Postgres, add the domain and deploy. Ask me only if you need a decision.",
-      "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to ohmyhost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.",
+      "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.",
     );
     html = html.replace(
       "</body>",
@@ -295,13 +316,16 @@ for (const [name, digest] of Object.entries(templates)) {
     .replaceAll('href="/docs/mcp"', 'href="https://docs.ohmyho.st/agents/mcp"')
     .replaceAll('href="/docs/cli"', 'href="https://docs.ohmyho.st/cli"')
     .replaceAll('href="/docs"', 'href="https://docs.ohmyho.st/"');
-  // Owner-approved 2026-11-16: spell the website brand ohmyhost. Keep the supplied design
-  // templates immutable, real hostnames intact and the platform's existing flag label literal.
+  // Apply the public brand to the approved templates while preserving hostnames and the flag label.
   html = html
     .replaceAll("ohmyho.st (ohmyhost)", SITE_NAME)
-    .replaceAll("ohmyho<i>.st</i>", "ohmyho<i>st</i>")
-    .replace(/ohmyho(<span\b[^>]*>)\.st(<\/span>)/gu, "ohmyho$1st$2")
+    .replaceAll("ohmyho<i>.st</i>", SITE_WORDMARK)
+    .replace(/ohmyho(<span\b[^>]*>)\.st(<\/span>)/gu, "OhMy$1Host$2")
     .replaceAll("ohmyho&lt;i&gt;.st&lt;/i&gt;", SITE_NAME)
+    .replaceAll(
+      '<p class="fslogan">Hosting for vibe-coded apps.</p>',
+      '<p class="fslogan">Cloud for Small Software.</p>',
+    )
     .replace(
       /(?<![\w@:/.-])(?<!Powered by )ohmyho\.st(?![\w/.-])/gu,
       SITE_NAME,
@@ -374,7 +398,7 @@ await writeFile(
 function applyApprovedHomepageChanges(html) {
   html = html.replace(
     /<span class="logo">(<span class="tile"[^>]*><img src="logos\/zapier\.svg"[^>]*><\/span>Zapier)<\/span>/u,
-    '<a href="https://zapier.com/apps/ohmyhost/integrations" class="logo" aria-label="ohmyhost on Zapier">$1</a>',
+    '<a href="https://zapier.com/apps/ohmyhost/integrations" class="logo" aria-label="OhMyHost on Zapier">$1</a>',
   );
   // Owner-approved 2026-11-05: link the existing tile to the published community package.
   html = html.replace(
@@ -399,33 +423,24 @@ function applyApprovedHomepageChanges(html) {
       '    <span class="st"><span class="tile" data-c="#336791">',
       '    <span class="st"><span class="tile" data-c="#FF5D01"><img src="logos/astro.svg" alt="Astro logo" loading="lazy"></span>Astro</span>\n    <span class="st"><span class="tile" data-c="#336791">',
     );
-  const socialTitle =
-    "ohmyhost — An alternative to Vercel, Supabase &amp; Resend";
-  const socialDescription = `ohmyhost: app hosting, Postgres and email from $${plans.paidUsd}/month. Start deployment with one prompt in Codex, Claude Code or Cursor.`;
-  // Owner-approved 2026-10-22: the free plan is part of the search title and description only;
-  // the approved Open Graph and X copy above stays as it is.
-  const seoTitle =
-    "ohmyhost — Vercel, Supabase &amp; Resend alternative, free plan";
-  // Keep the free-plan and alternative intent in the search description within 160 characters.
-  const seoDescription = `Vercel, Supabase and Resend alternative: ohmyhost combines hosting, Postgres and email. Start free with ${plans.freeCredits} credits a month; deploy with your coding agent.`;
   html = html
     .replace(
       /(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(">)/gu,
-      `$1${socialTitle}$2`,
+      `$1${HOME_TITLE}$2`,
     )
     .replace(
       /(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*(">)/gu,
-      (_match, open, close) => `${open}${socialDescription}${close}`,
+      (_match, open, close) => `${open}${HOME_DESCRIPTION}${close}`,
     );
   // The card carries the copy as text; the brand image alone showed only the mark.
   html = html
     .replace(
       /(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(">)/gu,
-      "$1https://ohmyho.st/og/home.png$2",
+      `$1https://ohmyho.st${HOME_IMAGE_PATH}$2`,
     )
     .replace(
       '<meta property="og:image:width" content="1200">',
-      '<meta property="og:image:alt" content="ohmyho.st: Move from Vercel, Supabase and Resend to one balance. App hosting, managed Postgres and transactional email."><meta name="twitter:image:alt" content="ohmyho.st: Move from Vercel, Supabase and Resend to one balance. App hosting, managed Postgres and transactional email."><meta property="og:image:width" content="1200">',
+      `<meta property="og:image:alt" content="${HOME_IMAGE_ALT}"><meta name="twitter:image:alt" content="${HOME_IMAGE_ALT}"><meta property="og:image:width" content="1200">`,
     );
   const exportAnswer =
     "Request a portable SQL dump in a password-encrypted ZIP through your agent, CLI or API. Exports run asynchronously, with one accepted request per project every 24 hours and a signed download link valid for 24 hours. Keep your password and restore on another Postgres host, or let your automation tool copy the encrypted file to your own storage.";
@@ -434,7 +449,12 @@ function applyApprovedHomepageChanges(html) {
   for (const [before, after] of Object.entries({
     "And you don't get a dashboard. Ask Codex, Claude, whatever you run — <b>our MCP hands back your usage and your data.</b> No UI. This was built for agents.":
       "Deploy through Codex, Claude or the agent you already use. <b>The portal shows your projects, credits and budgets.</b> The same information is available through MCP.",
-    "No dashboard, no CLI to install.": "Your agent handles the setup.",
+    "How to deploy a vibe-coded app with Claude Code, Cursor or Codex.":
+      "Deploy your first app with one prompt.",
+    "No dashboard, no CLI to install. Hosting for AI-built apps starts with one prompt in the tool you already write code in.":
+      "Open your project in Claude Code, Cursor, or Codex and paste the setup prompt. Your agent gives you a live preview to check before you publish.",
+    "It points your agent at <code>llms.txt</code>, the list of every MCP tool for hosting a vibe-coded app.":
+      "The prompt points your agent to the tools it needs to deploy your project.",
     "No dashboard, no keys pasted between tabs.":
       "Deploy through your agent; check projects and usage in the portal.",
     "about two minutes, no Dockerfile, no CLI to install, no dashboard.":
@@ -446,7 +466,19 @@ function applyApprovedHomepageChanges(html) {
       "<span>© 2026 ohmyho.st — Made in Europe</span>",
 
     "Built it with <b>Claude Code, Cursor, Codex or Lovable</b>? Paste one prompt. Your agent deploys it — skip Vercel, Resend and Supabase.":
-      "An all-in-one hosting alternative to AWS, Azure, Vercel, Supabase, and Resend. Ship tools for yourself or your team with built-in Postgres and email.",
+      HOME_DESCRIPTION,
+    "One host for everything you build. One bill for every project — not per project.":
+      "Build a tool for yourself, share it with your team, or run an app for customers.",
+    "Hosting for vibe-coded apps, built for the agent.":
+      "From a personal tool to a production app.",
+    "Claude Code hosting, Cursor deploys, Codex projects — all through one MCP server. Your agent creates the project, provisions Postgres, points the domain and deploys. You approve. It ships.":
+      "A project can start with a single page. Add Postgres when you need to save data, transactional email when you need to reach users, and a custom domain when you’re ready to share.",
+    "<h3>why</h3><p>You have nine projects. Two are alive. You pay for all nine.":
+      "<h3>For your team</h3><p>Turn a spreadsheet into a shared dashboard or build a tool for the way your team works. Send them the link.",
+    "<h3>how</h3><p>One host, one balance, every project. Not five subscriptions.":
+      "<h3>For your customers</h3><p>Test changes in Dev before publishing to Prod. Add database capacity as more people use your app.",
+    "Questions about hosting vibe-coded apps.":
+      "Questions about deploying and running your app.",
 
     "header{text-align:center;padding:80px 0 0}":
       "header{text-align:center;padding:48px 0 0}",
@@ -455,12 +487,12 @@ function applyApprovedHomepageChanges(html) {
       ".art{margin:40px auto 0;max-width:855px;width:95%}",
     '<span class="thin">Ten dollars.</span><br>Host your vibe-coded apps.':
       '<span class="thin">Cloud for</span> <span style="display:inline-block">Small Software</span>',
-    "<title>Hosting for vibe-coded apps — $10/mo for all your projects, not per project | ohmyho.st</title>": `<title>${seoTitle}</title><meta name="description" content="${seoDescription}">`,
+    "<title>Hosting for vibe-coded apps — $10/mo for all your projects, not per project | ohmyho.st</title>": `<title>${HOME_TITLE}</title><meta name="description" content="${HOME_DESCRIPTION}">`,
     '"logo": "https://ohmyho.st/logo.png",':
       '"logo": "https://ohmyho.st/logo.png", "alternateName": "ohmyhost", "legalName": "Amerged B.V.", "identifier": {"@type":"PropertyValue","propertyID":"KVK","value":"42154221"}, "contactPoint": {"@type":"ContactPoint","contactType":"Customer support","url":"https://ohmyho.st/contact"},',
     "second project <em>0 extra</em>": "second project: <em>usage only</em>",
     "Hosting, Postgres, email, domain, AI models and backups behind one command. Built for AI coding agents via MCP.":
-      "Hosting, Postgres, domains, email and encrypted SQL exports for GitHub apps, operated through an agent, CLI or API.",
+      HOME_DESCRIPTION,
     'class="cta hero-a" id="hero-cta" style="animation-delay:2.4s"':
       'class="cta" id="hero-cta"',
     'class="under hero-a" style="animation-delay:2.55s" id="under"':

@@ -1,14 +1,14 @@
 {
-  "title": "Codex deploy: hosting for vibe-coded apps — ohmyhost",
-  "description": "Deploy from Codex with a saved ohmyhost login and reviewed plans. Add an optional API token and stop budget for unattended runs, and see Dev versus Prod.",
+  "title": "Codex deploy: hosting for vibe-coded apps — OhMyHost",
+  "description": "Deploy from Codex with a saved OhMyHost login and reviewed plans. Add an optional API token and stop budget for unattended runs, and see Dev versus Prod.",
   "kind": "howto",
   "status": "published",
   "crumb": "Codex",
   "social": {
     "image": "/og/for-codex.png",
-    "alt": "ohmyhost. Your Codex hosting workflow. Connect Codex to ohmyhost and deploy a supported GitHub app.",
-    "title": "ohmyhost — Your Codex hosting workflow",
-    "description": "Connect Codex to ohmyhost and deploy a supported GitHub app."
+    "alt": "OhMyHost. Your Codex hosting workflow. Connect Codex to OhMyHost and deploy a supported GitHub app.",
+    "title": "OhMyHost — Your Codex hosting workflow",
+    "description": "Connect Codex to OhMyHost and deploy a supported GitHub app."
   },
   "modified": "2026-10-30"
 }

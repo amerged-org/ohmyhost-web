@@ -9,6 +9,7 @@ import {
   documentationRedirect,
 } from "./customer-entry.js";
 import { BRAND_ASSET_FILES } from "./brand-assets.js";
+import { HOME_IMAGE_PATH } from "./home-positioning.js";
 import { appendPaidCampaign } from "./paid-campaign.js";
 import {
   CONVERSION_RECEIPT_HASH,
@@ -575,6 +576,8 @@ export default {
           headers,
         },
       );
+    // Both share URLs serve the same card. The new path refreshes cached link previews.
+    if (url.pathname === HOME_IMAGE_PATH) url.pathname = "/og/home.png";
     const asset = await env.ASSETS.fetch(
       new Request(
         `${HOME.slice(0, -1)}${logo || font || image ? url.pathname : `/pages/${page}`}`,

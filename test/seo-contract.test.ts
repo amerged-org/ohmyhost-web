@@ -112,7 +112,7 @@ it("publishes the SEO contract for every rendered page", async () => {
         graph.find((node) => node["@type"] === type),
         `${path} ${type}`,
       ).toMatchObject({
-        name: "ohmyhost",
+        name: "OhMyHost",
         alternateName: "ohmyho.st",
       });
     const types = graph.map((node) => node["@type"]);
@@ -357,7 +357,7 @@ it("links to the public platform repository directly below footer Status", async
       /<div class="fbrand">[\s\S]*?<\/a>\s*<\/div>/u,
     )?.[0];
     expect(brand, path).toMatch(
-      /Status(?:<\/span>)?<\/a>\s*<a class="footer-github" href="https:\/\/github\.com\/amerged-org\/ohmyhost" rel="noopener"><img src="\/logos\/github\.svg" alt="ohmyhost on GitHub"/u,
+      /Status(?:<\/span>)?<\/a>\s*<a class="footer-github" href="https:\/\/github\.com\/amerged-org\/ohmyhost" rel="noopener"><img src="\/logos\/github\.svg" alt="OhMyHost on GitHub"/u,
     );
   }
 });
@@ -410,14 +410,11 @@ it("hardens the approved homepage markup for search and social", async () => {
     /<a [^>]*href="https:\/\/docs\.ohmyho\.st[^>]*>/gu,
   ))
     expect(anchor).toContain('rel="noopener"');
-  // The owner's approved social copy is set in page preparation and may differ from the meta
-  // description on purpose; the contract is that both exist and are not empty.
-  expect(attribute(home, 'property="og:description"').length).toBeGreaterThan(
-    20,
-  );
-  expect(attribute(home, 'name="twitter:description"').length).toBeGreaterThan(
-    20,
-  );
+  for (const card of [
+    'property="og:description"',
+    'name="twitter:description"',
+  ])
+    expect(attribute(home, card)).toBe(attribute(home, 'name="description"'));
   const brand = await (
     await worker.fetch(new Request("https://ohmyho.st/brand"), {
       ASSETS: assets,
@@ -427,7 +424,7 @@ it("hardens the approved homepage markup for search and social", async () => {
   expect(brand).not.toMatch(
     /Nightly|AI models|No dashboard|\$71|5 accounts|omh create|myapp\.ohm\.st/u,
   );
-  expect(brand).toContain("One balance across your projects.");
+  expect(brand).toContain("Cloud for Small Software.");
   expect(brand).toContain("ohmyhost init --dry-run");
   expect(brand).toContain(
     '<meta property="og:image" content="https://ohmyho.st/og.png">',
@@ -500,38 +497,51 @@ it("describes the organization with its legal entity and official profile, and t
   });
 });
 
-it("gives the homepage search description the free alternative intent and the unpunctuated brand", async () => {
+it("aligns the homepage lead, search result and social previews with the small software positioning", async () => {
   const response = await worker.fetch(new Request("https://ohmyho.st/"), {
     ASSETS: new PagesFixture(),
   } as never);
   const html = await response.text();
   const description = attribute(html, 'name="description"');
   expect(description).toBe(
-    "Vercel, Supabase and Resend alternative: ohmyhost combines hosting, Postgres and email. Start free with 200 credits a month; deploy with your coding agent.",
+    "Need an alternative to Vercel, Supabase, Resend, AWS, or Azure? Start free and deploy your app with one prompt on the all-in-one hosting platform from OhMyHost.",
   );
   expect(description.length).toBeGreaterThanOrEqual(150);
   expect(description.length).toBeLessThanOrEqual(160);
-  expect(description.match(/[.!?](?:\s|$)/gu)).toHaveLength(2);
-  expect(description).toContain("ohmyhost");
-  expect(description).not.toContain("ohmyho.st");
-  expect(description).not.toMatch(/\$\d|\bTheir\b/u);
-  expect(html).not.toContain("(ohmyhost)");
-  expect(attribute(html, 'property="og:site_name"')).toBe("ohmyhost");
-  for (const type of ["WebSite", "Organization"])
-    expect(jsonLd(html).find((node) => node["@type"] === type)).toMatchObject({
-      name: "ohmyhost",
-      url: "https://ohmyho.st/",
-    });
-  // The brand is consistent across search and social metadata; the hosting address stays canonical.
-  expect(html).toContain(
-    "<title>ohmyhost — Vercel, Supabase &amp; Resend alternative, free plan</title>",
+  expect(html.match(/<p class="lede[^"]*"[^>]*>([^<]*)<\/p>/u)?.[1]).toBe(
+    description,
   );
-  expect(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u)?.[1]).toBe(
-    '<span class="thin">Cloud for</span> <span style="display:inline-block">Small Software</span>',
-  );
+  expect(
+    html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u)?.[1]?.replace(/<[^>]+>/gu, ""),
+  ).toBe("Cloud for Small Software");
   expect(html).toContain('<link rel="canonical" href="https://ohmyho.st/">');
   expect(html).not.toMatch(/<meta name="robots" content="[^"]*noindex/u);
-  expect(attribute(html, 'property="og:title"')).toBe(
-    "ohmyhost — An alternative to Vercel, Supabase &amp; Resend",
+  const title = html.match(/<title>([^<]+)<\/title>/u)?.[1];
+  expect(title).toBe(
+    "Cloud for Small Software | All-in-One Hosting by OhMyHost",
   );
+  for (const [key, prefix] of [
+    ["property", "og"],
+    ["name", "twitter"],
+  ]) {
+    expect(attribute(html, `${key}="${prefix}:title"`)).toBe(title);
+    expect(attribute(html, `${key}="${prefix}:description"`)).toBe(description);
+    expect(attribute(html, `${key}="${prefix}:image"`)).toBe(
+      "https://ohmyho.st/og/cloud-for-small-software.png",
+    );
+    expect(attribute(html, `${key}="${prefix}:image:alt"`)).toContain(
+      "Cloud for Small Software",
+    );
+  }
+  expect(attribute(html, 'property="og:site_name"')).toBe("OhMyHost");
+  for (const type of ["WebSite", "Organization", "SoftwareApplication"])
+    expect(jsonLd(html).find((node) => node["@type"] === type)).toMatchObject({
+      name: "OhMyHost",
+      url: "https://ohmyho.st/",
+    });
+  expect(
+    jsonLd(html).find((node) => node["@type"] === "SoftwareApplication")?.[
+      "description"
+    ],
+  ).toBe(description);
 });

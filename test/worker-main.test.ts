@@ -4,6 +4,11 @@ import { runInNewContext } from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  HOME_DESCRIPTION,
+  HOME_IMAGE_PATH,
+  HOME_TITLE,
+} from "../src/home-positioning.js";
 import { CLIENT_RELEASE } from "../src/customer-entry.js";
 import worker from "../src/worker-main.js";
 
@@ -39,7 +44,7 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(home.headers.get("content-type")).toContain("text/html");
     const html = await home.text();
     expect(html).toContain('</a></div>\n  </div>\n  <div class="fbot">');
-    expect(html).toContain("<span>© 2026 ohmyhost — Made in Europe</span>");
+    expect(html).toContain("<span>© 2026 OhMyHost — Made in Europe</span>");
     expect(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u)?.[1]).toBe(
       '<span class="thin">Cloud for</span> <span style="display:inline-block">Small Software</span>',
     );
@@ -48,20 +53,18 @@ describe("public entry and unassigned Free-host fallback", () => {
       ["name", "twitter:title"],
     ])
       expect(html).toContain(
-        `<meta ${attribute}="${name}" content="ohmyhost — An alternative to Vercel, Supabase &amp; Resend">`,
+        `<meta ${attribute}="${name}" content="${HOME_TITLE}">`,
       );
     for (const [attribute, name] of [
       ["property", "og:description"],
       ["name", "twitter:description"],
     ])
       expect(html).toContain(
-        `<meta ${attribute}="${name}" content="ohmyhost: app hosting, Postgres and email from $10/month. Start deployment with one prompt in Codex, Claude Code or Cursor.">`,
+        `<meta ${attribute}="${name}" content="${HOME_DESCRIPTION}">`,
       );
+    expect(html).toContain("From a personal tool to a production app.");
     expect(html).toContain(
-      "An all-in-one hosting alternative to AWS, Azure, Vercel, Supabase, and Resend. Ship tools for yourself or your team with built-in Postgres and email.",
-    );
-    expect(html).toContain(
-      "ohmyhost is prepaid-credit hosting for apps built with",
+      "OhMyHost is prepaid-credit hosting for apps built with",
     );
     expect(html).toContain(
       "1,000 credits. Our small-app example uses ≈ 567, including 2,000 emails. Every project shares the balance. Higher usage needs more credits.",
@@ -75,12 +78,10 @@ describe("public entry and unassigned Free-host fallback", () => {
     )["@graph"] as Array<Record<string, unknown>>;
     for (const type of ["WebSite", "Organization"])
       expect(graph.find((node) => node["@type"] === type)).toMatchObject({
-        name: "ohmyhost",
+        name: "OhMyHost",
         alternateName: "ohmyho.st",
       });
-    expect(html).toContain(
-      "<title>ohmyhost — Vercel, Supabase &amp; Resend alternative, free plan</title>",
-    );
+    expect(html).toContain(`<title>${HOME_TITLE}</title>`);
     expect(html).toContain(
       "Independent comparison; no affiliation or endorsement.",
     );
@@ -116,7 +117,7 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(html).not.toContain("no CLI to install");
     // The shared card carries that copy as text instead of the bare brand mark.
     expect(html).toContain(
-      '<meta property="og:image" content="https://ohmyho.st/og/home.png">',
+      `<meta property="og:image" content="https://ohmyho.st${HOME_IMAGE_PATH}">`,
     );
     const header = html.match(/<nav>[\s\S]*?<\/nav>/u)?.[0];
     // One door-entry icon at the right edge replaces the two text buttons; the middle holds the start button.
@@ -162,7 +163,7 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(html).toContain("Your database, exported &amp; connected.");
     expect(html).toContain('width="96" height="96" loading="lazy"');
     expect(html).toContain(
-      '<b><a href="https://www.linkedin.com/in/auto-mate/" rel="noopener">Sebastian</a></b> · founder, ohmyhost',
+      '<b><a href="https://www.linkedin.com/in/auto-mate/" rel="noopener">Sebastian</a></b> · founder, OhMyHost',
     );
     expect(
       await readFile(

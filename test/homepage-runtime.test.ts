@@ -1,6 +1,39 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
+import { MOBILE_THEME_SCRIPT } from "../src/generated-site-frame.js";
+
+it("follows the mobile system theme and restores the desktop selection after resizing", () => {
+  const systemLight = Object.assign(new EventTarget(), { matches: true });
+  const mobileViewport = Object.assign(new EventTarget(), { matches: true });
+  const root = { dataset: { theme: "dark" } };
+  const themeColor = { content: "#000000" };
+  runInNewContext(MOBILE_THEME_SCRIPT, {
+    document: { documentElement: root, querySelector: () => themeColor },
+    localStorage: { theme: "dark" },
+    matchMedia: (query: string) =>
+      query.includes("width") ? mobileViewport : systemLight,
+  });
+  expect(root.dataset.theme).toBe("light");
+  expect(themeColor.content).toBe("#ffffff");
+
+  function change(query: typeof mobileViewport, matches: boolean) {
+    query.matches = matches;
+    query.dispatchEvent(new Event("change"));
+  }
+  change(systemLight, false);
+  expect(root.dataset.theme).toBe("dark");
+  expect(themeColor.content).toBe("#000000");
+  change(mobileViewport, false);
+  root.dataset.theme = "light";
+  change(systemLight, true);
+  change(systemLight, false);
+  expect(root.dataset.theme).toBe("light");
+  change(mobileViewport, true);
+  expect(root.dataset.theme).toBe("dark");
+  change(mobileViewport, false);
+  expect(root.dataset.theme).toBe("light");
+});
 
 it("defers initial scroll measurement and updates progress without layout writes", () => {
   const home = readFileSync(
