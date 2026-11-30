@@ -504,7 +504,7 @@ it("aligns the homepage lead, search result and social previews with the small s
   const html = await response.text();
   const description = attribute(html, 'name="description"');
   expect(description).toBe(
-    "Need an alternative to Vercel, Supabase, Resend, AWS, or Azure? Start free and deploy your app with one prompt on the all-in-one hosting platform from OhMyHost.",
+    "Need an alternative to Vercel, Supabase, Resend, AWS, or Azure? Start free and deploy with one prompt on the all-in-one hosting platform from OhMyHost.",
   );
   expect(description.length).toBeGreaterThanOrEqual(150);
   expect(description.length).toBeLessThanOrEqual(160);

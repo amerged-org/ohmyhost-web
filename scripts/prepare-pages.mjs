@@ -64,7 +64,7 @@ await writeFile(
   `${directory}src/generated-mcp-tools.json`,
   `${JSON.stringify(mcpTools(), null, 2)}\n`,
 );
-const { number, priceLine, priceWorkload } = await import(
+const { credits, number, priceLine, priceWorkload } = await import(
   "../src/content/format.ts"
 );
 const { WORKLOADS } = await import("../src/content/sources.ts");
@@ -90,6 +90,17 @@ await Promise.all(
 const markdown = new TurndownService({
   headingStyle: "atx",
   codeBlockStyle: "fenced",
+});
+markdown.addRule("creditRates", {
+  filter: (node) => node.nodeName === "DL" && node.classList.contains("worth"),
+  replacement: (_content, node) => {
+    const rates = Array.from(
+      node.querySelectorAll("dt"),
+      (term) =>
+        `- ${term.textContent} — ${term.nextElementSibling.textContent}`,
+    );
+    return `\n\n${rates.join("\n")}\n\n`;
+  },
 });
 markdown.remove([
   "script",
@@ -442,6 +453,10 @@ function applyApprovedHomepageChanges(html) {
       '<meta property="og:image:width" content="1200">',
       `<meta property="og:image:alt" content="${HOME_IMAGE_ALT}"><meta name="twitter:image:alt" content="${HOME_IMAGE_ALT}"><meta property="og:image:width" content="1200">`,
     );
+  html = html.replace(
+    /<div class="cells worth stag">([\s\S]*?)<\/div>/u,
+    '<dl class="cells worth stag">$1</dl>',
+  );
   const exportAnswer =
     "Request a portable SQL dump in a password-encrypted ZIP through your agent, CLI or API. Exports run asynchronously, with one accepted request per project every 24 hours and a signed download link valid for 24 hours. Keep your password and restore on another Postgres host, or let your automation tool copy the encrypted file to your own storage.";
   const euAnswer =
@@ -550,8 +565,6 @@ function applyApprovedHomepageChanges(html) {
     '"description": "200 credits, hosting and a database"':
       '"description": "200 credits every UTC month, hosting and a database; no card required", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "0", "priceCurrency": "USD", "billingIncrement": 1, "unitText": "MONTH"}',
     "Yes: 200 credits, no card.": "Yes: 200 credits every month, no card.",
-    "<span><h3>a quiet month</h3><u>≈ 0 credits</u></span>":
-      "<span><h3>Database disk and backups</h3><u>included</u></span>",
     "Off. If you run out, the site stays up and read-only.":
       "Off. A zero balance starts a seven-day grace period. Refill to keep funded services running.",
     "ohmyho.st bills nothing while a project is idle, and email and domain are in the $10 base price.":
@@ -585,11 +598,14 @@ function applyApprovedHomepageChanges(html) {
     "(2,000 emails ≈ $7 from your balance vs a $20 Resend Pro plan) and more expensive at high volume (50,000 emails ≈ $175 vs $20)":
       "(2,000 emails ≈ $4 from your balance vs a $20 Resend Pro plan) and more expensive at high volume (50,000 emails ≈ $90 vs $20)",
     "1,000 credits. 2,000 emails ≈ 700 credits, a small app's hosting and Postgres ≈ 100–200. Busy months use more; the slider below shows what.": `${number(plans.paidCredits)} credits. Our small-app example uses ≈ ${number(smallAppCredits)}, including ${number(smallAppEmails)} emails. Every project shares the balance. Higher usage needs more credits.`,
-    "<span><h3>10,000 db reads</h3><u>8 credits</u></span>": `<span><h3>1 active database hour, ${databaseSizes()[1].memoryMiB} MiB</h3><u>${number(priceLine("pgcf.memory.active", databaseSizes()[1].memoryMiB) / 1_000_000)} credits</u></span>`,
-    "<span><h3>1,000 emails</h3><u>350 credits</u></span>":
-      "<span><h3>1,000 emails</h3><u>180 credits</u></span>",
-    "<span><h3>1 GB served</h3><u>40 credits</u></span>":
-      "<span><h3>1M requests</h3><u>99 credits</u></span>",
+    ".worth span,.worth a{": ".worth > div{",
+    ".worth h3{": ".worth dt{",
+    ".worth u{": ".worth dd{",
+    "<span><h3>10,000 db reads</h3><u>8 credits</u></span>": `<div><dt>1 active database hour, ${databaseSizes()[1].memoryMiB} MiB</dt><dd>${credits(priceLine("pgcf.memory.active", databaseSizes()[1].memoryMiB), 0)}</dd></div>`,
+    "<span><h3>1,000 emails</h3><u>350 credits</u></span>": `<div><dt>1,000 emails</dt><dd>${credits(priceLine("mail.sent", 1000), 0)}</dd></div>`,
+    "<span><h3>1 GB served</h3><u>40 credits</u></span>": `<div><dt>1M requests</dt><dd>${credits(priceLine("wfp.requests", 1_000_000), 0)}</dd></div>`,
+    "<span><h3>a quiet month</h3><u>≈ 0 credits</u></span>":
+      "<div><dt>Database disk and backups</dt><dd>included</dd></div>",
     // The slider states the purchase rule of PRICING.md: more credits above USD 100, never a cheaper consumption rate.
     ": '20% off above $100 — 125 credits per dollar';":
       ": '125 credits per dollar above $100';",
@@ -889,8 +905,10 @@ function hardenHomepageMarkup(html) {
     "It includes hosting, a Postgres database and a you.ohmyho.st subdomain. Custom domains, email and database exports come with the $10 plan.":
       "It includes hosting, a Postgres database and a Dev and a Prod host, each on a generated three-word address such as humble-kiwis-find.check.omh.st. Your own domain works on Free while the Powered by ohmyho.st flag shows, and on Paid. Email needs Paid. Encrypted SQL exports are on every plan; linking your own domain and sending mail use credits.",
     "<li>you.ohmyho.st</li>": "",
-    "Worked example: six quiet projects plus one with real users ≈ 600 credits a month. Ten dollars covers it.":
-      'The worked example includes hosting, database usage and transactional mail, including the deployed script and mail. See the <a href="/pricing/breakdown">full cost breakdown</a>.',
+    '<b class="worked">Worked example: six quiet projects plus one with real users ≈ 600 credits a month. Ten dollars covers it.</b>':
+      '<span class="worked">The worked example includes hosting, database usage and transactional mail, including the deployed script and mail. See the <a href="/pricing/breakdown">full cost breakdown</a>.</span>',
+    ".worked{display:block;margin-top:12px;color:var(--foreground);font-weight:500;font-size:15px}":
+      ".worked{display:block;margin-top:12px;font-size:15px}.worked a{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}",
     "When usage reaches it, ohmyho.st stops the project before it costs more; the site stays up and read-only.":
       "When usage reaches it, ohmyho.st stops new spending on the project before it costs more.",
     "There is no web console to learn.": "",

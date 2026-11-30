@@ -126,16 +126,28 @@ it("keeps the pinned homepage's bill and credit examples equal to the data modul
   );
   const round = (microcredits: number) =>
     `${Math.round(microcredits / MICROCREDITS)} credits`;
-  expect(home).toContain(
-    `<h3>1 active database hour, 512 MiB</h3><u>${round(priceLine("pgcf.memory.active", DATABASE_SIZES[1].memoryMiB))}</u>`,
+  const rates = home.match(
+    /<dl class="cells worth stag">([\s\S]*?)<\/dl>/u,
+  )?.[1];
+  expect(rates).toContain(
+    `<dt>1 active database hour, 512 MiB</dt><dd>${round(priceLine("pgcf.memory.active", DATABASE_SIZES[1].memoryMiB))}</dd>`,
   );
-  expect(home).toContain(
-    `<h3>1,000 emails</h3><u>${round(priceLine("mail.sent", 1000))}</u>`,
+  expect(rates).toContain(
+    `<dt>1,000 emails</dt><dd>${round(priceLine("mail.sent", 1000))}</dd>`,
   );
-  expect(home).toContain(
-    `<h3>1M requests</h3><u>${round(priceLine("wfp.requests", 1_000_000))}</u>`,
+  expect(rates).toContain(
+    `<dt>1M requests</dt><dd>${round(priceLine("wfp.requests", 1_000_000))}</dd>`,
   );
-  expect(home).toContain("<h3>Database disk and backups</h3><u>included</u>");
+  expect(rates).toContain(
+    "<dt>Database disk and backups</dt><dd>included</dd>",
+  );
+  const markdown = await readFile(
+    new URL("../public/pages/index.md", import.meta.url),
+    "utf8",
+  );
+  expect(markdown).toContain(
+    `- 1,000 emails — ${round(priceLine("mail.sent", 1000))}`,
+  );
   expect(credits(priceLine("mail.sent", 2000), 0)).toBe("360 credits");
   expect(home).toContain(
     `Our small-app example uses ≈ ${Math.round(priceWorkload(WORKLOADS.smallApp).microcredits / MICROCREDITS)}, including 2,000 emails.`,
