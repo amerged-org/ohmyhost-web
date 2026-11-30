@@ -1,13 +1,13 @@
 {
-  "title": "Introducing ohmyhost: deploy with your agent",
+  "title": "Introducing OhMyHost: deploy with your agent",
   "description": "Signup is open: bring a GitHub app, ask your coding agent to deploy it, share one credit balance across projects and ask the agent for usage and status.",
   "kind": "article",
   "status": "published",
-  "crumb": "Introducing ohmyhost",
+  "crumb": "Introducing OhMyHost",
   "social": {
     "image": "/og/blog-introducing-ohmyho-st.png",
-    "alt": "ohmyhost. Meet your hosting alternative. App hosting, managed Postgres and transactional email, operated through your coding agent.",
-    "title": "ohmyhost — Meet your hosting alternative",
+    "alt": "OhMyHost. Meet your hosting alternative. App hosting, managed Postgres and transactional email, operated through your coding agent.",
+    "title": "OhMyHost — Meet your hosting alternative",
     "description": "App hosting, managed Postgres and transactional email, operated through your coding agent."
   },
   "parent": "/blog",

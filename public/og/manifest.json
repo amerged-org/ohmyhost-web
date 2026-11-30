@@ -1,198 +1,198 @@
 {
   "about": {
-    "templateSha256": "d30c8ba268d5ef89be61126449057c42acfe097a7326588e577e151a9e161f19",
-    "renderedAt": "2026-11-16T21:56:33.934Z"
+    "templateSha256": "f2ef52072dcb634a39ca4351f675461adb76eb7e9bc07df63388424407b5e899",
+    "renderedAt": "2026-11-30T14:27:43.025Z"
   },
   "blog": {
-    "templateSha256": "dc6cd341953a8f4d7b989a745bbda8079204a50d80f4e82c62c46892b3dd3039",
-    "renderedAt": "2026-11-16T21:56:33.882Z"
+    "templateSha256": "4852d761a50a96c01d33269e6797b5b08bb1322ba232aa9b18109b817fdb686e",
+    "renderedAt": "2026-11-30T14:27:42.974Z"
   },
   "blog-all-in-one-vercel-supabase-alternatives": {
-    "templateSha256": "6d7c7c652aab8f5995c8c1c477df09ff19299824540857808ae0348cce451fd2",
-    "renderedAt": "2026-11-16T21:56:33.986Z"
+    "templateSha256": "d911e028b4a3dc2dc5b81fb84ce3ee185552072b364066b187aaae4b70399d0b",
+    "renderedAt": "2026-11-30T14:27:43.076Z"
   },
   "blog-best-astro-hosting-2027": {
-    "templateSha256": "f05e864233ebef176972e4f93ff9d329116b9ee8ad63c944d585102fc6d0b90d",
-    "renderedAt": "2026-11-16T21:56:34.041Z"
+    "templateSha256": "c4721d5bf569a005e4c7f71a4ee066fbf04bcdf25b631cf6488f0f8b4a368972",
+    "renderedAt": "2026-11-30T14:27:43.127Z"
   },
   "blog-connect-ohmyhost-to-zapier-and-make": {
-    "templateSha256": "53f30f7c31a98239afbe72ba56be0efb5532b2759225d5579047b444ac923e5e",
-    "renderedAt": "2026-11-17T21:57:26.602Z"
+    "templateSha256": "51a78cf9218ce4e3fcef7da29b3a1c6f2499f261d50292e05aefd8fa3ab74bde",
+    "renderedAt": "2026-11-30T14:27:43.175Z"
   },
   "blog-free-vercel-supabase-alternatives-2026": {
-    "templateSha256": "293e58260493a5bc92f720dcd70b6dc8da96d20b929f1a4b42e9feddde18aba9",
-    "renderedAt": "2026-11-16T21:56:34.144Z"
+    "templateSha256": "2071946f19c25e5c78199f2c19936d67f305e69d66412d1743d6269e65bdad0f",
+    "renderedAt": "2026-11-30T14:27:43.227Z"
   },
   "blog-host-a-lovable-app-after-export": {
-    "templateSha256": "fcae974844c6996ab96a22f173af0a9f9b9279b30e3dce3e7afb6a161a13a386",
-    "renderedAt": "2026-11-16T21:56:34.192Z"
+    "templateSha256": "e3f0913520a8f9bdc9e3da7e51c3e81aba4f1ac8b2a93a4fabf86591941c2071",
+    "renderedAt": "2026-11-30T14:27:43.274Z"
   },
   "blog-how-to-export-lovable-code-to-github": {
-    "templateSha256": "673bea3b0e5ea59e54fb18cea5615cd641be07c25a456b92d78d9ad46020e3c5",
-    "renderedAt": "2026-11-16T21:56:34.243Z"
+    "templateSha256": "69903e8bcf8dcf16554d65e5a07fbc7fcd7f42899dc633ee8f464b6416c112f9",
+    "renderedAt": "2026-11-30T14:27:43.325Z"
   },
   "blog-how-to-host-a-claude-artifact": {
-    "templateSha256": "fc87e55fc05ae56c75d068e313db9213768cc302e161b7c4972d95fafd959308",
-    "renderedAt": "2026-11-16T21:56:34.297Z"
+    "templateSha256": "6823b9be1b140c89a3f4155a5498f960d03d8b490264d9a558ef66d3ec763371",
+    "renderedAt": "2026-11-30T14:27:43.376Z"
   },
   "blog-introducing-ohmyho-st": {
-    "templateSha256": "3e26f9248b79bd151410396bb14d30af08cb270d1729f721171b2352fd238468",
-    "renderedAt": "2026-11-16T21:56:34.349Z"
+    "templateSha256": "360543b01622285c8eb4157e2c85097a6121d00a35325dc862174b25e8565888",
+    "renderedAt": "2026-11-30T14:27:43.426Z"
   },
   "blog-lovable-alternative-bring-your-own-llm": {
-    "templateSha256": "99271c58e6e95f4eca0f8dd391e8e252c7abca060f9405e2ac0d86ad9e3675ce",
-    "renderedAt": "2026-11-16T21:56:34.403Z"
+    "templateSha256": "0aeaa8a86f93f274994cffb939617e2e04c48d24504204daf68e918e72fdbdd1",
+    "renderedAt": "2026-11-30T14:27:43.477Z"
   },
   "blog-move-out-of-lovable-cloud": {
-    "templateSha256": "f53b020b1d7a83fb5e06485993deaabc8071daacd414d28ad5b3f9063fca8afb",
-    "renderedAt": "2026-11-16T21:56:34.458Z"
+    "templateSha256": "efeca4ce6f107cfb830fe17e967c298f8e685ad0c174568d1891a7d8fd540a6d",
+    "renderedAt": "2026-11-30T14:27:43.525Z"
   },
   "blog-ohmyhost-chatgpt-plugin": {
-    "templateSha256": "322549447d6e641a817ffedb2bcad16e4e643b9313734f3f493ee3c1a48efec6",
-    "renderedAt": "2026-11-16T21:56:34.508Z"
+    "templateSha256": "253989d8eb21486efc628abd8016d88459c2710b9ed33d06bec2bd2ac09d5568",
+    "renderedAt": "2026-11-30T14:27:43.574Z"
   },
   "blog-railway-vs-render-vs-fly-vs-ohmyho-st-for-solo-developers-2026": {
-    "templateSha256": "b142b51c6dfeae85c5e3d417fff6fb879c7bc3fcfea2516a84c9806fe499b7d3",
-    "renderedAt": "2026-11-16T21:56:34.558Z"
+    "templateSha256": "6c691e652c511a1f4e4c392cf68f479f57550d5aebfacab30a6e4b856baf042f",
+    "renderedAt": "2026-11-30T14:27:43.626Z"
   },
   "blog-run-lovable-project-locally": {
-    "templateSha256": "1645cfe0f7cf395c26a7d46eaceae4664ee610bdb6625ac5d779ffdaf62ade53",
-    "renderedAt": "2026-11-16T21:56:34.608Z"
+    "templateSha256": "a5dfc827eccd4c6640cff13f6afd59159fcf75e6e88a865ff0538c729c21453c",
+    "renderedAt": "2026-11-30T14:27:43.675Z"
   },
   "blog-run-your-own-container-jobs": {
-    "templateSha256": "c1ccfabcdf67887f61646175df282e6f8ff3737b4fe9cffc87507c83d662e581",
-    "renderedAt": "2026-11-26T19:28:17.646Z"
+    "templateSha256": "7494cb3bcbe2225a78159cdfc4689a564a69bb90132447338ee7c3da9781e243",
+    "renderedAt": "2026-11-30T14:27:43.726Z"
   },
   "blog-six-things-that-break-when-a-vibe-coded-app-meets-production": {
-    "templateSha256": "e51630ea3bba008f1e841adc2893651f2f4c4b12d9220debd6a2a33531d5a01f",
-    "renderedAt": "2026-11-16T21:56:34.659Z"
+    "templateSha256": "8562c511acc8b7ff0c918b5dbf9e56ae2a79c621775d8ea15ee8cbcb804a53db",
+    "renderedAt": "2026-11-30T14:27:43.776Z"
   },
   "blog-supabase-vs-vercel-do-you-need-both": {
-    "templateSha256": "789bfc50939275bbe1b653a8ce032953bb89c964404755f761cd15e93ffd9c21",
-    "renderedAt": "2026-11-16T21:56:34.708Z"
+    "templateSha256": "4cc27e3852d63de2684d389c24e4466f83ee6dc2ce0b20c42d7798ed6e5fac72",
+    "renderedAt": "2026-11-30T14:27:43.825Z"
   },
   "blog-what-vercel-supabase-resend-cost-for-five-side-projects": {
-    "templateSha256": "409d8fcaba218d3010d5ef0bec19ed16fa887065fd9e3be9512794cd916d7ac3",
-    "renderedAt": "2026-11-16T21:56:34.760Z"
+    "templateSha256": "ba84823e4474a1906d4cbfac62d2cc49935fd23419c53fd794d4ffa868a95509",
+    "renderedAt": "2026-11-30T14:27:43.875Z"
   },
   "changelog": {
-    "templateSha256": "73ead2d73eb1184a12733f26e193c67576160170744ee352f77f2dbeba4ea28c",
-    "renderedAt": "2026-11-16T21:56:33.382Z"
+    "templateSha256": "6e974063db95b971aeba960804888a34e34f41f18448d27c6d328df441742fed",
+    "renderedAt": "2026-11-30T14:27:42.476Z"
   },
   "contact": {
-    "templateSha256": "8fad66751f783938a24e3394f3fbd39031ed0e505e6d6e0680bdcce4b3696aa3",
-    "renderedAt": "2026-11-16T21:56:33.831Z"
+    "templateSha256": "632f854f003ad151e27234d1996063b891a2d2bb6b9717f9af2b09600b0015df",
+    "renderedAt": "2026-11-30T14:27:42.925Z"
   },
   "cookies": {
-    "templateSha256": "9361d644d8234613a5886521fb057f72e42983b3a28c1924712bb3427d386a4b",
-    "renderedAt": "2026-11-16T21:56:33.582Z"
+    "templateSha256": "8392a7ea5df65c92473368af87a45603ea6e874ffb5a12f2592afee9f26c0888",
+    "renderedAt": "2026-11-30T14:27:42.674Z"
   },
   "dpa": {
-    "templateSha256": "d263fabafc89e4ceecff04a33f7847503a283b9941b612bf35d200d17d628dc3",
-    "renderedAt": "2026-11-16T21:56:33.632Z"
+    "templateSha256": "58d4c1551f0ca81e20ee75d3893612d81912beb374b6c9954909cdd945b9f26f",
+    "renderedAt": "2026-11-30T14:27:42.724Z"
   },
   "dpa-subprocessors": {
-    "templateSha256": "f39ae6c035ee40cf7393bfe43c7442545b1726d7c02459da04dd652f36f02d2f",
-    "renderedAt": "2026-11-16T21:56:33.733Z"
+    "templateSha256": "bd079e27cf7c998e06db022dedf0ba3230d3c1964bef031b3d618384a2ccfcd8",
+    "renderedAt": "2026-11-30T14:27:42.825Z"
   },
   "dpa-toms": {
-    "templateSha256": "546681358acfb1c6736700f78920e06b5d1072111526172bb591a8f96e10a540",
-    "renderedAt": "2026-11-16T21:56:33.681Z"
+    "templateSha256": "e13ca9c8d2e2b18ac4835c71b50e5d79246d8dfc080ef8a59583a5185b57fdee",
+    "renderedAt": "2026-11-30T14:27:42.774Z"
   },
   "dpa-transfers": {
-    "templateSha256": "4ef36c437da1beb71aeb46431e4205fb82c029056138cd1b1add5a575e63025e",
-    "renderedAt": "2026-11-16T21:56:33.782Z"
+    "templateSha256": "4fd5b1e784fce1c1d0cfd655c1946f0bb9af4a5cbeaa173dd3de55fa10401d72",
+    "renderedAt": "2026-11-30T14:27:42.875Z"
   },
   "for-claude-code": {
-    "templateSha256": "c4ab58de2005a2faf0241bdc54b53785f1e39d94668809bbe32ef025da76a811",
-    "renderedAt": "2026-11-22T19:21:46.686Z"
+    "templateSha256": "4e43055c64771aa974be4c3f215ec34496c84b7f40b20d10fce35520bf81e3f7",
+    "renderedAt": "2026-11-30T14:27:43.926Z"
   },
   "for-codex": {
-    "templateSha256": "00e4ab2d4dc6b459eed2f272d9194d5ef062f405e623bc819a9f6761c71c67c5",
-    "renderedAt": "2026-11-16T21:56:34.860Z"
+    "templateSha256": "c33c9cfcc71fadd50dea086ace208f05104a41ddc61da7d7c1cb8022c9beae5e",
+    "renderedAt": "2026-11-30T14:27:43.974Z"
   },
   "for-cursor": {
-    "templateSha256": "03ded852df2d7fe48c894c7e46999e8afc6b419455f288f55cb26257590a3591",
-    "renderedAt": "2026-11-16T21:56:34.909Z"
+    "templateSha256": "30cce958996ca85820c617ace21850e09006fe2e8ef265848afd8fbd865ba3f4",
+    "renderedAt": "2026-11-30T14:27:44.026Z"
   },
   "frameworks-astro": {
-    "templateSha256": "f356edcfe8ce2dee38e10f9f27c17f94428d1e0b4e14d310d02c016374f3e37b",
-    "renderedAt": "2026-11-16T21:56:34.958Z"
+    "templateSha256": "306bd7a7409b13cb2bc64be49efeba242934c30114ab0207c8f1c9a8122f7fdd",
+    "renderedAt": "2026-11-30T14:27:44.075Z"
   },
   "frameworks-nextjs": {
-    "templateSha256": "e438e672f8c47cfeda60f7e37854d1ca4e4e507fd2f02f6e9d500e1f0ce157ef",
-    "renderedAt": "2026-11-16T21:56:35.010Z"
+    "templateSha256": "64c77968f7736325610eeae1a57716af9b0d2220acd5b74c7ff96cb458c8405c",
+    "renderedAt": "2026-11-30T14:27:44.126Z"
   },
   "frameworks-tanstack": {
-    "templateSha256": "82cf8d751f5fa569de32da9a55699f7a4b00c078ba00a2ead36ec9f4be284a4c",
-    "renderedAt": "2026-11-16T21:56:35.060Z"
+    "templateSha256": "cb6e80c84b658e74bcf6c01cfa23e56f0f6c7cd9c07cc0c497261ff6776f45b2",
+    "renderedAt": "2026-11-30T14:27:44.176Z"
   },
   "frameworks-vite": {
-    "templateSha256": "ff4c19068ae5254a587ba53d37c21db1a23089909c18ca11a9b14f82f591d7fa",
-    "renderedAt": "2026-11-16T21:56:35.110Z"
+    "templateSha256": "793d100c79447bcebd3af2c559ba4308da6eb029b02cde47c5ad6b70428a2f67",
+    "renderedAt": "2026-11-30T14:27:44.226Z"
   },
   "from-bolt": {
-    "templateSha256": "c5668c3e8278193d4827ff5ee94510048cdb4942845a44547a3b1fd68b3f2d7f",
-    "renderedAt": "2026-11-16T21:56:35.156Z"
+    "templateSha256": "65ea0f84d8ac59dd0cfd06498da8dd4f774867e4a35463e0fdbc94688c00a64b",
+    "renderedAt": "2026-11-30T14:27:44.274Z"
   },
   "from-lovable": {
-    "templateSha256": "4b9f11ce356d97ade79c40476dacf1c8cef202c175f94b2cb338882cc20e41f5",
-    "renderedAt": "2026-11-16T21:56:35.210Z"
+    "templateSha256": "cbfc424cce320c1b75d3bc9363761d37c17bb24b881c6e05c45fbd332998496c",
+    "renderedAt": "2026-11-30T14:27:44.325Z"
   },
   "from-replit": {
-    "templateSha256": "be63e92228e2800161876b60e1fb570b9abd94cb942605ca95a31a8b66a1de28",
-    "renderedAt": "2026-11-16T21:56:33.432Z"
+    "templateSha256": "8006bd7520b0a8d306a7211d6d62a728e83b744ce08f013366b5d10efa81abfb",
+    "renderedAt": "2026-11-30T14:27:42.525Z"
   },
   "from-vercel-supabase": {
-    "templateSha256": "4476ca89ab84435b4cc04e2173fadc5503fcde612f512b1da25e1717e7ce5959",
-    "renderedAt": "2026-11-16T21:56:33.484Z"
+    "templateSha256": "4fe85d41e8870e7a9214977988edf1c79f1430e44d05c517ab8ffb162b966c26",
+    "renderedAt": "2026-11-30T14:27:42.576Z"
   },
   "home": {
-    "templateSha256": "85c37d44f15cc6f06672d5fe502e7acc87a5661f5ae826acc4d87714f945e097",
-    "renderedAt": "2026-11-16T21:56:33.175Z"
+    "templateSha256": "dbbb1972cb061d24d1945765a28eeaea391b8aa62dbdfcc3a450c9517f5f8fb7",
+    "renderedAt": "2026-11-30T14:28:10.384Z"
   },
   "open-source": {
-    "templateSha256": "828a58706561e557d94518f53e0876f9e1b2f0b2ceb728e385461a4f6713ecbd",
-    "renderedAt": "2026-11-16T21:56:35.259Z"
+    "templateSha256": "22dd712856ca9b216240f8b77f56cc06d293d958652238320025447914946e00",
+    "renderedAt": "2026-11-30T14:27:44.375Z"
   },
   "philosophy": {
-    "templateSha256": "0a2500c9e6d37a276f7ff970dfec1e3ec20b1749e81a9bda59e3d15bc825b49f",
-    "renderedAt": "2026-11-16T21:56:35.308Z"
+    "templateSha256": "dbcd14ec6d610126e9202b4132b4471a1cf51f297733313bdd076075ef1fbcad",
+    "renderedAt": "2026-11-30T14:27:44.424Z"
   },
   "pricing": {
-    "templateSha256": "2cd4e0db1a826c554aeb692210f4df17fa3b1cf469da2af0d12b69ec1e9e5a3d",
-    "renderedAt": "2026-11-16T21:56:33.274Z"
+    "templateSha256": "1a0e931908782b8224553807a23c63fdbdc2762dd985c8ba9d3d5322486e63cb",
+    "renderedAt": "2026-11-30T14:27:42.376Z"
   },
   "pricing-breakdown": {
-    "templateSha256": "4295952bde37a7d2c54c042486fbd41f1b1945e5c6472a5aeb65c226173cd223",
-    "renderedAt": "2026-11-16T21:56:35.359Z"
+    "templateSha256": "c8bcbac8737447d48bccdad079f83ffb22228295a549884e1da877384fb2a709",
+    "renderedAt": "2026-11-30T14:27:44.475Z"
   },
   "privacy": {
-    "templateSha256": "bdd1992587c5beb7157f929477dbef1b1a55062b89eb99c02c24d7ecde566e82",
-    "renderedAt": "2026-11-16T21:56:33.532Z"
+    "templateSha256": "3b80f14df1bb07cefc5cf961ae3d72eceecb7ae20922fc6a43672af9b6e561c5",
+    "renderedAt": "2026-11-30T14:27:42.624Z"
   },
   "status": {
-    "templateSha256": "761e4356b113b149354268a066f92886b3318cee806ebd62503ed52b7d0eabd4",
-    "renderedAt": "2026-11-16T21:56:33.331Z"
+    "templateSha256": "0f987e1f556b8a8604e5a7897a3037b2ed822ebbe11f06a7c8f0c229d20facfb",
+    "renderedAt": "2026-11-30T14:27:42.425Z"
   },
   "terms": {
-    "templateSha256": "c99816e6b7adfc9b00fc52dbb8a6e9073a757c5b989173da304f1eb8e64bf293",
-    "renderedAt": "2026-11-16T21:56:33.224Z"
+    "templateSha256": "eef6b2a9ce45bed0b755c8794986840f99784ee4f9d98b605465c875dfd2c6fe",
+    "renderedAt": "2026-11-30T14:27:42.325Z"
   },
   "vs-railway": {
-    "templateSha256": "376c5c844bfe4631a7025a7c0ab33d8bf76223a9c05958fd043f8a361884a5e3",
-    "renderedAt": "2026-11-16T21:56:35.407Z"
+    "templateSha256": "d34da6ce522860819fbc1dd29e4adeb57316baf2da2dc072cb446a9650cc4e90",
+    "renderedAt": "2026-11-30T14:27:44.526Z"
   },
   "vs-resend": {
-    "templateSha256": "81e16d148e7c7eaa9c4edcf802a2104a50222f30b40a75d2f1c9938750353768",
-    "renderedAt": "2026-11-16T21:56:35.459Z"
+    "templateSha256": "2538d3e7ea93f9378b52567b25f33356c2fbd62667633c906083c254122e2795",
+    "renderedAt": "2026-11-30T14:27:44.576Z"
   },
   "vs-supabase": {
-    "templateSha256": "f46b69366fceb79e32b51490e0d8b4c0943314cc986529a10799cc420f934bfb",
-    "renderedAt": "2026-11-16T21:56:35.508Z"
+    "templateSha256": "7c74cca5cc8ad6cd2f697c540eae9c8337e806ca4d01c05f8758f07cec1b040a",
+    "renderedAt": "2026-11-30T14:27:44.626Z"
   },
   "vs-vercel": {
-    "templateSha256": "991d399212eee88c1112e6322c2f3701088efe17c84ea72da848fa64189b1437",
-    "renderedAt": "2026-11-16T21:56:35.563Z"
+    "templateSha256": "a0d592b5fc8708557673d5d77cf9a5cc8ae55735f2a421768a5dcef66dbc4893",
+    "renderedAt": "2026-11-30T14:27:44.675Z"
   }
 }

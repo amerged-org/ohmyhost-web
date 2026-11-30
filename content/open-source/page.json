@@ -1,13 +1,13 @@
 {
-  "title": "Open source — ohmyhost clients, website and docs",
+  "title": "Open source — OhMyHost clients, website and docs",
   "description": "Browse the ohmyho.st source under Elastic License 2.0, Apache-2.0 clients and PGCF PostgreSQL infrastructure, and the MIT-licensed website and documentation.",
   "kind": "page",
   "status": "published",
   "crumb": "Open source",
   "social": {
     "image": "/og/open-source.png",
-    "alt": "ohmyhost. Open-source clients. Your workflow.. Apache-2.0 clients for CLI, MCP and application integrations.",
-    "title": "ohmyhost — Open-source clients. Your workflow.",
+    "alt": "OhMyHost. Open-source clients. Your workflow.. Apache-2.0 clients for CLI, MCP and application integrations.",
+    "title": "OhMyHost — Open-source clients. Your workflow.",
     "description": "Apache-2.0 clients for CLI, MCP and application integrations."
   },
   "modified": "2026-10-30"

@@ -1,13 +1,13 @@
 {
-  "title": "Cheaper than Vercel? The ohmyhost cost breakdown",
-  "description": "Every published credit rate, four worked workloads and the three subscriptions they replace, plus where ohmyhost costs more than Vercel, Resend or Railway.",
+  "title": "Cheaper than Vercel? The OhMyHost cost breakdown",
+  "description": "Every published credit rate, four worked workloads and the three subscriptions they replace, plus where OhMyHost costs more than Vercel, Resend or Railway.",
   "kind": "page",
   "status": "published",
   "crumb": "Cost breakdown",
   "social": {
     "image": "/og/pricing-breakdown.png",
-    "alt": "ohmyhost. Know what your credits buy. Usage units and credit rates for each service.",
-    "title": "ohmyhost \u2014 Know what your credits buy",
+    "alt": "OhMyHost. Know what your credits buy. Usage units and credit rates for each service.",
+    "title": "OhMyHost \u2014 Know what your credits buy",
     "description": "Usage units and credit rates for each service."
   },
   "parent": "/pricing",

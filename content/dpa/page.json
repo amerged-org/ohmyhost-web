@@ -1,13 +1,13 @@
 {
-  "title": "Data processing agreement for ohmyhost customers",
-  "description": "The data processing agreement between Amerged B.V. and ohmyhost customers: roles, instructions, sub-processors, security measures, transfers and audit rights.",
+  "title": "Data processing agreement for OhMyHost customers",
+  "description": "The data processing agreement between Amerged B.V. and OhMyHost customers: roles, instructions, sub-processors, security measures, transfers and audit rights.",
   "kind": "page",
   "status": "published",
   "crumb": "DPA",
   "social": {
     "image": "/og/dpa.png",
-    "alt": "ohmyhost. Data processing agreement. Responsibilities when processing customer data.",
-    "title": "ohmyhost — Data processing agreement",
+    "alt": "OhMyHost. Data processing agreement. Responsibilities when processing customer data.",
+    "title": "OhMyHost — Data processing agreement",
     "description": "Responsibilities when processing customer data."
   },
   "modified": "2026-09-24"

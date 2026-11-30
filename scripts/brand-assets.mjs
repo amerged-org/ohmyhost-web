@@ -12,6 +12,8 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { HOME_HEADLINE } from "../src/home-positioning.ts";
+import { SITE_NAME } from "../src/site-identity.ts";
 import { resolvePlaywright, templatePage } from "./site-capture.mjs";
 
 const OMEGA = "M30 87 H14 L27 63 A31 31 0 1 1 73 63 L86 87 H70";
@@ -28,7 +30,6 @@ export const SOCIAL_FORMATS = {
   github: [1280, 640],
   "x-header": [1500, 500],
 };
-export const TAGLINE = "All your projects. One balance.";
 
 const FONTS = [
   ["Space Grotesk", 700, "3e756954468ff1cb.ttf"],
@@ -43,7 +44,7 @@ const FONTS = [
 const mark = (color, size, width = 12.5) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${OMEGA}"/></svg>`;
 const wordmark = (theme, size) =>
-  `<span style="font:400 ${size}px 'JetBrains Mono',monospace;letter-spacing:-.02em;color:${theme.fg}">ohmyhost</span>`;
+  `<span style="font:400 ${size}px 'JetBrains Mono',monospace;letter-spacing:-.02em;color:${theme.fg}">${SITE_NAME}</span>`;
 const page = (body, background) =>
   `<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}html,body{margin:0;background:${background}}*{box-sizing:border-box}</style></head><body>${body}</body></html>`;
 const frame = (width, height, theme, content, extra = "") =>
@@ -55,17 +56,17 @@ export function iconSvg(themeName) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="${theme.bg}"/><path d="M30 86 H15 L27 63 A31 31 0 1 1 73 63 L85 86 H70" fill="none" stroke="${theme.fg}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 10) scale(.76)"/></svg>\n`;
 }
 
-function socialHtml(theme, width, height) {
+function socialSvg(theme, width, height) {
   const unit = Math.min(width / 1200, height / 630);
-  return page(
-    frame(
-      width,
-      height,
-      theme,
-      `<div style="display:flex;flex-direction:column;align-items:center;gap:${28 * unit}px;color:${theme.fg};font-family:'Space Grotesk',sans-serif;text-align:center">${mark(theme.fg, 132 * unit, 9)}${wordmark(theme, 84 * unit)}<div style="font-weight:700;font-size:${44 * unit}px;letter-spacing:-.03em;color:${theme.muted}">${TAGLINE}</div></div>`,
-    ),
-    theme.bg,
-  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="${width}" height="${height}" fill="${theme.bg}"/>
+  <g transform="translate(${width / 2} ${height / 2}) scale(${unit})" text-anchor="middle" fill="${theme.fg}">
+    <path d="${OMEGA}" transform="translate(-44 -180) scale(.88)" fill="none" stroke="${theme.fg}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text y="-48" font-family="'JetBrains Mono', monospace" font-size="40" letter-spacing="-.8">${SITE_NAME}</text>
+    <text y="60" font-family="'Space Grotesk', sans-serif" font-size="80" font-weight="700" letter-spacing="-3">${HOME_HEADLINE}</text>
+    <text y="133" font-family="'JetBrains Mono', monospace" font-size="30" fill="${theme.muted}">Deploy your app with one prompt.</text>
+  </g>
+</svg>\n`;
 }
 
 /** Every rendered PNG: file name, size and the page that draws it. */
@@ -114,7 +115,7 @@ export function pngSpecs() {
         file: `social-${format}-${name}.png`,
         width,
         height,
-        html: socialHtml(theme, width, height),
+        html: page(socialSvg(theme, width, height), theme.bg),
       });
   }
   return specs;
@@ -146,6 +147,14 @@ export async function renderBrandAssets({
         clip: { x: 0, y: 0, width: spec.width, height: spec.height },
       });
       writeFileSync(join(out, spec.file), bytes);
+      if (spec.file === "social-og-dark.png") {
+        writeFileSync(join(out, "og.png"), bytes);
+        writeFileSync(join(root, "site", "og.png"), bytes);
+        writeFileSync(
+          join(root, "site", "og.svg"),
+          socialSvg(THEMES.dark, spec.width, spec.height),
+        );
+      }
       log(`${spec.file} (${bytes.length} bytes)`);
     }
   } finally {

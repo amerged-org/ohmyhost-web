@@ -1,13 +1,13 @@
 {
-  "title": "ohmyhost changelog: what shipped and when",
-  "description": "Release notes for ohmyhost: client releases, hosting runtime changes, new MCP tools and Skills, pricing updates and the dates they went live, newest first.",
+  "title": "OhMyHost changelog: what shipped and when",
+  "description": "Release notes for OhMyHost: client releases, hosting runtime changes, new MCP tools and Skills, pricing updates and the dates they went live, newest first.",
   "kind": "page",
   "status": "published",
   "crumb": "Changelog",
   "social": {
     "image": "/og/changelog.png",
-    "alt": "ohmyhost. What\u2019s new in ohmyhost. Releases, improvements and platform changes.",
-    "title": "ohmyhost \u2014 What\u2019s new in ohmyhost",
+    "alt": "OhMyHost. What\u2019s new in OhMyHost. Releases, improvements and platform changes.",
+    "title": "OhMyHost \u2014 What\u2019s new in OhMyHost",
     "description": "Releases, improvements and platform changes."
   },
   "modified": "2026-11-16"

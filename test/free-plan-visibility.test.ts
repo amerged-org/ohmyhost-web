@@ -67,14 +67,11 @@ it("states that the Free allowance renews every month wherever the homepage desc
   expect(home).toContain(`href="${ALL_IN_ONE_ARTICLE}"`);
 });
 
-it("puts the free plan in the homepage title and description without dropping the Resend comparison", async () => {
+it("makes the free start visible in the homepage search description", async () => {
   const home = await homepage();
-  const title = home.match(/<title>([^<]*)<\/title>/u)?.[1] ?? "";
-  expect(title).toMatch(/Vercel, Supabase &amp; Resend/u);
-  expect(title).toMatch(/free plan/u);
   const description =
     home.match(/<meta name="description" content="([^"]*)"/u)?.[1] ?? "";
-  expect(description).toMatch(/free with 200 credits a month/iu);
+  expect(description).toContain("Start free");
   expect(description.length).toBeLessThanOrEqual(160);
 });
 

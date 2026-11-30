@@ -73,11 +73,10 @@ platform's immutable client downloads.
 
 The homepage and editorial JSON-LD graphs share the `WebSite` identity from
 `src/site-identity.ts`. Editorial metadata accepts ISO dates or explicit timestamps with timezones.
-The primary website and organization name is `ohmyhost`; `ohmyho.st` is their shared
-`alternateName` and remains the hosting address. The owner-approved rename on 2026-11-16 applies
-to search and social metadata, visible copy, wordmarks and downloadable social assets. The redundant
-`(ohmyhost)` alias is removed. The approved homepage and brand source templates stay immutable;
-`prepare-pages.mjs` applies the spelling change while preserving URLs and platform flag labels.
+The primary website and organization name is `OhMyHost` (owner revision, 2026-11-30).
+The hosting address `ohmyho.st` is their shared `alternateName`. The site uses the primary name
+in search metadata, social cards, navigation and downloadable artwork. Page preparation applies
+the wordmark to the approved templates and preserves URLs, CLI commands and platform flag labels.
 Existing dates retain their original day and are serialized at the UTC day boundary for schema and
 Open Graph; midnight represents the stored day's precision, not a recovered publication clock time.
 Explicit timestamps retain their clock time. Build time never substitutes for publication time.
@@ -111,8 +110,11 @@ loading GA4. It sends a signup or the first paid subscription, without a portal 
 receipt ID suppresses duplicate submissions in that browser. The portal owns event verification,
 the subscription amount before tax, its currency, and eligibility from the consent timestamp.
 
-The header holds the theme toggle, the “Start in 1 click” button centered on the homepage, and one
-44 px door-entry icon at the right edge named “Log in or sign up”. The icon links to the local `/login`
+The homepage header centers “Start in 1 click” and places a 44 px door-entry icon named “Log in
+or sign up” at the right edge. At widths up to 760 px and on devices with a coarse primary pointer
+and no hover, the website follows the device's color scheme and hides the theme switch. On larger
+desktop screens visitors can switch themes on the homepage and brand page.
+The icon links to the local `/login`
 redirect, whose portal page offers sign-in and account creation; the header carries no text login or
 sign-up buttons. Editorial pages keep “Copy prompt” and the same icon at the right.
 
@@ -123,17 +125,15 @@ total from the same workload, pricing functions and rate card.
 
 ## Approved alternative-positioning copy — 2026-09-21
 
-The homepage H1 reads “Cloud for Small Software” (owner revision, 2026-11-30). Its lead names AWS,
-Azure, Vercel, Supabase, and Resend as hosting alternatives and describes tools for individuals and
-teams with built-in Postgres and email.
-The comparison and pricing retain their credit, usage and tax terms. The original design template
-stays immutable; approved copy is applied in `scripts/prepare-pages.mjs`. Social titles and short
-card descriptions live in each page's `social` metadata independently of its longer SEO description;
-`src/og-pages.ts` uses those same values and gives ohmyho.st a prominent brand label. Both Open Graph
-and X include image descriptions. The owner approved transactional-email copy without a provider-
-approval notice; this editorial decision is not evidence of SES production readiness.
+The homepage H1 reads “Cloud for Small Software”. The visible lead, search description, Open Graph
+and X descriptions, and SoftwareApplication description share the English copy in
+`src/home-positioning.ts`. It lists Vercel, Supabase, Resend, AWS, and Azure in that order. The
+deployment section covers the first live preview, and the use cases span personal tools, team
+workflows and production apps. The three-provider price comparison has its own workload and rates.
 
-The homepage social card uses the owner-selected migration motif, adding Resend to the Vercel and Supabase headline while retaining the shared ohmyho.st branding.
+The homepage preview uses `/og/cloud-for-small-software.png`. The previous image address remains
+available to existing links. Editorial previews use each page's own subject and the shared OhMyHost
+identity. The original design templates stay immutable.
 
 The homepage omits the extra credit-balance paragraph beneath its lead to keep the primary start action higher in the initial viewport (owner correction, 2026-09-21).
 

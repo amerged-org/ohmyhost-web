@@ -1,14 +1,14 @@
 {
-  "title": "Connect your ohmyhost app to Zapier and Make",
+  "title": "Connect your OhMyHost app to Zapier and Make",
   "description": "Connect hosted apps to Zapier and Make with database events, SQL actions, and project operations. Test workflows and try the public Zapier integration beta.",
   "kind": "article",
   "status": "published",
   "crumb": "Zapier and Make integrations",
   "social": {
     "image": "/og/blog-connect-ohmyhost-to-zapier-and-make.png",
-    "alt": "ohmyhost: connect your app to Zapier and Make.",
-    "title": "Connect ohmyhost to Zapier and Make",
-    "description": "Use database events and SQL to build workflows. Try the ohmyhost integration in public beta on Zapier."
+    "alt": "OhMyHost: connect your app to Zapier and Make.",
+    "title": "Connect OhMyHost to Zapier and Make",
+    "description": "Use database events and SQL to build workflows. Try the OhMyHost integration in public beta on Zapier."
   },
   "parent": "/blog",
   "author": "Sebastian Mertens",

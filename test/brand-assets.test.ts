@@ -31,6 +31,15 @@ it("offers every brand file, at its stated size, on the brand page and from the 
   expect(await pngSize("logo-on-black.png")).toEqual([1024, 1024]);
   expect(await pngSize("wordmark-on-white.png")).toEqual([1600, 400]);
   expect(await pngSize("icon-dark-512.png")).toEqual([512, 512]);
+  const shareCard = await readFile(new URL("social-og-dark.png", assets));
+  for (const fallback of [
+    "og.png",
+    "../../site/og.png",
+    "../../public/pages/og.png",
+  ])
+    expect((await readFile(new URL(fallback, assets))).equals(shareCard)).toBe(
+      true,
+    );
   const page = await (
     await worker.fetch(new Request("https://ohmyho.st/brand"), {
       ASSETS: {

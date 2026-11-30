@@ -6,7 +6,7 @@
   "crumb": "Project-owned container jobs",
   "social": {
     "image": "/og/blog-run-your-own-container-jobs.png",
-    "alt": "ohmyhost: run your own container jobs for PDFs and image optimization.",
+    "alt": "OhMyHost: run your own container jobs for PDFs and image optimization.",
     "title": "Run Your Own Container Jobs on ohmyho.st",
     "description": "Ship a Dockerfile alongside your web app for photo-to-PDF conversion, image optimization, and bounded Linux file processing without a second host."
   },
