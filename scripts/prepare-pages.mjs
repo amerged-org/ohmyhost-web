@@ -454,7 +454,7 @@ function applyApprovedHomepageChanges(html) {
     ".art{margin:40px auto 0;max-width:900px;width:100%}":
       ".art{margin:40px auto 0;max-width:855px;width:95%}",
     '<span class="thin">Ten dollars.</span><br>Host your vibe-coded apps.':
-      '<span class="thin">Cloud for</span> Small Software',
+      '<span class="thin">Cloud for</span> <span style="display:inline-block">Small Software</span>',
     "<title>Hosting for vibe-coded apps — $10/mo for all your projects, not per project | ohmyho.st</title>": `<title>${seoTitle}</title><meta name="description" content="${seoDescription}">`,
     '"logo": "https://ohmyho.st/logo.png",':
       '"logo": "https://ohmyho.st/logo.png", "alternateName": "ohmyhost", "legalName": "Amerged B.V.", "identifier": {"@type":"PropertyValue","propertyID":"KVK","value":"42154221"}, "contactPoint": {"@type":"ContactPoint","contactType":"Customer support","url":"https://ohmyho.st/contact"},',

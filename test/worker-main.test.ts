@@ -41,7 +41,7 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(html).toContain('</a></div>\n  </div>\n  <div class="fbot">');
     expect(html).toContain("<span>© 2026 ohmyhost — Made in Europe</span>");
     expect(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u)?.[1]).toBe(
-      '<span class="thin">Cloud for</span> Small Software',
+      '<span class="thin">Cloud for</span> <span style="display:inline-block">Small Software</span>',
     );
     for (const [attribute, name] of [
       ["property", "og:title"],
