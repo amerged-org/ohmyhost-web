@@ -123,9 +123,9 @@ total from the same workload, pricing functions and rate card.
 
 ## Approved alternative-positioning copy — 2026-09-21
 
-The homepage H1 names Vercel, Supabase and Resend and positions one alternative from the Paid entry
-price. Its lead pairs the sum of those three Pro plans with hosting, Postgres and email on one
-balance and deployment started through one coding-agent prompt (owner-approved copy, 2026-10-16).
+The homepage H1 reads “Cloud for Small Software” (owner revision, 2026-11-30). Its lead names AWS,
+Azure, Vercel, Supabase, and Resend as hosting alternatives and describes tools for individuals and
+teams with built-in Postgres and email.
 The comparison and pricing retain their credit, usage and tax terms. The original design template
 stays immutable; approved copy is applied in `scripts/prepare-pages.mjs`. Social titles and short
 card descriptions live in each page's `social` metadata independently of its longer SEO description;
