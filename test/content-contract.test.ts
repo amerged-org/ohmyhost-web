@@ -125,6 +125,7 @@ const MACHINE_PATHS = new Set([
 const ANNOUNCEMENTS = new Set([
   "/blog/introducing-ohmyho-st",
   "/blog/ohmyhost-chatgpt-plugin",
+  "/blog/vibe-coding-study-2027",
 ]);
 /** Legal documents use their own vocabulary and are outside the editorial contract. */
 const LEGAL = /^\/(?:terms|privacy|cookies|dpa|contact)/u;

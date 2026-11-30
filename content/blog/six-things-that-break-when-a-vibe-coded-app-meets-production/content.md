@@ -1,6 +1,6 @@
 # Six Things That Go Wrong When a Vibe-Coded App Goes Live
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated October 25, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated November 30, 2026
 
 Your app works in the preview. Now have your agent check what it needs outside of this preview: production  URLs, a working login, pesristent data, private secrets, the correct build settings, and a verified email sender. A successful build only covers part of the process.
 
@@ -9,6 +9,8 @@ This gudie explains what you should hand over to your agent and what you should 
 Start with the existing repository and a brief description of the app's key features. Also describe what happens ater a user clicks a button—such as sending a password-reset email or saving an uploaded file. This is  easy to overlook when a preview looks complete.
 
 For a Lovable repository, the [Guide to Hosting Afteer Export](/blog/host-a-lovable-app-after-export)] applies these checks to its environment variables, the Supabase connection, the login , and the routes.
+
+For research on how developers use AI and how they review the resulting code, read the [Vibe Coding Study for 2027](/blog/vibe-coding-study-2027).
 
 ## Check Production URLs
 

@@ -1,0 +1,17 @@
+{
+  "title": "Vibe Coding Study for 2027 | A review of the evidence",
+  "description": "An English research report on who uses vibe coding, how quickly people build working software, and what happens when someone has to review and maintain it.",
+  "kind": "article",
+  "status": "published",
+  "crumb": "Vibe Coding Study for 2027",
+  "parent": "/blog",
+  "author": "Sebastian Mertens",
+  "published": "2026-11-30",
+  "modified": "2026-11-30",
+  "social": {
+    "image": "/og/blog-vibe-coding-study-2027.png",
+    "alt": "Vibe Coding Study for 2027. An evidence review published by ohmyho.st.",
+    "title": "Vibe Coding Study for 2027",
+    "description": "Who uses it, what gets built and who reviews the result?"
+  }
+}
