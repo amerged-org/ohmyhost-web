@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
+import { PrivateStudyFixture } from "./private-study-fixture.js";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { schemaDate } from "../src/site-identity.js";
 
@@ -438,7 +439,10 @@ it("gives every sitemap URL a self-referencing canonical in its HTML or Link hea
   );
   expect(locs.length).toBeGreaterThan(10);
   for (const loc of locs) {
-    const response = await worker.fetch(new Request(loc), { ASSETS: assets });
+    const response = await worker.fetch(new Request(loc), {
+      ASSETS: assets,
+      RESEARCH_FILES: new PrivateStudyFixture(),
+    });
     expect(response.status, loc).toBe(200);
     expect(response.headers.get("x-robots-tag") ?? "", loc).not.toMatch(
       /noindex/iu,

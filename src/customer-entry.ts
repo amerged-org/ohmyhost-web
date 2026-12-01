@@ -83,6 +83,14 @@ export function documentationRedirect(
   return target.href;
 }
 
+/** Full editions stored privately. The public content tree carries their index metadata and abstracts. */
+export const PRIVATE_ARTICLE_BODIES: ReadonlyMap<string, string> = new Map([
+  [
+    "/blog/vibe-coding-2027-evidence-and-outlook",
+    "dec23-study-article-ded211d2.md",
+  ],
+]);
+
 export const DOCUMENTATION: Record<string, string> = {
   ...LAUNCH_DOCUMENTS,
   ...LEGAL_DOCUMENTS,
@@ -252,6 +260,7 @@ function articleAgentTools(
 export function customerDocument(
   path: string,
   asOf = Number.POSITIVE_INFINITY,
+  privateMarkdown?: string,
 ): { text: string; type: string } | null {
   if (path === "/mcp.json")
     return { text: JSON.stringify(MCP_CONFIG), type: "application/json" };
@@ -287,7 +296,7 @@ export function customerDocument(
   const source =
     documentPath === "/blog"
       ? blogIndexMarkdown(visibleBlogPosts(asOf))
-      : DOCUMENTATION[documentPath];
+      : (privateMarkdown ?? DOCUMENTATION[documentPath]);
   if (source) {
     const markdown = releaseMarkdown(source, asOf);
     const markdownMirror = markdown.replaceAll(/<svg[\s\S]*?<\/svg>/gu, "");

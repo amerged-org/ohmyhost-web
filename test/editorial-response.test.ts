@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { PrivateStudyFixture } from "./private-study-fixture.js";
 import worker from "../src/worker-main.js";
 import { PAGE_META } from "../src/page-meta.js";
 import { schemaDate, WEBSITE } from "../src/site-identity.js";
@@ -52,6 +53,7 @@ it("canonicalizes every Markdown mirror and negotiates it separately from HTML",
     const mirror = path === "/" ? "/index.md" : `${path}.md`;
     const html = await worker.fetch(new Request(`https://ohmyho.st${path}`), {
       ASSETS: assets,
+      RESEARCH_FILES: new PrivateStudyFixture(),
     });
     const htmlEtag = html.headers.get("etag");
     expect(htmlEtag).toMatch(/^W\/"[a-f0-9]{64}"$/u);
@@ -70,7 +72,7 @@ it("canonicalizes every Markdown mirror and negotiates it separately from HTML",
               "if-none-match": htmlEtag ?? "",
             },
           }),
-          { ASSETS: assets },
+          { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() },
         );
         expect(response.status).toBe(200);
         expect(response.headers.get("content-type")).toContain("text/markdown");
@@ -161,6 +163,7 @@ it("defines the same website on the homepage and emits dated article metadata wi
   for (const path of paths) {
     const response = await worker.fetch(
       new Request(`https://ohmyho.st${path}`),
+      { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() },
     );
     const html = await response.text();
     const data = JSON.parse(
