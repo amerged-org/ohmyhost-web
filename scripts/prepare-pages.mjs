@@ -13,6 +13,8 @@ import {
 } from "../src/home-positioning.ts";
 import { SITE_NAME, SITE_WORDMARK, WEBSITE } from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
+import { PAGE_HERO_CSS } from "../src/page-hero.ts";
+import { applyStaticPageHero } from "./static-page-hero.mjs";
 import { startSiteAnalytics } from "../site/analytics.js";
 import { startConversionReceipt } from "../site/conversion-receipt.js";
 import {
@@ -133,45 +135,29 @@ const mobileThemeScript = await readFile(
 );
 const contrastCss =
   ".mark i,.eyebrow,.fcol .fh,.fbot{color:var(--muted-foreground)}footer .fslogan{opacity:1!important}";
-const accountLink =
-  '<a class="themer nav-door" href="/login" aria-label="Log in or sign up" title="Log in or sign up">' +
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg></a>';
-const navigationCss = `
-nav .themer,nav .nav-door{flex:0 0 44px;width:44px;height:44px}
-nav .themer svg,nav .nav-door svg{width:18px;height:18px}
-nav .nav-door{color:var(--foreground)}
-nav .nav-door:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}
-nav .r{gap:8px}
-nav .r>.btn{min-width:0;min-height:44px;padding:9px 16px;font-size:13.5px}
-nav:has(#navcopy){position:relative}
-nav .r>#navcopy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
-@media(max-width:760px),(hover:none) and (pointer:coarse){
-  #themer{display:none}
-  :root[data-theme="light"]{color-scheme:light}
-  :root[data-theme="dark"]{color-scheme:dark}
-  :root[data-theme="light"] nav .mark img{filter:brightness(0)}
-}
-@media(max-width:480px){
-  nav:has(.nav-door){height:66px;flex-wrap:nowrap;gap:8px;padding-block:0}
-  nav .fbrandrow{gap:6px}
-  nav .fbrandrow .ohm{width:18px;height:18px;flex-basis:18px}
-  nav .fbrandrow .mark{font-size:13px}
-  nav .r>.btn{padding-inline:12px}
-}
-@media(max-width:389px){
-  #top>.wrap{padding-inline:12px}
-  nav .r>#navcopy .ohm{display:none}
-}
-@media(max-width:360px){nav a[href="https://docs.ohmyho.st/"]{display:none}}
-`;
+const siteHeader =
+  (await readFile(`${directory}site/site-header.html`, "utf8"))
+    .trim()
+    .replace("{{siteName}}", SITE_NAME)
+    .replace("{{siteWordmark}}", SITE_WORDMARK) +
+  `<script>${await readFile(`${directory}site/site-header.js`, "utf8")}</script>`;
+const startPromptDialog = (
+  await readFile(`${directory}site/start-prompt.html`, "utf8")
+).trim();
+const navigationCss = await readFile(
+  `${directory}site/site-header.css`,
+  "utf8",
+);
+const promptCss = await readFile(`${directory}site/start-prompt.css`, "utf8");
+const siteScript = await readFile(`${directory}site/site-requests.js`, "utf8");
 const footerCss =
   "footer .fbot{align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px}footer .fbot>span{white-space:nowrap}" +
   ".fbrand .footer-github{display:flex;align-items:center;width:44px;height:44px}" +
   ".footer-github img{display:block;opacity:.75}" +
   ".footer-github:is(:hover,:focus-visible) img{opacity:1}" +
   ':root[data-theme="light"] .footer-github img{filter:brightness(0)}';
-const frameOverrides = navigationCss + contrastCss + footerCss;
+const frameOverrides =
+  navigationCss + promptCss + contrastCss + footerCss + PAGE_HERO_CSS;
 const receiptScript = `(${startConversionReceipt.toString()})(${appendPaidCampaign.toString()});`;
 const receiptScriptHash = createHash("sha256")
   .update(receiptScript)
@@ -183,12 +169,13 @@ await writeFile(
     "// Generated from the approved template and site request assets.\n" +
       `export const SITE_CSS = ${JSON.stringify(fontCss + sharedCss + frameOverrides)};\n` +
       `export const MOBILE_THEME_SCRIPT = ${JSON.stringify(mobileThemeScript)};\n` +
-      `export const ACCOUNT_LINK = ${JSON.stringify(accountLink)};\n` +
+      `export const SITE_HEADER = ${JSON.stringify(siteHeader)};\n` +
+      `export const START_PROMPT_DIALOG = ${JSON.stringify(startPromptDialog)};\n` +
       `export const SITE_ICON = ${JSON.stringify(await readFile(`${brandAssets}/favicon.svg`, "utf8"))};\n` +
       `export const PRIVACY_UI = ${JSON.stringify(privacyUi)};\n` +
       `export const CONVERSION_RECEIPT_SCRIPT = ${JSON.stringify(receiptScript)};\n` +
       `export const CONVERSION_RECEIPT_HASH = ${JSON.stringify(receiptScriptHash)};\n` +
-      `export const SITE_SCRIPT = ${JSON.stringify(await readFile(`${directory}site/site-requests.js`, "utf8"))};\n` +
+      `export const SITE_SCRIPT = ${JSON.stringify(siteScript)};\n` +
       `export const FIGURE_SCRIPT = ${JSON.stringify(await readFile(`${directory}site/figure-count.js`, "utf8"))};\n` +
       `export const OG_IMAGES: readonly string[] = ${JSON.stringify(await renderedOgSlugs())};\n`,
     { parser: "typescript", printWidth: 100 },
@@ -213,8 +200,13 @@ for (const [name, digest] of Object.entries(templates)) {
       `<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>${fontCss}${frameOverrides}</style></head>`,
     );
   if (name === "home") {
-    html = addHomepageStartDialog(
-      hardenHomepageMarkup(applyApprovedHomepageChanges(html)),
+    html = useSharedHomepageActions(
+      hardenHomepageMarkup(
+        applyApprovedHomepageChanges(html).replace(
+          /<div class="top" id="top">[\s\S]*?<\/nav>\s*<\/div>\s*<\/div>/u,
+          () => siteHeader,
+        ),
+      ),
     );
     html = html.replace(
       '<h2 class="up">Why one balance instead of five subscriptions.</h2>',
@@ -247,12 +239,18 @@ for (const [name, digest] of Object.entries(templates)) {
       "Read https://ohmyho.st/llms.txt and set up hosting for this repo on ohmyho.st: create the project, provision Postgres, add the domain and deploy. Ask me only if you need a decision.",
       "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.",
     );
-    html = html.replace(
-      "</body>",
-      `<script>${await readFile(`${directory}site/site-requests.js`, "utf8")}</script></body>`,
-    );
   }
   if (name === "brand") {
+    html = html
+      .replace(
+        '<button class="themer" id="themer" aria-label="Toggle theme">◐</button>',
+        () => siteHeader,
+      )
+      .replace(
+        /document\.getElementById\('themer'\)\.addEventListener\('click',function\(\)\{[\s\S]*?\n\}\);/u,
+        "",
+      );
+
     // Accessible names for the existing design-system control demos.
     for (const [before, after] of [
       [
@@ -320,7 +318,7 @@ for (const [name, digest] of Object.entries(templates)) {
       .replace(
         "</head>",
         '<meta name="description" content="The ohmyho.st design system: colour tokens, type, the Ω mark, components and the drawing rules behind every page and figure, with interactive component demos."><meta property="og:title" content="ohmyho.st — Design System"><meta property="og:description" content="The ohmyho.st design system: colour tokens, type, the Ω mark, components and the drawing rules behind every page and figure, with interactive component demos."><meta property="og:image" content="https://ohmyho.st/og.png"><meta name="twitter:card" content="summary_large_image">' +
-          "<style>.side,.main{min-width:0}.shell{grid-template-columns:236px minmax(0,1fr)}@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{padding:20px}.side .tag{margin-bottom:14px}.brand-toc{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-bottom:8px}.brand-toc h5{display:none}.brand-toc a{flex:none}.side .mark{margin-right:48px}}</style></head>",
+          "<style>.side,.main{min-width:0}@media(min-width:901px){.side{top:67px;height:calc(100dvh - 67px)}}.main [id]{scroll-margin-top:78px}.shell{grid-template-columns:236px minmax(0,1fr)}@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{padding:20px}.side .tag{margin-bottom:14px}.brand-toc{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding-bottom:8px}.brand-toc h5{display:none}.brand-toc a{flex:none}.side .mark{margin-right:48px}}</style></head>",
       );
   }
   html = html
@@ -356,11 +354,15 @@ for (const [name, digest] of Object.entries(templates)) {
         return `${open}${JSON.stringify(data).replaceAll("<", "\\u003c")}${close}`;
       },
     );
-  html = html.replace("</body>", `${privacyUi}</body>`);
-  await writeFile(`${output}/${name}.html`, html);
+  html = html.replace(
+    "</body>",
+    () =>
+      `${startPromptDialog}<script>${siteScript}</script>${privacyUi}</body>`,
+  );
+  await writeFile(`${output}/${name}.html`, applyStaticPageHero(name, html));
   await writeFile(
     `${output}/${name === "home" ? "index" : name}.md`,
-    `${markdown.turndown(html)}\n`,
+    `${markdown.turndown(html.replace(siteHeader, ""))}\n`,
   );
 }
 
@@ -620,8 +622,6 @@ function applyApprovedHomepageChanges(html) {
       );
     html = html.replaceAll(before, after);
   }
-  // Keep the export section and footer link; the top navigation stays compact.
-  html = html.replace('        <a href="#export">Export</a>\n', "");
   const comparisonEnd = html.indexOf(
     "</section>",
     html.indexOf('<div class="vs stag">'),
@@ -712,16 +712,8 @@ function applyApprovedHomepageChanges(html) {
     '<div class="cta up" id="pricing-cta"><button class="btn nochev primary" data-copy><svg class="ohm" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 87 H14 L27 63 A31 31 0 1 1 73 63 L86 87 H70"/></svg><span>Copy prompt for your agent</span></button></div>\n' +
     html.slice(end);
   // PageSpeed 2026-10-18: preserve the visual geometry and SVG path motion while
-  // avoiding layout writes and incompatible simultaneous entrance animations.
+  // avoiding incompatible simultaneous entrance animations.
   for (const [before, after] of [
-    [
-      "bar.style.width=(max>0?y/max*100:0)+'%';",
-      "bar.style.transform='scaleX('+(max>0?Math.max(0,Math.min(1,y/max)):0)+')';",
-    ],
-    [
-      "  onScroll();",
-      "  requestAnimationFrame(function(){requestAnimationFrame(onScroll);});",
-    ],
     [
       '<a href="/vs/vercel">Details</a>',
       '<a href="/vs/vercel" aria-label="Vercel comparison details">Details</a>',
@@ -756,37 +748,28 @@ function applyApprovedHomepageChanges(html) {
     html = html.replace(before, after);
   }
   const loadingStyles =
-    "<style>.bar{width:100%;transform:scaleX(0);transform-origin:left}header .art .dot{opacity:1;animation:none}#halostop{animation:none}.hero-halo{opacity:.7272727;animation:haloBreath 6s ease-in-out 1.6s infinite}@keyframes haloBreath{0%,100%{opacity:.4545455}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hero-halo{animation:none}}</style>";
+    "<style>header .art .dot{opacity:1;animation:none}#halostop{animation:none}.hero-halo{opacity:.7272727;animation:haloBreath 6s ease-in-out 1.6s infinite}@keyframes haloBreath{0%,100%{opacity:.4545455}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hero-halo{animation:none}}</style>";
   const heroFonts =
     '<link rel="preload" href="/fonts/ec926d5065eaca49.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/fonts/3e756954468ff1cb.ttf" as="font" type="font/ttf" crossorigin>';
   html = html.replace("</head>", `${loadingStyles}${heroFonts}</head>`);
   // Show the complete hero on first paint; continuous dot motion and halo breathing remain.
   const heroReady =
     "<style>header .hero-a,header .art .fadein{opacity:1;transform:none;animation:none}header .art .wire{stroke-dashoffset:0;animation:none}</style>";
-  // Owner-approved 2026-10-22: a slim band above the navigation links down to the Free plan card.
-  const freeBar =
-    '<a class="freebar" href="#free-plan"><b>Always Free</b><span> · no credit card</span><i aria-hidden="true">›</i></a>';
-  const freeBarCss =
-    "<style>.freebar{display:flex;justify-content:center;align-items:center;gap:6px;padding:9px 16px;font-size:13.5px;line-height:1.3;text-align:center;color:var(--foreground);background:var(--accent-soft);border-bottom:1px solid var(--border);text-decoration:none}.freebar b{font-weight:600}.freebar i{font-style:normal;transition:transform .15s}.freebar:hover i{transform:translateX(3px)}.freebar:focus-visible{outline:2px solid var(--foreground);outline-offset:-2px}#free-plan{scroll-margin-top:96px}.free-more{margin:14px 0 0;font-size:13.5px;color:var(--muted-foreground)}.free-more a{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}@media(prefers-reduced-motion:reduce){.freebar i{transition:none}}</style>";
-  if (!html.includes('<div class="top" id="top">'))
-    throw new Error("Homepage navigation boundary missing for the Free band");
-  html = html.replace(
-    '<div class="top" id="top">',
-    `${freeBar}<div class="top" id="top">`,
-  );
+  const freePlanDetailsCss =
+    "<style>.free-more{margin:14px 0 0;font-size:13.5px;color:var(--muted-foreground)}.free-more a{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}</style>";
   return html
-    .replace("</head>", `${heroReady}${freeBarCss}</head>`)
+    .replace("</head>", `${heroReady}${freePlanDetailsCss}</head>`)
     .replace(
       "</header>",
       '<noscript><p class="under"><a href="/docs/quickstart">Read the getting-started guide for your agent →</a></p></noscript></header>',
     );
 }
 
-function addHomepageStartDialog(html) {
+function useSharedHomepageActions(html) {
   const panel =
-    /<div class="next" id="next">[\s\S]*?<div class="body prompt">([^<]+)<\/div>[\s\S]*?<\/p>\s*<\/div>/u;
+    /<div class="next" id="next">[\s\S]*?<div class="body prompt">[^<]+<\/div>[\s\S]*?<\/p>\s*<\/div>/u;
   const legacyHandler =
-    / {2}\/\* every Start free \/ Send to your agent button copies the prompt \*\/[\s\S]*?(?= {2}var termLines)/u;
+    / {2}var root = document\.documentElement;[\s\S]*? {2}\/\* every Start free \/ Send to your agent button copies the prompt \*\/[\s\S]*?(?= {2}var termLines)/u;
   const actions =
     /(<button\b[^>]*(?:\bdata-copy(?=[\s>])|\bid="copy")[^>]*)(>\s*<svg[\s\S]*?<\/svg>\s*<span(?: id="btnlabel")?>)[^<]*(<\/span>)/gu;
   if (
@@ -802,88 +785,7 @@ function addHomepageStartDialog(html) {
       '$1 data-start-prompt aria-haspopup="dialog" aria-controls="start-prompt"$2Start in 1 click$3',
     )
     .replace(legacyHandler, "")
-    .replace(
-      panel,
-      `<dialog id="start-prompt" aria-labelledby="start-prompt-title" aria-describedby="start-prompt-status">
-    <div class="start-prompt-head">
-      <h2 id="start-prompt-title">Paste into your coding agent</h2>
-      <form method="dialog">
-        <button class="themer" type="submit" aria-label="Close" autofocus>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-      </form>
-    </div>
-    <p id="start-prompt-status" role="status"></p>
-    <div class="term">
-      <div class="bar2">
-        <span id="start-prompt-label">Setup prompt</span>
-        <button class="shcopy" type="button" data-copy-prompt-again>
-          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
-          <svg class="copy-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
-          <span>Copy prompt</span>
-        </button>
-      </div>
-      <textarea class="body prompt" aria-labelledby="start-prompt-label" readonly>$1</textarea>
-    </div>
-  </dialog>`,
-    )
-    .replace(
-      "</head>",
-      `<style>
-#start-prompt {
-  box-sizing:border-box;
-  width:min(32rem,calc(100% - 2rem));
-  max-height:calc(100dvh - 2rem);
-  margin:auto;
-  padding:clamp(14px,4vw,22px);
-  border:1px solid var(--border-strong);
-  border-radius:var(--r);
-  background:var(--background);
-  color:var(--foreground);
-  box-shadow:0 16px 64px #0003;
-  text-align:left;
-  overflow:auto;
-  overscroll-behavior:contain;
-}
-#start-prompt::backdrop{background:#0008}
-#start-prompt .start-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#start-prompt h2{font-size:clamp(18px,4.6vw,22px);line-height:1.2;margin:0;text-align:left}
-#start-prompt .themer{width:44px;height:44px;border-color:transparent}
-#start-prompt .themer:hover{border-color:var(--border)}
-#start-prompt .themer svg{width:18px;height:18px}
-#start-prompt-status{min-height:1.45em;color:var(--muted-foreground);margin:4px 0 12px;font-size:14px;line-height:1.45}
-#start-prompt.copied #start-prompt-status{color:#4ade80}
-:root[data-theme="light"] #start-prompt.copied #start-prompt-status{color:#15803d}
-#start-prompt .term{margin:0;max-width:none;transition:border-color .2s,box-shadow .2s}
-#start-prompt.copied .term{border-color:#4ade80;box-shadow:0 0 0 1px #4ade8033}
-:root[data-theme="light"] #start-prompt.copied .term{border-color:#15803d;box-shadow:0 0 0 1px #15803d33}
-#start-prompt .bar2{align-items:center;justify-content:space-between;padding:0 6px 0 12px;color:var(--muted-foreground);font-size:11px}
-#start-prompt .shcopy{min-height:44px;padding:0 8px;color:var(--muted-foreground);white-space:nowrap}
-#start-prompt .shcopy:hover{background:var(--background);color:var(--foreground)}
-#start-prompt .copy-check,#start-prompt .shcopy.done .copy-icon{display:none}
-#start-prompt .shcopy.done{color:#4ade80;animation:startCopyPop .45s cubic-bezier(.2,1.2,.4,1)}
-#start-prompt .shcopy.done .copy-check{display:block;color:#4ade80}
-:root[data-theme="light"] #start-prompt .shcopy.done,:root[data-theme="light"] #start-prompt .shcopy.done .copy-check{color:#15803d}
-@keyframes startCopyPop{0%{transform:scale(.92)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){#start-prompt .term{transition:none}#start-prompt .shcopy.done{animation:none}}
-#start-prompt .prompt {
-  display:block;
-  width:100%;
-  height:clamp(6rem,24dvh,9rem);
-  padding:12px;
-  border:0;
-  background:transparent;
-  color:var(--foreground);
-  font:12px/1.65 var(--mono);
-  resize:none;
-  overflow-wrap:anywhere;
-  overscroll-behavior:contain;
-}
-#start-prompt :focus-visible{outline-offset:-3px}
-@media(max-width:480px){#start-prompt-status{min-height:2.9em}}
-@media(max-width:380px){#navcopy{white-space:normal;line-height:1.15;text-align:center}#navcopy .ohm{display:none}}
-</style></head>`,
-    );
+    .replace(panel, "");
 }
 
 /** Search and social hardening of the approved homepage: landmark, one description, shared footer, image sizes. */
@@ -895,13 +797,6 @@ function hardenHomepageMarkup(html) {
       "",
     '<span class="ghi"><img src="logos/github.svg" alt="GitHub logo" loading="lazy"':
       '<span class="ghi"><img src="logos/github.svg" alt="GitHub logo" width="16" height="16" loading="lazy"',
-    // Docs sits with the other section links; the right-hand group is for account actions.
-    '        <a href="#">Docs</a>\n': "",
-    '        <a href="#stack">Stack</a>\n': "",
-    '        <a href="#faq">FAQ</a>\n':
-      '        <a href="#faq">FAQ</a>\n        <a href="https://docs.ohmyho.st/">Docs</a>\n',
-    // Sign-in is one icon at the right edge of the header; it opens the portal, which offers sign-in and sign-up.
-    "    </button>\n      </div>\n    </nav>": `    </button>\n        ${accountLink}\n      </div>\n    </nav>`,
     "It includes hosting, a Postgres database and a you.ohmyho.st subdomain. Custom domains, email and database exports come with the $10 plan.":
       "It includes hosting, a Postgres database and a Dev and a Prod host, each on a generated three-word address such as humble-kiwis-find.check.omh.st. Your own domain works on Free while the Powered by ohmyho.st flag shows, and on Paid. Email needs Paid. Encrypted SQL exports are on every plan; linking your own domain and sending mail use credits.",
     "<li>you.ohmyho.st</li>": "",

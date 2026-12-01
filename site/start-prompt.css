@@ -1,0 +1,52 @@
+#start-prompt {
+  box-sizing:border-box;
+  width:min(32rem,calc(100% - 2rem));
+  max-height:calc(100dvh - 2rem);
+  margin:auto;
+  padding:clamp(14px,4vw,22px);
+  border:1px solid var(--border-strong);
+  border-radius:var(--r);
+  background:var(--background);
+  color:var(--foreground);
+  box-shadow:0 16px 64px #0003;
+  text-align:left;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#start-prompt::backdrop{background:#0008}
+#start-prompt .start-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#start-prompt h2{padding:0;border:0;letter-spacing:-.025em;font-family:var(--sans);font-weight:600;font-size:clamp(18px,4.6vw,22px);line-height:1.2;margin:0;text-align:left}
+#start-prompt .themer{position:static;display:grid;place-items:center;width:44px;height:44px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;color:var(--muted-foreground);cursor:pointer}
+#start-prompt .themer:hover{border-color:var(--border)}
+#start-prompt .themer svg{width:18px;height:18px}
+#start-prompt-status{min-height:1.45em;color:var(--muted-foreground);margin:4px 0 12px;font-size:14px;line-height:1.45}
+#start-prompt.copied #start-prompt-status{color:#4ade80}
+:root[data-theme="light"] #start-prompt.copied #start-prompt-status{color:#15803d}
+#start-prompt .term{border:1px solid var(--border);border-radius:var(--r);background:var(--muted);overflow:hidden;font-family:var(--mono);margin:0;max-width:none;transition:border-color .2s,box-shadow .2s}
+#start-prompt.copied .term{border-color:#4ade80;box-shadow:0 0 0 1px #4ade8033}
+:root[data-theme="light"] #start-prompt.copied .term{border-color:#15803d;box-shadow:0 0 0 1px #15803d33}
+#start-prompt .bar2{display:flex;gap:6px;border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 6px 0 12px;color:var(--muted-foreground);font-size:11px}
+#start-prompt .shcopy{display:flex;align-items:center;gap:7px;margin-left:auto;border:0;border-radius:6px;background:transparent;font:11px var(--mono);cursor:pointer;min-height:44px;padding:0 8px;color:var(--muted-foreground);white-space:nowrap}
+#start-prompt .shcopy svg{width:13px;height:13px}
+#start-prompt .shcopy:hover{background:var(--background);color:var(--foreground)}
+#start-prompt .copy-check,#start-prompt .shcopy.done .copy-icon{display:none}
+#start-prompt .shcopy.done{color:#4ade80;animation:startCopyPop .45s cubic-bezier(.2,1.2,.4,1)}
+#start-prompt .shcopy.done .copy-check{display:block;color:#4ade80}
+:root[data-theme="light"] #start-prompt .shcopy.done,:root[data-theme="light"] #start-prompt .shcopy.done .copy-check{color:#15803d}
+@keyframes startCopyPop{0%{transform:scale(.92)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#start-prompt .term{transition:none}#start-prompt .shcopy.done{animation:none}}
+#start-prompt .prompt {
+  display:block;
+  width:100%;
+  height:clamp(6rem,24dvh,9rem);
+  padding:12px;
+  border:0;
+  background:transparent;
+  color:var(--foreground);
+  font:12px/1.65 var(--mono);
+  resize:none;
+  overflow-wrap:anywhere;
+  overscroll-behavior:contain;
+}
+#start-prompt :focus-visible{outline-offset:-3px}
+@media(max-width:480px){#start-prompt-status{min-height:2.9em}}

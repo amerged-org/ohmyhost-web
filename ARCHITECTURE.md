@@ -110,13 +110,19 @@ loading GA4. It sends a signup or the first paid subscription, without a portal 
 receipt ID suppresses duplicate submissions in that browser. The portal owns event verification,
 the subscription amount before tax, its currency, and eligibility from the consent timestamp.
 
-The homepage header centers “Start in 1 click” and places a 44 px door-entry icon named “Log in
-or sign up” at the right edge. At widths up to 760 px and on devices with a coarse primary pointer
-and no hover, the website follows the device's color scheme and hides the theme switch. On larger
-desktop screens visitors can switch themes on the homepage and brand page.
-The icon links to the local `/login`
-redirect, whose portal page offers sign-in and account creation; the header carries no text login or
-sign-up buttons. Editorial pages keep “Copy prompt” and the same icon at the right.
+The homepage, content pages and brand guide share the Free plan banner, sticky primary
+navigation and start dialog. The banner links to the Free plan card. Pricing and FAQ lead to
+the corresponding homepage sections. Docs opens the documentation.
+“Start in 1 click” opens the setup prompt, and the 44 px door icon at the right links to `/login`.
+The shared navigation follows the device's color scheme on mobile and supports manual theme
+selection on desktop.
+
+Each page links to its Markdown representation from its hero. The homepage links to `/index.md`,
+the brand guide to `/brand.md`, and content pages link to their own `.md` path. Twelve approved
+WebP backgrounds are served directly under `/images/`. The homepage, blog index, pricing, About
+and Lovable migration pages have editorially selected motifs. Other pages select one from the
+same set using their canonical path, so publishing an article preserves the art on existing pages.
+The heading and the Markdown action remain HTML so they work independently of the image.
 
 The small-app workload includes its deployed script and mail sender zone. The five-project example
 adds four quiet workloads to that complete workload; its prose states when the monthly credits

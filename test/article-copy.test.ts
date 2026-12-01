@@ -27,7 +27,12 @@ it("offers the complete Markdown mirror on every page, before the body", () => {
       customerDocument(`${path}.md`)?.text,
     );
     expect(html, path).toContain("<span>Copy page as .md</span>");
-    expect(html, path).toContain(`href="${path}.md">${path}.md</a>`);
+    const hero = html.match(
+      /<header\b[^>]*data-article-tools[^>]*>[\s\S]*?<\/header>/u,
+    )?.[0];
+    expect(hero, path).toContain(
+      `href="${path}.md" type="text/markdown">View Markdown</a>`,
+    );
     expect(html, path).toMatch(/Updated <time datetime="\d{4}-\d{2}-\d{2}">/u);
     expect(html.indexOf("data-article-tools"), path).toBeLessThan(
       html.indexOf("<h1>"),

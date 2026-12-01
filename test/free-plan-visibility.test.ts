@@ -20,27 +20,31 @@ class PagesFixture {
   }
 }
 
-async function homepage(): Promise<string> {
+async function websitePage(path = "/"): Promise<string> {
   return (
-    await worker.fetch(new Request("https://ohmyho.st/"), {
+    await worker.fetch(new Request(`https://ohmyho.st${path}`), {
       ASSETS: new PagesFixture(),
     })
   ).text();
 }
 
-it("opens the homepage with a link to the Free plan card that says the plan is always free and needs no card", async () => {
-  const home = await homepage();
-  const body = home.slice(home.indexOf("<body"));
-  const bar = body.match(
-    /<a class="freebar" href="#free-plan"[^>]*>([\s\S]*?)<\/a>/u,
-  );
-  expect(bar, "free plan banner").not.toBeNull();
-  expect(bar?.[1]).toMatch(/Always Free/u);
-  expect(bar?.[1]).toMatch(/no credit card/u);
-  // The banner is the first thing in the body, above the sticky navigation.
-  expect(body.indexOf('class="freebar"')).toBeLessThan(
-    body.indexOf('id="top"'),
-  );
+it("shows one Free-plan banner above the shared navigation and links to the homepage card", async () => {
+  for (const path of ["/", "/blog", "/pricing", "/brand"]) {
+    const html = await websitePage(path);
+    const body = html.slice(html.indexOf("<body"));
+    const banners = [
+      ...body.matchAll(
+        /<a class="freebar" href="\/#free-plan"[^>]*>([\s\S]*?)<\/a>/gu,
+      ),
+    ];
+    expect(banners, path).toHaveLength(1);
+    expect(banners[0]?.[1]).toContain("Always Free");
+    expect(banners[0]?.[1]).toContain("no credit card");
+    expect(banners[0]?.index).toBeLessThan(body.indexOf('id="top"'));
+  }
+  for (const path of ["/index.md", "/brand.md"])
+    expect(await websitePage(path), path).not.toContain("](/#free-plan)");
+  const body = await websitePage();
   // It points at the Free plan card itself, not only at the pricing section.
   expect(body).toMatch(/<div class="plan" id="free-plan">/u);
   expect(body.indexOf('id="free-plan"')).toBeGreaterThan(
@@ -49,7 +53,7 @@ it("opens the homepage with a link to the Free plan card that says the plan is a
 });
 
 it("states that the Free allowance renews every month wherever the homepage describes it", async () => {
-  const home = await homepage();
+  const home = await websitePage();
   expect(home).toContain("200 <u>credits every month</u>");
   expect(home).toContain("200 credits every month, hosting and a database");
   expect(home).not.toContain("Free to try.");
@@ -68,7 +72,7 @@ it("states that the Free allowance renews every month wherever the homepage desc
 });
 
 it("makes the free start visible in the homepage search description", async () => {
-  const home = await homepage();
+  const home = await websitePage();
   const description =
     home.match(/<meta name="description" content="([^"]*)"/u)?.[1] ?? "";
   expect(description).toContain("Start free");

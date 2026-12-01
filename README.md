@@ -39,9 +39,9 @@ but let the Agent inspect the repository and choose its commands. Do not repeat 
 in place of explaining the task. Preserve owner-supplied wording exactly when it is marked for
 preservation; adding a prompt or copy formatting is not permission to rewrite that prose.
 
-Each article has a top-of-page **Copy .md for agent** action and an **Open .md** link. The copy
-action contains the complete Markdown article, including its task prompts. Individual fenced
-prompts also have their own copy button.
+Each page has a **View Markdown** link in its hero. Content pages also offer **Copy page as .md**
+there. The copy action includes the complete Markdown page and its task prompts. Individual
+fenced prompts have their own copy button.
 
 Publish at most one new blog article per day. This is an editorial limit, not a daily quota or a
 search-engine requirement. Keep existing publication dates when revising articles; update only the
