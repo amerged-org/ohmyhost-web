@@ -14,7 +14,7 @@ import {
 import { SITE_NAME, SITE_WORDMARK, WEBSITE } from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
 import { PAGE_HERO_CSS } from "../src/page-hero.ts";
-import { applyStaticPageHero } from "./static-page-hero.mjs";
+import { applyBrandHero } from "./static-page-hero.mjs";
 import { startSiteAnalytics } from "../site/analytics.js";
 import { startConversionReceipt } from "../site/conversion-receipt.js";
 import {
@@ -359,7 +359,10 @@ for (const [name, digest] of Object.entries(templates)) {
     () =>
       `${startPromptDialog}<script>${siteScript}</script>${privacyUi}</body>`,
   );
-  await writeFile(`${output}/${name}.html`, applyStaticPageHero(name, html));
+  await writeFile(
+    `${output}/${name}.html`,
+    name === "brand" ? applyBrandHero(html) : html,
+  );
   await writeFile(
     `${output}/${name === "home" ? "index" : name}.md`,
     `${markdown.turndown(html.replace(siteHeader, ""))}\n`,
