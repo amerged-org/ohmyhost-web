@@ -8,7 +8,7 @@ const staticHeroStyles = `<style>
   }
   .static-hero-content { padding: clamp(24px, 5vw, 56px) clamp(20px, 4vw, 44px); }
   .static-hero h1 { color: #f5fafb; background: none; }
-  .static-hero .lede, .static-hero .eyebrow { color: #d3e2e8; }
+  .static-hero .lede, .static-hero .eyebrow { color: #f0f5f7; }
   .static-hero .lede { margin-block: 16px 0; }
   .static-hero .page-markdown-link { margin-top: 20px; }
   .brand-intro .lede { max-width: 62ch; }

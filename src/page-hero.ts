@@ -63,7 +63,10 @@ export const PAGE_HERO_CSS = `
 .page-hero::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 42%) 54%, rgb(0 0 0 / 4%));
+  background: linear-gradient(90deg, rgb(0 0 0 / 60%) 0 68%, rgb(0 0 0 / 55%) 83%, rgb(0 0 0 / 12%));
+}
+@media (max-width: 760px) {
+  .page-hero::before { background: rgb(0 0 0 / 60%); }
 }
 .page-hero .page-markdown-link {
   display: inline-flex;
