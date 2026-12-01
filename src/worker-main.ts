@@ -594,7 +594,8 @@ export default {
     const illustration = /^\/images\/[a-z0-9-]+\.png$/u.test(url.pathname);
     // Owner-supplied screenshots retain their original pixels and dimensions.
     const screenshot = /^\/shots\/[a-z0-9-]+\.png$/u.test(url.pathname);
-    const image = social || illustration || screenshot;
+    const hero = /^\/images\/[a-z0-9-]+\.webp$/u.test(url.pathname);
+    const image = social || illustration || screenshot || hero;
     if (!page && !logo && !font && !image) {
       const apiRequest = url.pathname.startsWith("/v1/");
       headers.set(
@@ -641,7 +642,9 @@ export default {
           ? "font/ttf"
           : page?.endsWith(".ico")
             ? "image/x-icon"
-            : "image/png",
+            : hero
+              ? "image/webp"
+              : "image/png",
       );
       if (font) headers.set("access-control-allow-origin", "*");
       headers.set(
@@ -693,10 +696,9 @@ export default {
             `<https://ohmyho.st/brand>; rel="canonical", <${markdownPath}>; rel="alternate"; type="text/markdown"`
           : `<${markdownPath}>; rel="alternate"; type="text/markdown"`,
       );
-      if (page === "home.html" && source)
+      if (source)
         body = body.replace("</head>", () => signupSourceMeta(source));
-      if (page === "home.html")
-        body = body.replace("</head>", () => browserRegionMeta(request));
+      body = body.replace("</head>", () => browserRegionMeta(request));
     }
     headers.set("content-type", type);
     headers.set("vary", "Accept");

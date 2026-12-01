@@ -3,15 +3,17 @@ import MCP_REFERENCE from "./generated-mcp-tools.json" with { type: "json" };
 import {
   SITE_CSS,
   MOBILE_THEME_SCRIPT,
-  ACCOUNT_LINK,
+  SITE_HEADER,
+  START_PROMPT_DIALOG,
   SITE_SCRIPT,
   PRIVACY_UI,
   FIGURE_SCRIPT,
 } from "./generated-site-frame.js";
 import { LAUNCH_DOCUMENTS } from "./launch-pages.js";
-import { pageMeta } from "./page-meta.js";
+import { FOUNDER, pageMeta, type PageMeta } from "./page-meta.js";
+import { heroImage, markdownLink } from "./page-hero.js";
 import { SITE_NAME, SITE_WORDMARK } from "./site-identity.js";
-import { blogIndexMarkdown, CONTENT_PAGES } from "./pages/index.js";
+import { blogIndexMarkdown, CONTENT_PAGES, longDate } from "./pages/index.js";
 import {
   isUnreleased,
   releaseMarkdown,
@@ -22,7 +24,7 @@ import {
   FOOTER_GITHUB_LINK,
   footerColumnsHtml,
 } from "./site-links.js";
-import { breadcrumbHtml, headTags } from "./structured-data.js";
+import { attribute, breadcrumbHtml, headTags } from "./structured-data.js";
 import { marked } from "marked";
 import { SKILL_RESOURCES } from "./generated-skills.js";
 
@@ -236,25 +238,27 @@ ${skills
 - [Contact](https://ohmyho.st/contact)
 `;
 
-function articleAgentTools(
+function documentHero(
   path: string,
+  meta: PageMeta,
+  titleHtml: string,
   markdown: string,
-  modified: string,
 ): string {
-  // Keep the copy payload identical to the Markdown response, including prompts.
-  // Escaping '<' prevents any article text from closing this inert JSON script.
+  // A raw '<' from the Markdown must never close this inert script.
   const payload = JSON.stringify(markdown).replaceAll("<", "\\u003c");
-  const modifiedDay = modified.slice(0, 10);
-  const date = new Date(`${modifiedDay}T00:00:00Z`).toLocaleDateString(
-    "en-US",
-    {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    },
-  );
-  return `<aside class="page-bar" data-article-tools aria-label="Page details"><p class="page-bar-line">Updated <time datetime="${modifiedDay}">${date}</time> by <a href="https://www.linkedin.com/in/auto-mate/" rel="noopener">Sebastian Mertens</a></p><button type="button" class="page-bar-copy" data-copy-article title="Copy this page as Markdown to the clipboard"><span>Copy page as .md</span></button><p class="page-bar-llm">LLM? Read this page as plain Markdown: <a href="${path}.md">${path}.md</a></p><p class="article-copy-status" data-article-copy-status role="status" aria-live="polite" aria-atomic="true"></p><script type="application/json" data-article-markdown>${payload}</script></aside>`;
+  const modifiedDay = meta.modified.slice(0, 10);
+  return `<header class="page-hero document-hero" data-article-tools>
+    ${heroImage(path)}
+    ${breadcrumbHtml(path, meta)}
+    ${titleHtml}
+    <p class="document-byline">Updated <time datetime="${attribute(modifiedDay)}">${longDate(modifiedDay)}</time> by <a href="${FOUNDER.profile}" rel="noopener">${FOUNDER.name}</a></p>
+    <div class="document-hero-actions">
+      ${markdownLink(path)}
+      <button type="button" class="page-bar-copy" data-copy-article title="Copy this page as Markdown to the clipboard"><span>Copy page as .md</span></button>
+    </div>
+    <p class="article-copy-status" data-article-copy-status role="status" aria-live="polite" aria-atomic="true"></p>
+    <script type="application/json" data-article-markdown>${payload}</script>
+  </header>`;
 }
 
 export function customerDocument(
@@ -306,12 +310,34 @@ export function customerDocument(
         type: "text/markdown; charset=utf-8",
       };
     const meta = pageMeta(documentPath, asOf);
+    const tokens = marked.lexer(markdown);
+    const headingIndex = tokens.findIndex(
+      (token) => token.type === "heading" && token.depth === 1,
+    );
+    const titleHtml =
+      headingIndex === -1
+        ? `<h1>${attribute(meta.title)}</h1>`
+        : externalLinkRel(marked.parser(tokens.splice(headingIndex, 1)));
     return {
       type: "text/html; charset=utf-8",
       text: `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="https://ohmyho.st/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="https://ohmyho.st/favicon.ico"><link rel="apple-touch-icon" href="https://ohmyho.st/apple-touch-icon.png">${headTags(documentPath, meta, markdown, asOf)}<script>${MOBILE_THEME_SCRIPT}</script><style>${SITE_CSS}
-.docs-content{max-width:76ch;margin:64px auto 90px}.docs-content h1{font-size:clamp(36px,6vw,58px);margin-bottom:28px}.docs-content h2{font-size:26px;text-align:left;margin:36px 0 14px}.docs-content p,.docs-content li{color:var(--muted-foreground);line-height:1.75;margin:14px 0}.docs-content ul,.docs-content ol{padding-left:24px}.docs-content a{text-decoration:underline;text-underline-offset:4px;color:var(--foreground)}.docs-content pre{padding:20px;background:var(--muted);border:1px solid var(--border);border-radius:12px;overflow:auto;line-height:1.7}.copy-block{position:relative;margin:20px 0}.copy-block pre{margin:0;padding-top:52px}.copy-block code.language-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.copy-code{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);cursor:pointer}.copy-code:hover,.copy-code:focus-visible{background:var(--border);color:var(--foreground)}.copy-code .copy-check,.copy-code.done .copy-icon{display:none}.copy-code.done .copy-check{display:block}.copy-code.copy-error{color:#e85d5d}.copy-feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.article-agent-tools{margin:24px 0 36px;padding:20px;border:1px solid var(--border);border-radius:12px;background:var(--muted)}.page-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:0 0 28px;padding:0 0 14px;border-bottom:1px solid var(--border)}.docs-content .page-bar-line{margin:0;font:12.5px var(--mono);color:var(--muted-foreground)}.docs-content .page-bar-line a{color:var(--foreground)}.page-bar-copy{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted-foreground);font:12.5px var(--mono);cursor:pointer}.page-bar-copy:hover,.page-bar-copy:focus-visible{background:var(--border);color:var(--foreground)}.page-bar-copy[aria-disabled="true"]{cursor:wait;opacity:.7}.docs-content .page-bar-llm{flex-basis:100%;margin:0;font-size:12px;line-height:1.5;color:var(--subtle)}.docs-content .page-bar-llm a{color:var(--muted-foreground)}.page-bar.copy-error .article-copy-status{color:#e85d5d}.docs-content .article-agent-lead{margin:0 0 14px;color:var(--foreground);font-size:15px;line-height:1.5}.article-agent-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 20px}.article-agent-actions .btn{min-height:44px;white-space:normal;text-align:left}.article-agent-actions .btn[aria-disabled="true"]{cursor:wait;opacity:.7}.article-agent-actions a{font:13px var(--mono);padding:12px 0}.docs-content .article-copy-status{margin:0;font-size:13px;line-height:1.5}.docs-content .article-copy-status:not(:empty){margin-top:12px}.article-agent-tools.copy-error .article-copy-status{color:#e85d5d}.docs-content code{font:13px var(--mono)}.docs-content table{display:block;overflow:auto;width:100%;border-collapse:collapse;font-size:14px;margin:24px 0}.docs-content th,.docs-content td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}.docs-content blockquote{border-left:2px solid var(--border-strong);padding-left:20px}.docs-content strong{color:var(--foreground)}.fcol .fh{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--subtle);margin:0 0 14px}.docs-content .crumbs{font:12.5px var(--mono);color:var(--muted-foreground);margin:0 0 20px;display:flex;flex-wrap:wrap;gap:6px}.docs-content .crumbs a{color:var(--muted-foreground);text-decoration:none}.docs-content .crumbs a:hover{color:var(--foreground)}.docs-content img{max-width:100%;height:auto}.docs-content .fig{margin:36px 0}.docs-content .fig svg{width:100%;height:auto;display:block}.docs-content figcaption{font:11.5px var(--mono);color:var(--subtle);margin-top:10px;line-height:1.6}.docs-content figcaption a{color:var(--muted-foreground)}nav{gap:18px}@media(max-width:760px){nav a.secondary{display:none}.docs-content{margin-top:38px}}</style></head><body><div class="wrap"><nav><a class="mark" href="/" style="display:flex;align-items:center;gap:9px"><img src="/brand/assets/omega-light.svg" width="23" height="23" alt="">${SITE_NAME}</a><a href="https://docs.ohmyho.st/">Docs</a><a class="secondary" href="https://docs.ohmyho.st/skills">Skills</a><a class="secondary" href="https://docs.ohmyho.st/api">API</a><a class="secondary" href="${documentPath}.md">Markdown</a><div class="r"><button class="btn g nochev" data-copy-prompt><span>Copy prompt</span></button>${ACCOUNT_LINK}</div></nav><main class="docs-content">${breadcrumbHtml(documentPath, meta)}${articleAgentTools(documentPath, markdownMirror, meta.modified)}${externalLinkRel(
+.docs-content{margin:clamp(16px,3vw,34px) 0 90px}
+.document-body{max-width:76ch;margin:clamp(28px,5vw,56px) auto 0}
+.document-hero{padding:clamp(22px,6vw,54px);border-radius:16px;text-align:left}
+.document-hero h1{max-width:22ch;margin:0;padding:0;color:#fff;background:none;font-size:clamp(32px,5.5vw,58px);line-height:1.04;overflow-wrap:anywhere;text-wrap:balance}
+.document-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.document-hero .page-bar-copy{min-height:44px;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:#fff;font:500 14px/1.35 var(--sans,sans-serif);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.document-hero .page-bar-copy:hover{background:#0a1c2a}
+.document-hero .page-bar-copy[aria-disabled=true]{cursor:wait}
+.docs-content .document-byline,.docs-content .article-copy-status{margin:18px 0;color:#e5edf3;font:13px/1.55 var(--mono)}
+.docs-content .document-byline a,.docs-content .document-hero h1 a{color:inherit}
+.docs-content .article-copy-status{margin:0}
+.docs-content .article-copy-status:not(:empty){margin-top:12px}
+.docs-content .document-hero .crumbs{display:flex;height:auto;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 0 clamp(20px,4vw,36px);padding:0;color:#e5edf3;font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.docs-content .document-hero .crumbs a{color:inherit}
+.docs-content h2{font-size:26px;text-align:left;margin:36px 0 14px}.docs-content p,.docs-content li{color:var(--muted-foreground);line-height:1.75;margin:14px 0}.docs-content ul,.docs-content ol{padding-left:24px}.docs-content a{text-decoration:underline;text-underline-offset:4px;color:var(--foreground)}.docs-content pre{padding:20px;background:var(--muted);border:1px solid var(--border);border-radius:12px;overflow:auto;line-height:1.7}.copy-block{position:relative;margin:20px 0}.copy-block pre{margin:0;padding-top:52px}.copy-block code.language-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.copy-code{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);cursor:pointer}.copy-code:hover,.copy-code:focus-visible{background:var(--border);color:var(--foreground)}.copy-code .copy-check,.copy-code.done .copy-icon{display:none}.copy-code.done .copy-check{display:block}.copy-code.copy-error{color:#e85d5d}.copy-feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.docs-content code{font:13px var(--mono)}.docs-content table{display:block;overflow:auto;width:100%;border-collapse:collapse;font-size:14px;margin:24px 0}.docs-content th,.docs-content td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}.docs-content blockquote{border-left:2px solid var(--border-strong);padding-left:20px}.docs-content strong{color:var(--foreground)}.fcol .fh{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--subtle);margin:0 0 14px}.document-body img{max-width:100%;height:auto}.docs-content .fig{margin:36px 0}.docs-content .fig svg{width:100%;height:auto;display:block}.docs-content figcaption{font:11.5px var(--mono);color:var(--subtle);margin-top:10px;line-height:1.6}.docs-content figcaption a{color:var(--muted-foreground)}</style></head><body>${SITE_HEADER}<div class="wrap"><main class="docs-content">${documentHero(documentPath, meta, titleHtml, markdownMirror)}<div class="document-body">${externalLinkRel(
         marked
-          .parse(markdown, { async: false })
+          .parser(tokens)
           .replace(
             meta.kind === "article"
               ? /<p>By <a [^>]*>Sebastian Mertens<\/a>[^<]*<\/p>/u
@@ -322,7 +348,7 @@ export function customerDocument(
             /(<pre><code[\s\S]*?<\/code><\/pre>)/gu,
             '<div class="copy-block"><button type="button" class="copy-code" data-copy-code aria-label="Copy text" title="Copy text"><svg class="copy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><svg class="copy-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button>$1</div>',
           ),
-      )}</main>${documentFooter()}</div><script>${SITE_SCRIPT}</script>${markdown.includes('class="fig"') ? `<script>${FIGURE_SCRIPT}</script>` : ""}${PRIVACY_UI}</body></html>`,
+      )}</div></main>${documentFooter()}</div>${START_PROMPT_DIALOG}<script>${SITE_SCRIPT}</script>${markdown.includes('class="fig"') ? `<script>${FIGURE_SCRIPT}</script>` : ""}${PRIVACY_UI}</body></html>`,
     };
   }
   if (path === "/.well-known/skills/index.json")

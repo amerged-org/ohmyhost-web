@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { PrivateStudyFixture } from "./private-study-fixture.js";
 import worker from "../src/worker-main.js";
-import { PAGE_META } from "../src/page-meta.js";
+import { PAGE_META, WEBSITE_PAGE_PATHS } from "../src/page-meta.js";
 import { schemaDate, WEBSITE } from "../src/site-identity.js";
 import { longDate } from "../src/pages/index.js";
 
@@ -25,6 +25,57 @@ const paths = Object.keys(PAGE_META).filter(
   (path) =>
     path === "/blog" || path.startsWith("/blog/") || path.startsWith("/vs/"),
 );
+
+it("shares the homepage navigation and puts each Markdown link on the page's illustrated hero", async () => {
+  const env = { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() };
+  let homepageNav = "";
+  const illustrations = new Set<string>();
+  for (const path of WEBSITE_PAGE_PATHS) {
+    const response = await worker.fetch(
+      new Request(`https://ohmyho.st${path}`),
+      env,
+    );
+    expect(response.status, path).toBe(200);
+    const html = await response.text();
+    const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/u)?.[0];
+    expect(nav, path).toBeDefined();
+    if (path === "/") {
+      homepageNav = nav ?? "";
+      expect(homepageNav).toContain("Start in 1 click");
+      expect(homepageNav).toContain(">Pricing<");
+      expect(homepageNav).toContain(">FAQ<");
+      expect(homepageNav).not.toContain("Markdown");
+    }
+    expect(nav, path).toBe(homepageNav);
+    expect(
+      html.match(/<dialog\b[^>]*\bid="start-prompt"/gu),
+      path,
+    ).toHaveLength(1);
+    expect(html.match(/<h1\b/gu), path).toHaveLength(1);
+    const hero = html.match(
+      /<(header|div|section)\b[^>]*class="[^"]*\bpage-hero\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/u,
+    )?.[0];
+    expect(hero, path).toBeDefined();
+    const mirror = path === "/" ? "/index.md" : `${path}.md`;
+    expect(hero, path).toContain(`href="${mirror}"`);
+    const image = hero?.match(
+      /<img\b[^>]*\bsrc="(\/images\/[a-z0-9-]+\.webp)"/u,
+    )?.[1];
+    expect(image, path).toBeDefined();
+    if (image) illustrations.add(image);
+  }
+  expect(illustrations.size).toBe(3);
+  for (const path of illustrations) {
+    const response = await worker.fetch(
+      new Request(`https://ohmyho.st${path}`),
+      env,
+    );
+    expect(response.headers.get("content-type"), path).toBe("image/webp");
+    const image = Buffer.from(await response.arrayBuffer());
+    expect(image.toString("ascii", 0, 4), path).toBe("RIFF");
+    expect(image.toString("ascii", 8, 12), path).toBe("WEBP");
+  }
+});
 
 it("permanently normalizes real editorial paths without losing queries or redirecting unknown pages", async () => {
   for (const path of paths)

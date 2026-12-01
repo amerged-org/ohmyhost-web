@@ -492,10 +492,14 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(brand.headers.get("link")).toBe(
       '<https://ohmyho.st/brand>; rel="canonical", </brand.md>; rel="alternate"; type="text/markdown"',
     );
+    const preparedBrand = await readFile(
+      new URL("../public/pages/brand.html", import.meta.url),
+      "utf8",
+    );
     expect(await brand.text()).toBe(
-      await readFile(
-        new URL("../public/pages/brand.html", import.meta.url),
-        "utf8",
+      preparedBrand.replace(
+        "</head>",
+        '<meta name="ohmyhost-region-hint" content=""></head>',
       ),
     );
     for (const path of [
@@ -1404,7 +1408,12 @@ describe("signup attribution", () => {
     );
     expect(html).not.toContain("intent=signup");
     expect(html).not.toContain("utm_oversized=");
-    expect(html).toContain('href="#price"');
+    expect(html).toContain(
+      'href="/?utm_source=chat+%26+%E2%98%80&amp;utm_custom_campaign=launch%3D1#free-plan"',
+    );
+    expect(html).toContain(
+      'href="/?utm_source=chat+%26+%E2%98%80&amp;utm_custom_campaign=launch%3D1#price"',
+    );
     expect(html).not.toMatch(
       /href="https:\/\/docs\.ohmyho\.st[^" ]*utm_source=/u,
     );

@@ -41,12 +41,12 @@ it("follows the mobile system theme and restores the desktop selection after res
 });
 
 it("defers initial scroll measurement and updates progress without layout writes", () => {
-  const home = readFileSync(
-    new URL("../public/pages/home.html", import.meta.url),
+  const header = readFileSync(
+    new URL("../site/site-header.js", import.meta.url),
     "utf8",
   );
-  const script = home.match(
-    /\/\* sticky header \+ scroll progress \*\/([\s\S]*?)var termLines/u,
+  const script = header.match(
+    /\/\* sticky header \+ scroll progress \*\/([\s\S]*?)\n\}\)\(\);/u,
   )?.[1];
   expect(script).toBeDefined();
   let scrollTop = 0;
