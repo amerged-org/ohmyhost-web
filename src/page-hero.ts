@@ -1,15 +1,36 @@
-/** Decorative gradient used by related pages under one descriptive, cacheable URL. */
+const motifs = [
+  "cobalt-jade-inlet",
+  "seaglass-teal-current",
+  "ultramarine-copper-fold",
+  "midnight-blue-apricot",
+  "crimson-blood-orange",
+  "amber-honey-current",
+  "azure-cyan-shallows",
+  "indigo-vermilion-current",
+  "deep-petrol-ember",
+  "scarlet-tangerine-gold",
+  "blaue-falte",
+  "gezeiten-malachit",
+] as const;
+
+const featuredMotifs: Readonly<Record<string, (typeof motifs)[number]>> = {
+  "/": "midnight-blue-apricot",
+  "/blog": "crimson-blood-orange",
+  "/pricing": "scarlet-tangerine-gold",
+  "/from/lovable": "blaue-falte",
+  "/about": "gezeiten-malachit",
+};
+
+/** Unassigned pages keep the same motif across requests and when other pages are published. */
 export function heroImage(path: string): string {
-  const section = path.split("/")[1];
-  let image = "cloud-platform-deep-blue";
-  if (section === "blog" || section === "from") {
-    image = "hosting-guides-midnight-tide";
-  } else if (
-    ["for", "frameworks", "brand", "open-source"].includes(section ?? "")
-  ) {
-    image = "developer-resources-emerald-current";
+  let motif = featuredMotifs[path];
+  if (!motif) {
+    let hash = 0;
+    for (const character of path)
+      hash = (hash * 33 + character.charCodeAt(0)) >>> 0;
+    motif = motifs[hash % motifs.length] ?? motifs[0];
   }
-  return `<img class="page-hero-image" src="/images/${image}.webp" width="1600" height="640" alt="" fetchpriority="high">`;
+  return `<img class="page-hero-image" src="/images/ohmyhost-hero-${motif}.webp" width="1600" height="640" alt="" fetchpriority="high">`;
 }
 
 export function markdownLink(path: string): string {
@@ -42,7 +63,7 @@ export const PAGE_HERO_CSS = `
 .page-hero::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, rgb(3 14 29 / 74%), rgb(3 14 29 / 34%));
+  background: linear-gradient(90deg, rgb(0 0 0 / 55%), rgb(0 0 0 / 42%) 54%, rgb(0 0 0 / 4%));
 }
 .page-hero .page-markdown-link {
   display: inline-flex;

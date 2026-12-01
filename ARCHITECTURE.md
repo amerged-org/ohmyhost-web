@@ -118,9 +118,11 @@ The shared navigation follows the device's color scheme on mobile and supports m
 selection on desktop.
 
 Each page links to its Markdown representation from its hero. The homepage links to `/index.md`,
-the brand guide to `/brand.md`, and content pages link to their own `.md` path. Three decorative
-WebP gradients under `/images/` are reused by subject. The heading and the Markdown action remain
-HTML so they work independently of the image.
+the brand guide to `/brand.md`, and content pages link to their own `.md` path. Twelve approved
+WebP backgrounds are served directly under `/images/`. The homepage, blog index, pricing, About
+and Lovable migration pages have editorially selected motifs. Other pages select one from the
+same set using their canonical path, so publishing an article preserves the art on existing pages.
+The heading and the Markdown action remain HTML so they work independently of the image.
 
 The small-app workload includes its deployed script and mail sender zone. The five-project example
 adds four quiet workloads to that complete workload; its prose states when the monthly credits

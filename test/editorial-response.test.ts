@@ -30,6 +30,13 @@ it("shares the homepage navigation and puts each Markdown link on the page's ill
   const env = { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() };
   let homepageNav = "";
   const illustrations = new Set<string>();
+  const featuredHeroes: Record<string, string> = {
+    "/": "midnight-blue-apricot",
+    "/blog": "crimson-blood-orange",
+    "/pricing": "scarlet-tangerine-gold",
+    "/from/lovable": "blaue-falte",
+    "/about": "gezeiten-malachit",
+  };
   for (const path of WEBSITE_PAGE_PATHS) {
     const response = await worker.fetch(
       new Request(`https://ohmyho.st${path}`),
@@ -62,9 +69,13 @@ it("shares the homepage navigation and puts each Markdown link on the page's ill
       /<img\b[^>]*\bsrc="(\/images\/[a-z0-9-]+\.webp)"/u,
     )?.[1];
     expect(image, path).toBeDefined();
+    if (featuredHeroes[path])
+      expect(image, path).toBe(
+        `/images/ohmyhost-hero-${featuredHeroes[path]}.webp`,
+      );
     if (image) illustrations.add(image);
   }
-  expect(illustrations.size).toBe(3);
+  expect(illustrations.size).toBe(12);
   for (const path of illustrations) {
     const response = await worker.fetch(
       new Request(`https://ohmyho.st${path}`),
