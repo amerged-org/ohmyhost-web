@@ -39,7 +39,7 @@ but let the Agent inspect the repository and choose its commands. Do not repeat 
 in place of explaining the task. Preserve owner-supplied wording exactly when it is marked for
 preservation; adding a prompt or copy formatting is not permission to rewrite that prose.
 
-Each page has a **View Markdown** link in its hero. Content pages also offer **Copy page as .md**
+The brand guide and content pages have a **View Markdown** link in their heroes. Content pages also offer **Copy page as .md**
 there. The copy action includes the complete Markdown page and its task prompts. Individual
 fenced prompts have their own copy button.
 

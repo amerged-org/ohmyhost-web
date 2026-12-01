@@ -14,7 +14,6 @@ const motifs = [
 ] as const;
 
 const featuredMotifs: Readonly<Record<string, (typeof motifs)[number]>> = {
-  "/": "midnight-blue-apricot",
   "/blog": "crimson-blood-orange",
   "/pricing": "scarlet-tangerine-gold",
   "/from/lovable": "blaue-falte",

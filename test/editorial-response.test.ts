@@ -26,12 +26,11 @@ const paths = Object.keys(PAGE_META).filter(
     path === "/blog" || path.startsWith("/blog/") || path.startsWith("/vs/"),
 );
 
-it("shares the homepage navigation and puts each Markdown link on the page's illustrated hero", async () => {
+it("shares the homepage navigation and illustrates the heroes on inner pages", async () => {
   const env = { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() };
   let homepageNav = "";
   const illustrations = new Set<string>();
   const featuredHeroes: Record<string, string> = {
-    "/": "midnight-blue-apricot",
     "/blog": "crimson-blood-orange",
     "/pricing": "scarlet-tangerine-gold",
     "/from/lovable": "blaue-falte",
@@ -62,9 +61,16 @@ it("shares the homepage navigation and puts each Markdown link on the page's ill
     const hero = html.match(
       /<(header|div|section)\b[^>]*class="[^"]*\bpage-hero\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/u,
     )?.[0];
+    if (path === "/") {
+      expect(hero).toBeUndefined();
+      expect(html).not.toMatch(/<img\b[^>]*src="\/images\/ohmyhost-hero-/u);
+      expect(html).not.toMatch(
+        /<a\b[^>]*href="\/index\.md"|>View Markdown<|>Copy page as \.md</u,
+      );
+      continue;
+    }
     expect(hero, path).toBeDefined();
-    const mirror = path === "/" ? "/index.md" : `${path}.md`;
-    expect(hero, path).toContain(`href="${mirror}"`);
+    expect(hero, path).toContain(`href="${path}.md"`);
     const image = hero?.match(
       /<img\b[^>]*\bsrc="(\/images\/[a-z0-9-]+\.webp)"/u,
     )?.[1];
