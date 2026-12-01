@@ -3,10 +3,16 @@ import { readFile } from "node:fs/promises";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  privateArticleKey,
+  privatePdfKey,
+  privateStudyPath,
+  PrivateStudyFixture,
+} from "./private-study-fixture.js";
 import worker from "../src/worker-main.js";
 
 const origin = "https://ohmyho.st";
-const post = "/blog/vibe-coding-2027-evidence-and-outlook";
+const post = privateStudyPath;
 const archive = "/blog/vibe-coding-study-2027";
 const cover = "/og/blog-vibe-coding-2027-evidence-and-outlook.png";
 const pdf = "/research/vibe-coding-study-2027.pdf";
@@ -16,7 +22,7 @@ const medium = "https://medium.com/p/383e2acdd3b4";
 const launch = Date.parse("2026-12-23T17:00:00Z");
 const commentary = launch + 15 * 60 * 1000;
 
-const pdfKey = "vibe-coding-study-2027.pdf";
+const pdfKey = privatePdfKey;
 const legacyCover = "/og/blog-vibe-coding-study-2027.png";
 
 // Only the time-gated cover is a static asset. A PDF must come from the private binding.
@@ -32,18 +38,15 @@ const assets = {
   },
 };
 
-function fetchPage(path: string, init?: RequestInit) {
-  return worker.fetch(new Request(origin + path, init), { ASSETS: assets });
-}
-
-function researchFiles(bytes: Uint8Array) {
-  return {
-    get: vi.fn(async (key: string, type: string) => {
-      expect(key).toBe(pdfKey);
-      expect(type).toBe("arrayBuffer");
-      return Uint8Array.from(bytes).buffer;
-    }),
-  };
+function fetchPage(
+  path: string,
+  init?: RequestInit,
+  storage = new PrivateStudyFixture(),
+) {
+  return worker.fetch(new Request(origin + path, init), {
+    ASSETS: assets,
+    RESEARCH_FILES: storage,
+  });
 }
 
 function mustExpireBy(response: Response, seconds: number) {
@@ -67,6 +70,7 @@ describe("December research publication (UTC)", () => {
       [0, 200],
     ] as const) {
       vi.setSystemTime(launch + offset);
+      const storage = new PrivateStudyFixture();
       for (const method of ["GET", "HEAD"]) {
         for (const [path, accept, type] of [
           [post, "text/html", "text/html"],
@@ -74,10 +78,14 @@ describe("December research publication (UTC)", () => {
           [post + ".md", "text/markdown", "text/markdown"],
           [cover, "image/png", "image/png"],
         ] as const) {
-          const response = await fetchPage(path, {
-            method,
-            headers: { accept },
-          });
+          const response = await fetchPage(
+            path,
+            {
+              method,
+              headers: { accept },
+            },
+            storage,
+          );
           expect(response.status, `${offset} ${method} ${path} ${accept}`).toBe(
             expected,
           );
@@ -93,6 +101,9 @@ describe("December research publication (UTC)", () => {
           } else if (expected === 200) {
             const text = await response.text();
             expect(text).toContain(pdf);
+            expect(text).toContain(
+              "This synthetic sentence exercises delivery from the private store.",
+            );
             if (type === "text/html")
               expect(text).toContain(
                 `<link rel="canonical" href="${origin}${post}">`,
@@ -100,6 +111,15 @@ describe("December research publication (UTC)", () => {
             else expect(text).toMatch(/^# /);
           }
         }
+      }
+      if (expected === 404) expect(storage.calls).toEqual([]);
+      else {
+        expect(storage.calls).toContainEqual([privateArticleKey, "text"]);
+        expect(
+          storage.calls.every(
+            ([key, type]) => key === privateArticleKey && type === "text",
+          ),
+        ).toBe(true);
       }
     }
   });
@@ -182,7 +202,7 @@ describe("December research publication (UTC)", () => {
     const fixture = new TextEncoder().encode(
       "%PDF-1.7\nPrivate test fixture\n%%EOF",
     );
-    const storage = researchFiles(fixture);
+    const storage = new PrivateStudyFixture(null, fixture);
     const env = { ASSETS: assets, RESEARCH_FILES: storage };
     vi.setSystemTime(launch - 1);
     for (const method of ["GET", "HEAD"]) {
@@ -193,7 +213,7 @@ describe("December research publication (UTC)", () => {
       expect(hidden.status).toBe(404);
       expect(hidden.headers.get("cache-control")).toContain("no-store");
     }
-    expect(storage.get).not.toHaveBeenCalled();
+    expect(storage.calls).toEqual([]);
     vi.setSystemTime(launch);
     for (const method of ["GET", "HEAD"]) {
       const response = await worker.fetch(
@@ -226,7 +246,7 @@ describe("December research publication (UTC)", () => {
       const bytes = await readFile(releaseFile);
       const file = await worker.fetch(new Request(origin + pdf), {
         ASSETS: assets,
-        RESEARCH_FILES: researchFiles(bytes),
+        RESEARCH_FILES: new PrivateStudyFixture(null, bytes),
       });
       expect(file.status).toBe(200);
       expect(
@@ -234,6 +254,81 @@ describe("December research publication (UTC)", () => {
           .update(Buffer.from(await file.arrayBuffer()))
           .digest("hex"),
       ).toBe(releasePdfSha);
+    },
+  );
+
+  it("fails closed after launch when the private article or binding is missing", async () => {
+    vi.setSystemTime(launch);
+    const unavailableStore = new PrivateStudyFixture();
+    vi.spyOn(unavailableStore, "get").mockRejectedValue(
+      new Error("fixture unavailable"),
+    );
+    for (const env of [
+      { ASSETS: assets },
+      { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture(null) },
+      { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture("  ") },
+      { ASSETS: assets, RESEARCH_FILES: unavailableStore },
+    ]) {
+      for (const [path, accept] of [
+        [post, "text/html"],
+        [post, "text/markdown"],
+        [post + ".md", "text/html"],
+      ] as const) {
+        for (const method of ["GET", "HEAD"]) {
+          const unavailable = await worker.fetch(
+            new Request(origin + path, { method, headers: { accept } }),
+            env,
+          );
+          expect(unavailable.status, path).toBe(503);
+          expect(unavailable.headers.get("cache-control")).toContain(
+            "no-store",
+          );
+          expect(await unavailable.text()).not.toContain(
+            "A private publication fixture",
+          );
+        }
+      }
+    }
+  });
+
+  const releaseMarkdownFile = process.env["STUDY_RELEASE_MARKDOWN"];
+  it.skipIf(!releaseMarkdownFile)(
+    "renders the signed-off private article and its exact copy at both releases",
+    async () => {
+      if (!releaseMarkdownFile)
+        throw new Error("Missing private release Markdown fixture");
+      const raw = await readFile(releaseMarkdownFile, "utf8");
+      const hash = (value: string) =>
+        createHash("sha256").update(value).digest("hex");
+      expect(hash(raw)).toBe(
+        "ded211d23bf6945ca93837254a6509c4790d9511046d9634b83759fbdebc6073",
+      );
+      const store = new PrivateStudyFixture(raw);
+      for (const [instant, digest, wordCount] of [
+        [
+          launch,
+          "92e689aa0b437699e0583df836a70d3b72e9bc02d419e5011fde384a95c9f0ba",
+          1379,
+        ],
+        [
+          commentary,
+          "2463e4712dae7e2836bdce659a3f79c5df218994db69bc751dffaf002267335c",
+          1394,
+        ],
+      ] as const) {
+        vi.setSystemTime(instant);
+        const markdown = await (
+          await fetchPage(post + ".md", undefined, store)
+        ).text();
+        expect(hash(markdown)).toBe(digest);
+        expect(markdown.trim().split(/\s+/u)).toHaveLength(wordCount);
+        const html = await (await fetchPage(post, undefined, store)).text();
+        const embedded = html.match(
+          /<script type="application\/json" data-article-markdown>([\s\S]*?)<\/script>/u,
+        );
+        expect(JSON.parse(embedded?.[1] ?? "null")).toBe(markdown);
+        expect(html).toContain(`<h1>${markdown.split("\n")[0]?.slice(2)}</h1>`);
+      }
     },
   );
 

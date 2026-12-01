@@ -19,7 +19,11 @@ import {
   VENDORS,
   WORKLOADS,
 } from "../src/content/sources.js";
-import { DOCUMENTATION, customerDocument } from "../src/customer-entry.js";
+import {
+  DOCUMENTATION,
+  customerDocument,
+  PRIVATE_ARTICLE_BODIES,
+} from "../src/customer-entry.js";
 import { CREDIT_RATES } from "../src/generated-pricing.js";
 import { PAGE_META } from "../src/page-meta.js";
 import { CONTENT_PAGE_LIST } from "../src/pages/index.js";
@@ -319,7 +323,16 @@ it("keeps every editorial page inside the words, numbers and sources contract", 
         ),
       );
     }
-    expect(words(markdown), `${path} words`).toBeGreaterThanOrEqual(floor);
+    if (PRIVATE_ARTICLE_BODIES.has(path)) {
+      // The public repository carries an abstract. The signed-off body is checked against its
+      // exact rendered word counts in the time-controlled HTTP release test.
+      expect(words(markdown), `${path} public abstract`).toBeGreaterThanOrEqual(
+        75,
+      );
+      expect(words(markdown), `${path} public abstract`).toBeLessThan(150);
+    } else {
+      expect(words(markdown), `${path} words`).toBeGreaterThanOrEqual(floor);
+    }
     // A section carries a vendor's date line when it quotes that vendor's price — through a
     // VENDORS.<key>.facts expression or a SCENARIO that sums them — not when it merely names it.
     for (const section of markdown.split(/^## /mu).slice(1)) {

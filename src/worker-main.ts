@@ -5,6 +5,7 @@ import {
 } from "./site-requests.js";
 import {
   customerDocument,
+  PRIVATE_ARTICLE_BODIES,
   isClientDownload,
   documentationRedirect,
 } from "./customer-entry.js";
@@ -170,6 +171,7 @@ export default {
       CONTROL_API?: PublicControlBinding;
       RESEARCH_FILES?: {
         get(key: string, type: "arrayBuffer"): Promise<ArrayBuffer | null>;
+        get(key: string, type: "text"): Promise<string | null>;
       };
     },
   ): Promise<Response> {
@@ -294,7 +296,7 @@ export default {
       url.pathname === "/docs.md" ||
       url.pathname === "/docs" ||
       url.pathname.startsWith("/docs/") ||
-      customerDocument(url.pathname, asOf)?.type.startsWith("text/html");
+      WEBSITE_PAGE_PATHS.has(url.pathname);
     if (
       host === "ohmyho.st" &&
       url.protocol === "https:" &&
@@ -460,7 +462,21 @@ export default {
       wantsMarkdown && WEBSITE_PAGE_PATHS.has(url.pathname)
         ? `${url.pathname}.md`
         : url.pathname;
-    const document = customerDocument(documentPath, asOf);
+    const privateBodyKey = PRIVATE_ARTICLE_BODIES.get(
+      documentPath.replace(/\.md$/u, ""),
+    );
+    let privateMarkdown: string | undefined;
+    if (privateBodyKey) {
+      try {
+        privateMarkdown =
+          (await env?.RESEARCH_FILES?.get(privateBodyKey, "text")) ?? undefined;
+      } catch {
+        // Missing storage or an unreadable edition must never publish the build-time abstract.
+      }
+      if (!privateMarkdown?.trim())
+        return new Response(null, { status: 503, headers });
+    }
+    const document = customerDocument(documentPath, asOf, privateMarkdown);
     if (document) {
       let documentText = document.text;
       if (attribution) documentText = loginLinks(documentText, attribution);
