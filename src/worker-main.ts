@@ -18,7 +18,11 @@ import {
 } from "./generated-site-frame.js";
 import { sitemapEntries, WEBSITE_PAGE_PATHS } from "./page-meta.js";
 import { editorialResponse, prefersMarkdown } from "./editorial-response.js";
-import { isUnreleased, publicationCacheSeconds } from "./publication.js";
+import {
+  isUnreleased,
+  publicationCacheSeconds,
+  studyRedirect,
+} from "./publication.js";
 import { websiteIndexNowKey } from "./indexnow.js";
 // A shell-single-quoted assignment carries this value into the installer script.
 const SHELL_SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
@@ -164,6 +168,9 @@ export default {
     env?: {
       ASSETS: { fetch(request: Request): Promise<Response> };
       CONTROL_API?: PublicControlBinding;
+      RESEARCH_FILES?: {
+        get(key: string, type: "arrayBuffer"): Promise<ArrayBuffer | null>;
+      };
     },
   ): Promise<Response> {
     const url = new URL(request.url);
@@ -185,7 +192,10 @@ export default {
     if (!ownHost || !["https:", "http:"].includes(url.protocol))
       return new Response(null, { status: 404, headers });
     const asOf = Date.now();
-    if (url.origin === "https://ohmyho.st" && isUnreleased(url.pathname, asOf))
+    if (
+      (host === "ohmyho.st" || host === "www.ohmyho.st") &&
+      isUnreleased(url.pathname, asOf)
+    )
       return new Response(null, { status: 404, headers });
     if (url.origin === "https://ohmyho.st") {
       const answered = await siteRequestResponse(request, env?.CONTROL_API);
@@ -231,6 +241,16 @@ export default {
       return new Response(null, { status: 308, headers });
     }
     const withoutSlash = url.pathname.replace(/\/+$/u, "");
+    const wantsMarkdown = prefersMarkdown(request.headers.get("accept"));
+    const replacement =
+      host === "ohmyho.st" && studyRedirect(withoutSlash, wantsMarkdown);
+    if (replacement) {
+      const target = new URL(url);
+      target.pathname = replacement;
+      headers.set("location", target.href);
+      headers.set("vary", "Accept");
+      return new Response(null, { status: 308, headers });
+    }
     if (host === "ohmyho.st" && withoutSlash === "/chatgpt-plugin") {
       headers.set(
         "location",
@@ -335,9 +355,22 @@ export default {
         { status: asset.status, headers },
       );
     }
-    const studyPdf = url.pathname === "/research/vibe-coding-study-2027.pdf";
+    if (url.pathname === "/research/vibe-coding-study-2027.pdf") {
+      const file = await env?.RESEARCH_FILES?.get(
+        "vibe-coding-study-2027.pdf",
+        "arrayBuffer",
+      );
+      if (!file) return new Response(null, { status: 503, headers });
+      headers.set("content-type", "application/pdf");
+      headers.set("content-length", String(file.byteLength));
+      headers.set(
+        "content-disposition",
+        'attachment; filename="vibe-coding-study-2027.pdf"',
+      );
+      headers.set("cache-control", "public, max-age=0, must-revalidate");
+      return new Response(request.method === "HEAD" ? null : file, { headers });
+    }
     if (
-      studyPdf ||
       url.pathname === "/review/2026-10-08/ohmyhost-review.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v2.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v3.mp4"
@@ -360,27 +393,15 @@ export default {
       );
       for (const [name, value] of headers) response.headers.set(name, value);
       if (response.ok || response.status === 304) {
-        if (studyPdf) {
-          response.headers.set("content-type", "application/pdf");
-          response.headers.set(
-            "content-disposition",
-            'attachment; filename="vibe-coding-study-2027.pdf"',
-          );
-          response.headers.set(
-            "cache-control",
-            "public, max-age=0, must-revalidate",
-          );
-        } else {
-          response.headers.set("content-type", "video/mp4");
-          response.headers.set(
-            "cache-control",
-            "public, max-age=31536000, immutable",
-          );
-          response.headers.set(
-            "content-security-policy",
-            "default-src 'none'; media-src 'self'; base-uri 'none'; frame-ancestors 'none'",
-          );
-        }
+        response.headers.set("content-type", "video/mp4");
+        response.headers.set(
+          "cache-control",
+          "public, max-age=31536000, immutable",
+        );
+        response.headers.set(
+          "content-security-policy",
+          "default-src 'none'; media-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+        );
       }
       return response;
     }
@@ -429,7 +450,6 @@ export default {
       headers.set("location", target.href);
       return new Response(null, { status: 302, headers });
     }
-    const wantsMarkdown = prefersMarkdown(request.headers.get("accept"));
     const redirect = documentationRedirect(url.pathname, wantsMarkdown);
     if (redirect) {
       headers.set("location", redirect);

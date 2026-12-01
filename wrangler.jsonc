@@ -12,6 +12,9 @@
   "services": [
     { "binding": "CONTROL_API", "service": "ohmyho-control-api-production" },
   ],
+  "kv_namespaces": [
+    { "binding": "RESEARCH_FILES", "id": "80d933786bf04f3fa5dc5eee70f07bbd" },
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

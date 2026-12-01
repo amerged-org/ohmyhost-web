@@ -16,24 +16,34 @@ const medium = "https://medium.com/p/383e2acdd3b4";
 const launch = Date.parse("2026-12-23T17:00:00Z");
 const commentary = launch + 15 * 60 * 1000;
 
-// Use the checked-in artifacts; a permissive asset stub would hide a missing cover or PDF.
+const pdfKey = "vibe-coding-study-2027.pdf";
+const legacyCover = "/og/blog-vibe-coding-study-2027.png";
+
+// Only the time-gated cover is a static asset. A PDF must come from the private binding.
 const assets = {
   async fetch(request: Request) {
-    const path = new URL(request.url).pathname;
-    if (path !== cover && path !== pdf)
+    if (new URL(request.url).pathname !== cover)
       return new Response(null, { status: 404 });
-    const file = await readFile(new URL(`../public${path}`, import.meta.url));
+    const file = await readFile(new URL(`../public${cover}`, import.meta.url));
     return new Response(
       request.method === "HEAD" ? null : new Uint8Array(file),
-      {
-        headers: { "content-length": String(file.length) },
-      },
+      { headers: { "content-length": String(file.length) } },
     );
   },
 };
 
 function fetchPage(path: string, init?: RequestInit) {
   return worker.fetch(new Request(origin + path, init), { ASSETS: assets });
+}
+
+function researchFiles(bytes: Uint8Array) {
+  return {
+    get: vi.fn(async (key: string, type: string) => {
+      expect(key).toBe(pdfKey);
+      expect(type).toBe("arrayBuffer");
+      return Uint8Array.from(bytes).buffer;
+    }),
+  };
 }
 
 function mustExpireBy(response: Response, seconds: number) {
@@ -71,7 +81,8 @@ describe("December research publication (UTC)", () => {
           expect(response.status, `${offset} ${method} ${path} ${accept}`).toBe(
             expected,
           );
-          if (expected === 404) mustExpireBy(response, 0);
+          if (expected === 404)
+            expect(response.headers.get("cache-control")).toContain("no-store");
           else expect(response.headers.get("content-type")).toContain(type);
           if (method === "HEAD") expect(await response.text()).toBe("");
           else if (expected === 200 && path === cover) {
@@ -98,19 +109,15 @@ describe("December research publication (UTC)", () => {
     const listing = await fetchPage("/blog");
     const previous = listing.headers.get("etag");
     const before = await listing.text();
-    expect(before).toContain(archive);
+    expect(before).not.toContain(archive);
     expect(before).not.toContain(post);
     mustExpireBy(listing, 0);
-    for (const path of [
-      "/blog.md",
-      "/sitemap.xml",
-      "/llms.txt",
-      archive,
-      archive + ".md",
-    ]) {
+    for (const path of ["/blog.md", "/sitemap.xml", "/llms.txt"]) {
       const response = await fetchPage(path);
       expect(response.status, path).toBe(200);
-      expect(await response.text(), path).not.toContain(post);
+      const body = await response.text();
+      for (const hidden of [archive, post, pdf])
+        expect(body, path).not.toContain(hidden);
       if (path === "/blog.md" || path === "/sitemap.xml")
         mustExpireBy(response, 0);
     }
@@ -121,32 +128,118 @@ describe("December research publication (UTC)", () => {
     });
     expect(after.status).toBe(200);
     const html = await after.text();
-    expect(html).toContain(`href="${post}"`);
+    expect(html.split(`href="${post}"`).length - 1).toBe(1);
+    expect(html).not.toContain(archive);
     const schema = html.match(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
     )?.[1];
     expect(schema).toBeTruthy();
-    expect(JSON.stringify(JSON.parse(schema ?? "null"))).toContain(
-      origin + post,
-    );
-    expect(await (await fetchPage("/blog.md")).text()).toContain(post);
+    const graph = JSON.parse(schema ?? "")["@graph"] as Array<{
+      "@type": string;
+      blogPost?: Array<{ url: string }>;
+    }>;
+    const urls = graph
+      .find((entry) => entry["@type"] === "Blog")
+      ?.blogPost?.map((entry) => entry.url);
+    expect(urls?.filter((url) => url === origin + post)).toHaveLength(1);
+    expect(urls).not.toContain(origin + archive);
+    const markdown = await (await fetchPage("/blog.md")).text();
+    expect(markdown.split(post).length - 1).toBe(1);
+    expect(markdown).not.toContain(archive);
     const sitemap = await (await fetchPage("/sitemap.xml")).text();
-    expect(sitemap).toContain(`<loc>${origin}${post}</loc>`);
-    expect(sitemap).toContain(`<loc>${origin}${archive}</loc>`);
+    expect(sitemap.split(`<loc>${origin}${post}</loc>`).length - 1).toBe(1);
+    expect(sitemap).not.toContain(archive);
   });
 
-  it("exposes the Medium link at 17:15 while keeping the signed-off study PDF accessible throughout", async () => {
-    for (const instant of [launch - 1, launch, commentary - 1, commentary]) {
-      vi.setSystemTime(instant);
-      const file = await fetchPage(pdf);
+  it("hides the legacy routes before launch and redirects each representation at launch", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      for (const [path, accept, target] of [
+        [archive, "text/html", post],
+        [archive, "text/markdown", post + ".md"],
+        [archive + ".md", "text/html", post + ".md"],
+        [legacyCover, "image/png", cover],
+      ] as const) {
+        const init = { method, headers: { accept } };
+        vi.setSystemTime(launch - 1);
+        const hidden = await fetchPage(path, init);
+        expect(hidden.status, path).toBe(404);
+        expect(hidden.headers.get("cache-control")).toContain("no-store");
+        expect(hidden.headers.has("location")).toBe(false);
+        vi.setSystemTime(launch);
+        const moved = await fetchPage(path, init);
+        expect([301, 308]).toContain(moved.status);
+        expect(new URL(moved.headers.get("location") ?? "", origin).href).toBe(
+          origin + target,
+        );
+        if (path === archive)
+          expect(moved.headers.get("vary")).toMatch(/accept/i);
+        expect((await fetchPage(target, init)).status).toBe(200);
+      }
+    }
+  });
+
+  it("begins serving the private PDF at the release instant for GET and HEAD", async () => {
+    const fixture = new TextEncoder().encode(
+      "%PDF-1.7\nPrivate test fixture\n%%EOF",
+    );
+    const storage = researchFiles(fixture);
+    const env = { ASSETS: assets, RESEARCH_FILES: storage };
+    vi.setSystemTime(launch - 1);
+    for (const method of ["GET", "HEAD"]) {
+      const hidden = await worker.fetch(
+        new Request(origin + pdf, { method }),
+        env,
+      );
+      expect(hidden.status).toBe(404);
+      expect(hidden.headers.get("cache-control")).toContain("no-store");
+    }
+    expect(storage.get).not.toHaveBeenCalled();
+    vi.setSystemTime(launch);
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(
+        new Request(origin + pdf, { method }),
+        env,
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/pdf");
+      expect(response.headers.get("content-disposition")).toBe(
+        `attachment; filename="${pdfKey}"`,
+      );
+      expect(response.headers.get("content-length")).toBe(
+        String(fixture.byteLength),
+      );
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+        method === "GET" ? fixture : new Uint8Array(),
+      );
+    }
+    expect((await fetchPage(pdf)).status).toBe(503);
+  });
+
+  // Release operators can run the exact same HTTP path with the signed-off private bytes.
+  const releaseFile = process.env["STUDY_RELEASE_PDF"];
+  it.skipIf(!releaseFile)(
+    "serves the verified release SHA-256 from the private binding",
+    async () => {
+      vi.setSystemTime(launch);
+      if (!releaseFile)
+        throw new Error("STUDY_RELEASE_PDF must name the private release file");
+      const bytes = await readFile(releaseFile);
+      const file = await worker.fetch(new Request(origin + pdf), {
+        ASSETS: assets,
+        RESEARCH_FILES: researchFiles(bytes),
+      });
       expect(file.status).toBe(200);
-      expect(file.headers.get("content-type")).toBe("application/pdf");
-      const digest = createHash("sha256")
-        .update(Buffer.from(await file.arrayBuffer()))
-        .digest("hex");
-      expect(digest).toBe(releasePdfSha);
-      expect(await (await fetchPage(archive + ".md")).text()).toContain(pdf);
-      if (instant < launch) continue;
+      expect(
+        createHash("sha256")
+          .update(Buffer.from(await file.arrayBuffer()))
+          .digest("hex"),
+      ).toBe(releasePdfSha);
+    },
+  );
+
+  it("exposes the Medium link at 17:15 UTC independently of the website launch", async () => {
+    for (const instant of [launch, commentary - 1, commentary]) {
+      vi.setSystemTime(instant);
       for (const [path, accept] of [
         [post, "text/html"],
         [post, "text/markdown"],

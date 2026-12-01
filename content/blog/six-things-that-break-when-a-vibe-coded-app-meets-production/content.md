@@ -10,7 +10,9 @@ Start with the existing repository and a brief description of the app's key feat
 
 For a Lovable repository, the [Guide to Hosting Afteer Export](/blog/host-a-lovable-app-after-export)] applies these checks to its environment variables, the Supabase connection, the login , and the routes.
 
-For research on how developers use AI and how they review the resulting code, read the [Vibe Coding Study for 2027](/blog/vibe-coding-study-2027).
+<!-- publish-at: 2026-12-23T17:00:00Z -->
+For research on how teams verify generated code before they replace a paid tool, read the [Vibe Coding Study for 2027](/blog/vibe-coding-2027-evidence-and-outlook).
+<!-- end-publish-at -->
 
 ## Check Production URLs
 
