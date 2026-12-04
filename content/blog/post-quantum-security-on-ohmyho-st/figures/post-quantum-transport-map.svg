@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="End-to-end post-quantum transport on ohmyho.st: browsers, agents, and Node 24+ CLI connect over TLS 1.3 X25519MLKEM768 to Cloudflare edge, then over internal Service Bindings to Postgres with SCRAM-SHA-256 and AES-256-GCM at rest.">
+  <rect width="1200" height="675" fill="#000"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="18" fill="#83878D">
+    <text x="56" y="72">OHMYHO.ST · TRANSPORT PATH</text>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="34" fill="#F0F1F2">
+    <text x="56" y="114">Where hybrid post-quantum encryption runs today</text>
+  </g>
+
+  <!-- Left column: Clients -->
+  <g fill="#0A0B0D" stroke="#26282C" stroke-width="2">
+    <rect x="56" y="168" width="252" height="170" rx="18"/>
+    <rect x="56" y="366" width="252" height="170" rx="18"/>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="24" fill="#F0F1F2">
+    <text x="82" y="220">Browser &amp; Agents</text>
+    <text x="82" y="418">CLI &amp; Recovery</text>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="16" fill="#83878D">
+    <text x="82" y="256">Modern browsers</text>
+    <text x="82" y="284">MCP · REST clients</text>
+    <text x="82" y="454">ohmyhost database psql</text>
+    <text x="82" y="482">Node 24+ (OpenSSL 3.5)</text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <g stroke="#4CAF8F" stroke-width="2.5" fill="none">
+    <path d="M308 253 L386 312"/>
+    <path d="M308 451 L386 392"/>
+  </g>
+  <circle cx="308" cy="253" r="4" fill="#4CAF8F"/>
+  <circle cx="308" cy="451" r="4" fill="#4CAF8F"/>
+
+  <!-- PQ KEX Gate Pill -->
+  <rect x="330" y="564" width="540" height="58" rx="14" fill="#0A0B0D" stroke="#4CAF8F" stroke-width="2"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="17" text-anchor="middle">
+    <text x="600" y="599" fill="#4CAF8F">TLS 1.3 · X25519MLKEM768 · TLS_AES_256_GCM_SHA384</text>
+  </g>
+
+  <!-- Center column: Cloudflare Edge -->
+  <rect x="386" y="198" width="248" height="308" rx="18" fill="#0A0B0D" stroke="#4CAF8F" stroke-width="2"/>
+  <text x="412" y="242" font-family="'JetBrains Mono', monospace" font-size="15" fill="#4CAF8F">PUBLIC EDGE · PQ KEX</text>
+  <text x="412" y="282" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="28" fill="#F0F1F2">Cloudflare Edge</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="17" fill="#F0F1F2">
+    <text x="412" y="332">ohmyho.st</text>
+    <text x="412" y="366">app.ohmyho.st</text>
+    <text x="412" y="400">db.ohmyho.st</text>
+    <text x="412" y="434">docs.ohmyho.st</text>
+  </g>
+  <text x="412" y="478" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">ECDSA P-256 · MTC 2027</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="634" y1="352" x2="696" y2="352" stroke="#83878D" stroke-width="2"/>
+  <circle cx="634" cy="352" r="4" fill="#83878D"/>
+  <circle cx="696" cy="352" r="4" fill="#83878D"/>
+
+  <!-- Internal Service Bindings -->
+  <rect x="696" y="198" width="212" height="308" rx="18" fill="#0A0B0D" stroke="#26282C" stroke-width="2"/>
+  <text x="720" y="242" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">INTERNAL MESH</text>
+  <text x="720" y="282" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#F0F1F2">Service</text>
+  <text x="720" y="314" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#F0F1F2">Bindings</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="16" fill="#83878D">
+    <text x="720" y="362">PGCF_EDGE</text>
+    <text x="720" y="392">PGCF_API</text>
+    <text x="720" y="434">Zero public hop</text>
+    <text x="720" y="464">between Workers</text>
+  </g>
+
+  <!-- Connector 3 -> 4 -->
+  <line x1="908" y1="352" x2="950" y2="352" stroke="#83878D" stroke-width="2"/>
+  <circle cx="908" cy="352" r="4" fill="#83878D"/>
+  <circle cx="950" cy="352" r="4" fill="#83878D"/>
+
+  <!-- Right column: Postgres -->
+  <rect x="950" y="198" width="194" height="308" rx="18" fill="#0A0B0D" stroke="#26282C" stroke-width="2"/>
+  <text x="974" y="242" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">DATA PLANE</text>
+  <text x="974" y="282" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#F0F1F2">Postgres</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="15" fill="#F0F1F2">
+    <text x="974" y="336">SCRAM-SHA-256</text>
+    <text x="974" y="368">AES-256-GCM</text>
+    <text x="974" y="400">HKDF-SHA-256</text>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">
+    <text x="974" y="450">Secrets, tokens</text>
+    <text x="974" y="474">&amp; R2 backups</text>
+  </g>
+</svg>

@@ -1,5 +1,9 @@
 # Changelog
 
+## December 4, 2026
+
+Every public edge (`ohmyho.st`, `app.ohmyho.st`, `docs.ohmyho.st`, `db.ohmyho.st`, and hosted application domains) now negotiates **TLS 1.3** with hybrid post-quantum **`X25519MLKEM768`** key exchange, while Worker-to-Postgres connections remain on same-account Service Bindings with `SCRAM-SHA-256` upstream authentication and 256-bit symmetric custody at rest. Database webhooks enforce `https://` on port 443 with no URL fragments and reject `.workers.dev`, `.ohmyho.st`, `.omh.st`, private, and reserved hostnames. Read [Post-quantum transport security is live on ohmyho.st](/blog/post-quantum-security-on-ohmyho-st), the [Post-quantum security guide](https://docs.ohmyho.st/post-quantum-security), and the [Postgres documentation](https://docs.ohmyho.st/database).
+
 ## November 16, 2026
 
 Release 0.1.59 records that the AI gateway's realtime voice route passed a hosted session on Development and Production: a hosted application opened a session, received the model's audio and transcript events and closed cleanly, and the recorded cost was charged at the AI rate. A session ends after five minutes at most; the provider's keepalive events keep an idle session open until then, so close it from your server. The Skills for building a portable app say so, and CLI and MCP 0.1.59 carry the corrected text. No command, tool or API changed. See [realtime voice](https://docs.ohmyho.st/ai#realtime-voice).

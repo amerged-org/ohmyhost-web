@@ -49,6 +49,7 @@ const DOCS_SLUGS = new Set([
   "frameworks/tanstack",
   "functions",
   "application-auth",
+  "post-quantum-security",
   "secrets",
   "environments",
   "migrations",
@@ -130,6 +131,7 @@ const MACHINE_PATHS = new Set([
 const ANNOUNCEMENTS = new Set([
   "/blog/introducing-ohmyho-st",
   "/blog/ohmyhost-chatgpt-plugin",
+  "/blog/post-quantum-security-on-ohmyho-st",
 ]);
 /** Legal documents use their own vocabulary and are outside the editorial contract. */
 const LEGAL = /^\/(?:terms|privacy|cookies|dpa|contact)/u;

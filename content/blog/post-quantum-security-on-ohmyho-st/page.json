@@ -1,0 +1,17 @@
+{
+  "title": "Post-quantum transport security is live on ohmyho.st",
+  "description": "Every ohmyho.st app, API, and Postgres edge negotiates hybrid TLS 1.3 (X25519MLKEM768) against harvest-now, decrypt-later attacks. What runs today and in 2027.",
+  "kind": "article",
+  "status": "published",
+  "crumb": "Post-quantum security",
+  "social": {
+    "image": "/og/blog-post-quantum-security-on-ohmyho-st.png",
+    "alt": "OhMyHost post-quantum transport security: hybrid X25519MLKEM768 TLS 1.3 across apps, API, and managed Postgres edges.",
+    "title": "OhMyHost — Post-quantum transport security",
+    "description": "Every ohmyho.st app, API, and Postgres edge negotiates hybrid TLS 1.3 (X25519MLKEM768) against harvest-now, decrypt-later attacks. What runs today and in 2027."
+  },
+  "parent": "/blog",
+  "author": "Sebastian Mertens",
+  "published": "2026-12-04",
+  "modified": "2026-12-04"
+}

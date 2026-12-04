@@ -32,6 +32,7 @@ export const OG_IMAGES: readonly string[] = [
   "blog-lovable-alternative-bring-your-own-llm",
   "blog-move-out-of-lovable-cloud",
   "blog-ohmyhost-chatgpt-plugin",
+  "blog-post-quantum-security-on-ohmyho-st",
   "blog-railway-vs-render-vs-fly-vs-ohmyho-st-for-solo-developers-2026",
   "blog-run-lovable-project-locally",
   "blog-run-your-own-container-jobs",
