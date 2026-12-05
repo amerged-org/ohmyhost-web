@@ -2,6 +2,8 @@
 
 ## December 5, 2026
 
+Release `0.1.98` fixes the `workspace-overview` MCP App UI across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `@amerged/ohmyhost-mcp`: `{ items }` and nested `{ projects.items }` / `{ organizations.items }` payloads render structured cards and tables instead of raw fallback JSON, initial renders read `hostContext.toolInfo.tool.name`, `CreditMicros` strings format cleanly as credits, `OrganizationCreditUsage` daily meters sum accurately, and fallback detail serialization redacts nested secret keys across synchronized `0.1.98` CLI, MCP, SDK, Runtime, Auth, and plugin packages.
+
 Release `0.1.97` synchronizes the CLI, local MCP (`@amerged/ohmyhost-mcp`), SDK, Runtime, Auth, Skills, and ChatGPT/Claude plugin packages at `0.1.97`, fixes `/opt/ohmyhost-platform` traversal permissions for non-root container builds, keeps runtime secret delivery aligned after project organization transfers, and updates secret-form retry guidance and mail infrastructure alert handling.
 
 Release `0.1.95` adds seven shared **MCP Apps** views (`ui://ohmyho.st/*.html`, zero-network CSP with `connectDomains: []` and `resourceDomains: []`) across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `ohmyhost-mcp`, while keeping JSON text responses unchanged and excluding secret, billing/checkout, token, source, and `api_reference` tools. Read [Interactive MCP Apps in ChatGPT, Claude, and Local Agents](/blog/interactive-mcp-apps-on-ohmyho-st) and the [MCP setup guide](https://docs.ohmyho.st/agents/mcp).
