@@ -1,0 +1,17 @@
+{
+  "title": "Interactive MCP Apps in ChatGPT, Claude, and Local Agents",
+  "description": "How ohmyho.st 0.1.95 pairs structured MCP JSON tool outputs with seven zero-network-CSP ui://ohmyho.st/*.html views across ChatGPT, Claude, and local MCP.",
+  "kind": "article",
+  "status": "published",
+  "crumb": "Interactive MCP Apps",
+  "parent": "/blog",
+  "author": "Sebastian Mertens",
+  "published": "2026-12-05",
+  "modified": "2026-12-05",
+  "social": {
+    "image": "/og/blog-interactive-mcp-apps-on-ohmyho-st.png",
+    "alt": "Interactive MCP Apps on ohmyho.st 0.1.95: seven shared zero-network ui://ohmyho.st/*.html views across ChatGPT, Claude, and local MCP.",
+    "title": "Interactive MCP Apps on ohmyho.st",
+    "description": "Seven zero-network ui://ohmyho.st/*.html views paired with structured JSON responses across ChatGPT, Claude, and local agents."
+  }
+}

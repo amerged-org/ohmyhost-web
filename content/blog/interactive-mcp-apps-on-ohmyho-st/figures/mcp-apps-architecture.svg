@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="MCP Apps architecture on ohmyho.st: ChatGPT, Claude, and local CLI agents call ohmyho.st MCP tools, receiving structured JSON alongside a sandboxed zero-network ui://ohmyho.st/*.html resource pointer.">
+  <rect width="1200" height="675" fill="#000"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="18" fill="#83878D">
+    <text x="56" y="72">OHMYHO.ST · MCP APPS ARCHITECTURE (0.1.95)</text>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="34" fill="#F0F1F2">
+    <text x="56" y="114">Structured JSON plus sandboxed interactive cards</text>
+  </g>
+
+  <!-- Column 1: Hosts -->
+  <g fill="#0A0B0D" stroke="#26282C" stroke-width="2">
+    <rect x="56" y="168" width="272" height="148" rx="18"/>
+    <rect x="56" y="344" width="272" height="148" rx="18"/>
+  </g>
+  <text x="84" y="210" font-family="'JetBrains Mono', monospace" font-size="14" fill="#4CAF8F">REMOTE OAUTH 2.1</text>
+  <text x="84" y="246" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="24" fill="#F0F1F2">ChatGPT &amp; Claude</text>
+  <text x="84" y="280" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">https://app.ohmyho.st/mcp</text>
+
+  <text x="84" y="386" font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">LOCAL STDIO</text>
+  <text x="84" y="422" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="24" fill="#F0F1F2">Coding Agents</text>
+  <text x="84" y="456" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">ohmyhost-mcp @ 0.1.95</text>
+
+  <!-- Connector 1 -> 2 -->
+  <g stroke="#4CAF8F" stroke-width="2.5" fill="none">
+    <path d="M328 242 L416 296"/>
+    <path d="M328 418 L416 364"/>
+  </g>
+  <circle cx="328" cy="242" r="4" fill="#4CAF8F"/>
+  <circle cx="328" cy="418" r="4" fill="#4CAF8F"/>
+
+  <!-- Column 2: @ohmyhost/mcp-apps -->
+  <rect x="416" y="168" width="332" height="324" rx="18" fill="#0A0B0D" stroke="#4CAF8F" stroke-width="2"/>
+  <text x="444" y="210" font-family="'JetBrains Mono', monospace" font-size="14" fill="#4CAF8F">SHARED UI PACKAGE</text>
+  <text x="444" y="248" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#F0F1F2">@ohmyhost/mcp-apps</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="15" fill="#F0F1F2">
+    <text x="444" y="294">1. JSON text fallback</text>
+    <text x="444" y="328">2. _meta.ui.resourceUri</text>
+    <text x="444" y="362">3. openai/outputTemplate</text>
+    <text x="444" y="396">4. text/html;profile=mcp-app</text>
+  </g>
+  <text x="444" y="450" font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">Secret, billing, source tools</text>
+  <text x="444" y="472" font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">intentionally stay text-only</text>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="748" y1="330" x2="824" y2="330" stroke="#4CAF8F" stroke-width="2.5"/>
+  <circle cx="748" cy="330" r="4" fill="#4CAF8F"/>
+  <circle cx="824" cy="330" r="4" fill="#4CAF8F"/>
+
+  <!-- Column 3: Zero-Network Sandbox -->
+  <rect x="824" y="168" width="320" height="324" rx="18" fill="#0A0B0D" stroke="#26282C" stroke-width="2"/>
+  <text x="852" y="210" font-family="'JetBrains Mono', monospace" font-size="14" fill="#4CAF8F">ZERO-NETWORK SANDBOX</text>
+  <text x="852" y="248" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="26" fill="#F0F1F2">Host Widget View</text>
+  <g font-family="'JetBrains Mono', monospace" font-size="15" fill="#F0F1F2">
+    <text x="852" y="294">ui://ohmyho.st/*.html</text>
+    <text x="852" y="328">connectDomains: []</text>
+    <text x="852" y="362">resourceDomains: []</text>
+    <text x="852" y="396">Inline CSS + vanilla JS</text>
+  </g>
+  <text x="852" y="450" font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">Renders tool output locally</text>
+  <text x="852" y="472" font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">Zero third-party fetches</text>
+
+  <!-- Bottom Pill -->
+  <rect x="250" y="544" width="700" height="60" rx="14" fill="#0A0B0D" stroke="#4CAF8F" stroke-width="2"/>
+  <text x="600" y="580" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="17" fill="#4CAF8F">Text-only hosts keep identical JSON · UI hosts render interactive views</text>
+</svg>

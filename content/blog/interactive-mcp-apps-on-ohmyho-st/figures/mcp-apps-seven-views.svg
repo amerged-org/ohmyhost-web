@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="The seven shared ui://ohmyho.st/*.html MCP App views introduced in ohmyho.st 0.1.95: workspace-overview, project-cockpit, deployment-pipeline, database-explorer, domains-and-mail, native-auth, and secrets-and-connections.">
+  <rect width="1200" height="675" fill="#000"/>
+  <g font-family="'JetBrains Mono', monospace" font-size="18" fill="#83878D">
+    <text x="56" y="72">OHMYHO.ST · SEVEN SHARED MCP APP VIEWS</text>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="34" fill="#F0F1F2">
+    <text x="56" y="114">One view catalog shared across ChatGPT, Claude, and CLI</text>
+  </g>
+
+  <!-- Row 1: 4 cards -->
+  <g fill="#0A0B0D" stroke="#26282C" stroke-width="2">
+    <rect x="56" y="164" width="256" height="190" rx="16"/>
+    <rect x="334" y="164" width="256" height="190" rx="16"/>
+    <rect x="612" y="164" width="256" height="190" rx="16"/>
+    <rect x="890" y="164" width="254" height="190" rx="16"/>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="13" fill="#4CAF8F">
+    <text x="78" y="198">01 · WORKSPACE</text>
+    <text x="356" y="198">02 · PROJECTS</text>
+    <text x="634" y="198">03 · DEPLOYMENTS</text>
+    <text x="912" y="198">04 · POSTGRES</text>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="22" fill="#F0F1F2">
+    <text x="78" y="234">workspace-overview</text>
+    <text x="356" y="234">project-cockpit</text>
+    <text x="634" y="234">deployment-pipeline</text>
+    <text x="912" y="234">database-explorer</text>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">
+    <text x="78" y="274">Identity, organizations</text>
+    <text x="78" y="298">Credits &amp; budgets</text>
+    <text x="78" y="322">Project directory</text>
+
+    <text x="356" y="274">Environments &amp; handles</text>
+    <text x="356" y="298">Live preview links</text>
+    <text x="356" y="322">Shared project context</text>
+
+    <text x="634" y="274">Plans, releases, ops</text>
+    <text x="634" y="298">Runtime 5xx logs</text>
+    <text x="634" y="322">Promote &amp; rollback</text>
+
+    <text x="912" y="274">SQL query result grid</text>
+    <text x="912" y="298">Schema migrations</text>
+    <text x="912" y="322">Compute &amp; schedules</text>
+  </g>
+
+  <!-- Row 2: 3 cards centered -->
+  <g fill="#0A0B0D" stroke="#26282C" stroke-width="2">
+    <rect x="195" y="384" width="260" height="190" rx="16"/>
+    <rect x="477" y="384" width="260" height="190" rx="16"/>
+    <rect x="759" y="384" width="260" height="190" rx="16"/>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="13" fill="#4CAF8F">
+    <text x="217" y="418">05 · EDGE &amp; MAIL</text>
+    <text x="499" y="418">06 · AUTH</text>
+    <text x="781" y="418">07 · CUSTODY</text>
+  </g>
+  <g font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="22" fill="#F0F1F2">
+    <text x="217" y="454">domains-and-mail</text>
+    <text x="499" y="454">native-auth</text>
+    <text x="781" y="454">secrets-and-connections</text>
+  </g>
+  <g font-family="'JetBrains Mono', monospace" font-size="14" fill="#83878D">
+    <text x="217" y="494">Domain plans &amp; DNS</text>
+    <text x="217" y="518">Mail bindings &amp; domains</text>
+    <text x="217" y="542">Delivery messages</text>
+
+    <text x="499" y="494">Omh Native Auth state</text>
+    <text x="499" y="518">Google / GitHub OAuth</text>
+    <text x="499" y="542">End-user directory</text>
+
+    <text x="781" y="494">Secret key names only</text>
+    <text x="781" y="518">Protected upload links</text>
+    <text x="781" y="542">GitHub &amp; MCP bindings</text>
+  </g>
+
+  <text x="600" y="628" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="15" fill="#83878D">Served at ui://ohmyho.st/&lt;view&gt;.html · Self-contained HTML · Strict connectDomains: [] · resourceDomains: []</text>
+</svg>
