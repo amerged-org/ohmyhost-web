@@ -22,4 +22,4 @@ For database-driven automation, see how to [connect an ohmyhost app to Zapier an
 
 The documentation describes the currently available stup methods. Start by using the app you already have, and then test  the deployment before sending people there.
 
-[Get started with your agent](https://docs.ohmyho.st/quickstart) · [Discover the skills](https://docs.ohmyho.st/skills) · [Home](/) · [Use the ChatGPT plugin](/blog/ohmyhost-chatgpt-plugin)
+[Get started with your agent](https://docs.ohmyho.st/quickstart) · [Discover the skills](https://docs.ohmyho.st/skills) · [Quantum-safe hosting](/blog/post-quantum-security-on-ohmyho-st) · [Home](/) · [Use the ChatGPT plugin](/blog/ohmyhost-chatgpt-plugin)

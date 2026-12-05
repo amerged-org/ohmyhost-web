@@ -1,8 +1,12 @@
 # Changelog
 
+## December 5, 2026
+
+Updated the [quantum-safe hosting guide](/blog/post-quantum-security-on-ohmyho-st) and [post-quantum security documentation](https://docs.ohmyho.st/post-quantum-security) to map ohmyho.st's active hybrid **TLS 1.3 (`X25519MLKEM768`)** controls, Service Binding Postgres isolation, and 2027 certificate roadmap against the December 1, 2026 NSA, CISA, and ONCD advisory ([PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)).
+
 ## December 4, 2026
 
-Every public edge (`ohmyho.st`, `app.ohmyho.st`, `docs.ohmyho.st`, `db.ohmyho.st`, and hosted application domains) now negotiates **TLS 1.3** with hybrid post-quantum **`X25519MLKEM768`** key exchange, while Worker-to-Postgres connections remain on same-account Service Bindings with `SCRAM-SHA-256` upstream authentication and 256-bit symmetric custody at rest. Database webhooks enforce `https://` on port 443 with no URL fragments and reject `.workers.dev`, `.ohmyho.st`, `.omh.st`, private, and reserved hostnames. Read [Post-quantum transport security is live on ohmyho.st](/blog/post-quantum-security-on-ohmyho-st), the [Post-quantum security guide](https://docs.ohmyho.st/post-quantum-security), and the [Postgres documentation](https://docs.ohmyho.st/database).
+Every public edge (`ohmyho.st`, `app.ohmyho.st`, `docs.ohmyho.st`, `db.ohmyho.st`, and hosted application domains) now negotiates **TLS 1.3** with hybrid post-quantum **`X25519MLKEM768`** key exchange, while Worker-to-Postgres connections remain on same-account Service Bindings with `SCRAM-SHA-256` upstream authentication and 256-bit symmetric custody at rest. Database webhooks enforce `https://` on port 443 with no URL fragments and reject `.workers.dev`, `.ohmyho.st`, `.omh.st`, private, and reserved hostnames. Read [Quantum-Safe Hosting: Post-Quantum TLS 1.3 on ohmyho.st](/blog/post-quantum-security-on-ohmyho-st), the [Post-quantum security guide](https://docs.ohmyho.st/post-quantum-security), and the [Postgres documentation](https://docs.ohmyho.st/database).
 
 ## November 16, 2026
 

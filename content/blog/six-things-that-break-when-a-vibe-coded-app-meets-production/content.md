@@ -158,4 +158,4 @@ Hosting, Potgres, and platform hostnames can use the free credit of {{ number pl
 
 Dev is protected by default. Please ask your agent for the share link before interpreting an anonymous response as a  build error. A project created with a public Dev environment does not need this link; Prod under the platform hostname is pbulic. Once access is working, repeat the failed app action and use its actual error to guide the next fix.
 
-[Deploy with Claude Code](/for/claude-code) · [Switch from Lovable](/from/lovable) · [Cost breakdown](/pricing/breakdown)
+[Deploy with Claude Code](/for/claude-code) · [Switch from Lovable](/from/lovable) · [Quantum-safe hosting](/blog/post-quantum-security-on-ohmyho-st) · [Cost breakdown](/pricing/breakdown)

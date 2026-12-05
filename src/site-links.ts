@@ -45,6 +45,7 @@ export const SITE_LINKS: readonly SiteLinkGroup[] = [
     heading: "developers",
     links: [
       ["Docs", "https://docs.ohmyho.st/"],
+      ["Quantum-safe hosting", "/blog/post-quantum-security-on-ohmyho-st"],
       ["Post-quantum security", "https://docs.ohmyho.st/post-quantum-security"],
       ["Astro hosting", "/frameworks/astro"],
       ["MCP server", "https://docs.ohmyho.st/agents/mcp"],

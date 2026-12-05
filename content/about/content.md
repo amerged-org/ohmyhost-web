@@ -40,4 +40,4 @@ The CLI, MCP server, TypeScript SDK, runtime clients and Better Auth integration
 
 ## Learn more
 
-Explore the [documentation](https://docs.ohmyho.st/), read the [blog](/blog) and [changelog](/changelog), or use the [contact form](/contact) for questions. Operator information and legal terms are available in the [privacy notice](/privacy), [terms](/terms) and [data processing agreement](/dpa).
+Explore the [documentation](https://docs.ohmyho.st/), read about [quantum-safe hosting](/blog/post-quantum-security-on-ohmyho-st), browse the [blog](/blog) and [changelog](/changelog), or use the [contact form](/contact) for questions. Operator information and legal terms are available in the [privacy notice](/privacy), [terms](/terms) and [data processing agreement](/dpa).

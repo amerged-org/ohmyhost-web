@@ -545,7 +545,7 @@ function applyApprovedHomepageChanges(html) {
       euAnswer,
     // EU hosting is a per-project choice since 2026-09-18: a plain trust badge replaces the roadmap vote.
     '<span class="badge soon"><em>soon</em><b>Hosting in the EU</b><button class="want" data-f="eu" data-tip="Want this? Press +" aria-label="I want EU hosting">+</button></span>':
-      '<span class="badge">Hosting in the <b>US</b> or <b>EU</b></span>\n    <a class="badge" href="https://docs.ohmyho.st/post-quantum-security" rel="noopener"><b>Post-quantum</b> TLS 1.3</a>',
+      '<span class="badge">Hosting in the <b>US</b> or <b>EU</b></span>\n    <a class="badge" href="/blog/post-quantum-security-on-ohmyho-st"><b>Quantum-safe</b> TLS 1.3</a>',
     '"addressLocality": "Palo Alto"': '"addressLocality": "Venray"',
     '"addressRegion": "CA"': '"addressRegion": "Limburg"',
     '"addressCountry": "US"': '"addressCountry": "NL"',
@@ -685,11 +685,11 @@ function applyApprovedHomepageChanges(html) {
   const roadmap = `<section id="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">Vote on the roadmap</h2><p class="sub">Press thumbs up or down to vote.</p><div class="roadmap-topics">${topics.map(([feature, name]) => `<div class="roadmap-topic"><span class="badge soon"><em>planned</em><b>${name}</b></span><div role="group" aria-label="Vote for ${name}"><button type="button" class="roadmap-vote" data-f="${feature}" data-vote="up" aria-label="Vote for ${name}" aria-pressed="false" disabled>👍</button><button type="button" class="roadmap-vote" data-f="${feature}" data-vote="down" aria-label="Vote against ${name}" aria-pressed="false" disabled>👎</button></div></div>`).join("")}</div><p class="roadmap-message" role="status" aria-live="polite"></p><button type="button" class="btn g" data-vote-retry hidden>Retry</button><noscript><p class="sub">Enable JavaScript to save your vote.</p></noscript></section><style>.roadmap-topics{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:30px}.roadmap-topic{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:14px;padding:12px}.roadmap-topic .badge{border:0;padding:0;font-size:14px}.roadmap-topic .badge b{color:var(--foreground)}.roadmap-topic .badge em{font-size:12px;color:var(--muted-foreground);border-color:var(--border-strong)}.roadmap-vote{font:inherit;font-size:18px;min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer}.roadmap-vote[aria-pressed=true]{border-color:var(--ok);background:var(--accent-soft)}.roadmap-vote:disabled{cursor:wait;opacity:.5}.roadmap-message{text-align:center;min-height:1.6em;color:var(--muted-foreground);margin-top:16px}#roadmap>[data-vote-retry]{display:block;margin:8px auto}#roadmap>[data-vote-retry][hidden]{display:none}</style>`;
   const securitySection =
     '<section id="security">\n' +
-    '  <h2 class="up">Quantum-secured transport by default.</h2>\n' +
-    '  <p class="sub up">Every web app, API, and Postgres edge (<code>db.ohmyho.st</code>) negotiates hybrid post-quantum TLS 1.3 (<code>X25519MLKEM768</code>) against harvest-now, decrypt-later attacks. App-to-Postgres calls stay inside same-account Service Bindings, and stored secrets and backups use 256-bit symmetric encryption.</p>\n' +
+    '  <h2 class="up">Quantum-safe hosting with hybrid TLS 1.3.</h2>\n' +
+    '  <p class="sub up">Aligned with the December 2026 NSA, CISA, and ONCD post-quantum advisory (PP-26-4956), every web app, API, and Postgres edge (<code>db.ohmyho.st</code>) negotiates hybrid post-quantum TLS 1.3 (<code>X25519MLKEM768</code>) against harvest-now, decrypt-later attacks. App-to-Postgres calls stay inside same-account Service Bindings, and stored secrets and backups use 256-bit symmetric encryption.</p>\n' +
     '  <div class="band up">\n' +
     "    <p><b>Hybrid TLS 1.3 live today.</b> Certificate transitions follow Cloudflare&apos;s Q1 2027 Merkle Tree roadmap.</p>\n" +
-    '    <div class="cta" style="margin-top:0"><a class="btn g" href="/blog/post-quantum-security-on-ohmyho-st">Read the announcement</a><a class="btn" href="https://docs.ohmyho.st/post-quantum-security" rel="noopener">Security docs</a></div>\n' +
+    '    <div class="cta" style="margin-top:0"><a class="btn g" href="/blog/post-quantum-security-on-ohmyho-st">Quantum-safe hosting guide</a><a class="btn" href="https://docs.ohmyho.st/post-quantum-security" rel="noopener">Security docs</a></div>\n' +
     "  </div>\n" +
     "</section>\n\n";
   const faqAnchor = '<section id="faq">';
