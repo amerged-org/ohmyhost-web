@@ -2,6 +2,8 @@
 
 ## December 5, 2026
 
+Release `0.1.95` adds seven shared **MCP Apps** views (`ui://ohmyho.st/*.html`, zero-network CSP with `connectDomains: []` and `resourceDomains: []`) across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `ohmyhost-mcp`, while keeping JSON text responses unchanged and excluding secret, billing/checkout, token, source, and `api_reference` tools. Read [Interactive MCP Apps in ChatGPT, Claude, and Local Agents](/blog/interactive-mcp-apps-on-ohmyho-st) and the [MCP setup guide](https://docs.ohmyho.st/agents/mcp).
+
 Updated the [quantum-safe hosting guide](/blog/post-quantum-security-on-ohmyho-st) and [post-quantum security documentation](https://docs.ohmyho.st/post-quantum-security) to map ohmyho.st's active hybrid **TLS 1.3 (`X25519MLKEM768`)** controls, Service Binding Postgres isolation, and 2027 certificate roadmap against the December 1, 2026 NSA, CISA, and ONCD advisory ([PP-26-4956](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)).
 
 ## December 4, 2026

@@ -28,6 +28,7 @@ export const OG_IMAGES: readonly string[] = [
   "blog-host-a-lovable-app-after-export",
   "blog-how-to-export-lovable-code-to-github",
   "blog-how-to-host-a-claude-artifact",
+  "blog-interactive-mcp-apps-on-ohmyho-st",
   "blog-introducing-ohmyho-st",
   "blog-lovable-alternative-bring-your-own-llm",
   "blog-move-out-of-lovable-cloud",
