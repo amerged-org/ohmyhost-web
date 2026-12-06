@@ -1,5 +1,9 @@
 # Changelog
 
+## December 6, 2026
+
+Release `0.1.99` introduces the DAU-first **MCP-Loop UI** redesign across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `@amerged/ohmyhost-mcp`: five focused zero-ID views (`app-card`, `my-apps`, `publish-status`, `data-table`, and `action-handoff`) under Zero-Network CSP with automatic German/English localization, interactive `ui/message` chat-loop actions, 3-step publishing progress, cross-view navigation, and text-only background reads across synchronized `0.1.99` CLI, MCP, SDK, Runtime, Auth, Docs, and plugin packages.
+
 ## December 5, 2026
 
 Release `0.1.98` fixes the `workspace-overview` MCP App UI across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `@amerged/ohmyhost-mcp`: `{ items }` and nested `{ projects.items }` / `{ organizations.items }` payloads render structured cards and tables instead of raw fallback JSON, initial renders read `hostContext.toolInfo.tool.name`, `CreditMicros` strings format cleanly as credits, `OrganizationCreditUsage` daily meters sum accurately, and fallback detail serialization redacts nested secret keys across synchronized `0.1.98` CLI, MCP, SDK, Runtime, Auth, and plugin packages.
