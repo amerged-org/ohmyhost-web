@@ -1,17 +1,17 @@
 {
-  "title": "Vercel and Supabase in One Platform: 2026 Comparison",
-  "description": "Which platforms combine Vercel and Supabase? Compare OhMyHost, Appwrite, Netlify, InsForge, Firebase and Nhost by capability, free plan and the catches.",
+  "title": "Combining App Hosting and Postgres: 2026 Notes",
+  "description": "How Appwrite, Firebase, InsForge, Netlify, Nhost, and ohmyho.st combine app hosting with a backend: documented capabilities, free-plan limits, and catches.",
   "kind": "article",
   "status": "published",
-  "crumb": "All in one hosting",
+  "crumb": "App hosting and Postgres",
   "social": {
     "image": null,
     "alt": null,
-    "title": "Vercel and Supabase in One Platform, Compared",
-    "description": "What OhMyHost, Appwrite, Netlify, InsForge, Firebase and Nhost cover, what their free plans allow and where each one stops."
+    "title": "App Hosting and Postgres on One Platform: Trade-offs",
+    "description": "Documented capabilities, free-plan catches, and migration trade-offs across Appwrite, Firebase, InsForge, Netlify, Nhost, and ohmyho.st."
   },
   "parent": "/blog",
   "author": "Sebastian Mertens",
   "published": "2026-10-10",
-  "modified": "2026-10-28"
+  "modified": "2026-12-07"
 }

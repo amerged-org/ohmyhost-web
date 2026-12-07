@@ -1,11 +1,11 @@
 {
-  "title": "Best Astro Hosting for 2027: Static and SSR Compared",
-  "description": "Compare the best hosting for Astro: OhMyHost, Cloudflare Workers, Vercel and Netlify. See static vs SSR support, adapters, deployment and ongoing costs.",
+  "title": "Astro Hosting for 2027: Static vs SSR Trade-offs",
+  "description": "How Astro static output and SSR adapters work on Cloudflare Workers, Netlify, Vercel, and ohmyho.st: runtime limits, CMS setups, and cost models compared.",
   "kind": "article",
   "status": "published",
-  "crumb": "Best Astro hosting for 2027",
+  "crumb": "Astro hosting for 2027",
   "parent": "/blog",
   "author": "Sebastian Mertens",
   "published": "2026-10-17",
-  "modified": "2026-10-31"
+  "modified": "2026-12-07"
 }

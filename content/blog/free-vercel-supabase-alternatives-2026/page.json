@@ -1,17 +1,17 @@
 {
-  "title": "Supabase Free and Vercel Hobby limits vs alternatives",
-  "description": "Supabase Free: 2 active projects, a 500 MB database, a pause after a quiet week. Vercel Hobby: non-commercial only. Compared with nine free alternatives.",
+  "title": "Vercel Hobby and Supabase Free Limits: Reference",
+  "description": "Published limits of Vercel Hobby and Supabase Free compared with Appwrite, Cloudflare, Fly.io, InsForge, Neon, Netlify, Railway, Render, and ohmyho.st.",
   "kind": "article",
   "status": "published",
-  "crumb": "Free Vercel and Supabase alternatives",
+  "crumb": "Free-plan limits reference",
   "social": {
     "image": "/og/blog-free-vercel-supabase-alternatives-2026.png",
-    "alt": "OhMyHost. Free plans compared: Vercel, Supabase and nine alternatives. App hosting, Postgres, business use and limits, read on September 28 and October 22, 2026.",
-    "title": "OhMyHost — Free plans compared: Vercel, Supabase and nine alternatives",
-    "description": "App hosting, Postgres, business use and limits, read on September 28 and October 22, 2026."
+    "alt": "OhMyHost. Published free-plan limits reference: Vercel Hobby, Supabase Free, and nine hosting or database free tiers compared by documented terms.",
+    "title": "OhMyHost — Published free-plan limits: Vercel, Supabase and peers",
+    "description": "Documented free-plan quotas, commercial rules, pausing policies, and limit behavior checked on September 28, October 22, and October 27, 2026."
   },
   "parent": "/blog",
   "author": "Sebastian Mertens",
   "published": "2026-09-28",
-  "modified": "2026-10-29"
+  "modified": "2026-12-07"
 }
