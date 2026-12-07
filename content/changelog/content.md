@@ -2,6 +2,8 @@
 
 ## December 6, 2026
 
+Release `0.1.100` brings independent Dev and Prod full PostgreSQL SQL (`ohmyhost database sql` / MCP `database_sql` with `read`, `write`, and `admin` modes, transactional multi-statement execution, `--no-transaction`, positional parameters, structured SQL diagnostics, and automatic runtime grant sync), boundary-only PostgreSQL migrations with full DDL/DML/DROP/TRUNCATE support and `mode: "admin"` direct `psql` access (`ohmyhost database access create --mode admin`), and independent in-place Dev and Prod database reset (`ohmyhost database reset` / MCP `database_reset` with configurable `--delete-webhooks`, `--delete-schedules`, `--preserve-schema`, and shared-data protection) across synchronized `0.1.100` CLI, MCP, SDK, Runtime, Auth, Docs, and plugin packages.
+
 Release `0.1.99` introduces the DAU-first **MCP-Loop UI** redesign across remote OAuth (`https://app.ohmyho.st/mcp`, ChatGPT, and Claude) and local `@amerged/ohmyhost-mcp`: five focused zero-ID views (`app-card`, `my-apps`, `publish-status`, `data-table`, and `action-handoff`) under Zero-Network CSP with automatic German/English localization, interactive `ui/message` chat-loop actions, 3-step publishing progress, cross-view navigation, and text-only background reads across synchronized `0.1.99` CLI, MCP, SDK, Runtime, Auth, Docs, and plugin packages.
 
 ## December 5, 2026
