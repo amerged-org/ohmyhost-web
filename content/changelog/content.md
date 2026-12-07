@@ -1,5 +1,9 @@
 # Changelog
 
+## December 7, 2026
+
+Release `0.1.101` upgrades the **MCP-Loop UI** (`ui://ohmyho.st/*.html`) and project/preview naming for clarity: `app-card`, `my-apps`, `publish-status`, `data-table`, and `action-handoff` render the friendly app or website title as the bold H1 hero, keep `.preview.omh.st` URLs behind the **Open Preview** button instead of inline card copy, strip internal ULID/UUID/hash identifiers, suppress raw English `say_to_user` / `next_action` dumps, fix German singular expiry labels, limit cards to three KISS chips, and add localized **"What else you can do or view"** discovery pills. On the backend, `name` is now optional in `POST /v1/projects`, `project_create`, and `ohmyhost project create` (auto-assigning a deterministic two-word name and matching handle when omitted), `preview_draft` derives a friendly title from `<title>` or `package.json` with a two-word fallback instead of `"Preview app"`, and `Preview` responses expose native `project_name` across synchronized `0.1.101` CLI, MCP, SDK, Runtime, Auth, Docs, and plugin packages.
+
 ## December 6, 2026
 
 Release `0.1.100` brings independent Dev and Prod full PostgreSQL SQL (`ohmyhost database sql` / MCP `database_sql` with `read`, `write`, and `admin` modes, transactional multi-statement execution, `--no-transaction`, positional parameters, structured SQL diagnostics, and automatic runtime grant sync), boundary-only PostgreSQL migrations with full DDL/DML/DROP/TRUNCATE support and `mode: "admin"` direct `psql` access (`ohmyhost database access create --mode admin`), and independent in-place Dev and Prod database reset (`ohmyhost database reset` / MCP `database_reset` with configurable `--delete-webhooks`, `--delete-schedules`, `--preserve-schema`, and shared-data protection) across synchronized `0.1.100` CLI, MCP, SDK, Runtime, Auth, Docs, and plugin packages.
