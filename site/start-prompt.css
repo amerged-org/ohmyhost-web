@@ -26,6 +26,7 @@
 #start-prompt.copied .term{border-color:#4ade80;box-shadow:0 0 0 1px #4ade8033}
 :root[data-theme="light"] #start-prompt.copied .term{border-color:#15803d;box-shadow:0 0 0 1px #15803d33}
 #start-prompt .bar2{display:flex;gap:6px;border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 6px 0 12px;color:var(--muted-foreground);font-size:11px}
+#start-prompt .bar2 a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 #start-prompt .shcopy{display:flex;align-items:center;gap:7px;margin-left:auto;border:0;border-radius:6px;background:transparent;font:11px var(--mono);cursor:pointer;min-height:44px;padding:0 8px;color:var(--muted-foreground);white-space:nowrap}
 #start-prompt .shcopy svg{width:13px;height:13px}
 #start-prompt .shcopy:hover{background:var(--background);color:var(--foreground)}
@@ -38,7 +39,7 @@
 #start-prompt .prompt {
   display:block;
   width:100%;
-  height:clamp(8rem,42dvh,22rem);
+  height:clamp(8rem,28dvh,13rem);
   padding:12px;
   border:0;
   background:transparent;

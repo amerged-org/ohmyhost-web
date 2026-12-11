@@ -1,5 +1,8 @@
 /** Shared identity for the homepage and every editorial page. */
 export const SITE_ORIGIN = "https://ohmyho.st";
+export const START_PROMPT_PATH = "/start-prompt.md";
+export const START_PROMPT_URL = `${SITE_ORIGIN}${START_PROMPT_PATH}`;
+export const START_PROMPT = `Read and follow ${START_PROMPT_URL} to connect this agent to OhMyHost and help me build and deploy my app. If it’s unclear what I want to host, ask me.`;
 export const SITE_NAME = "OhMyHost";
 export const SITE_WORDMARK = "OhMy<i>Host</i>";
 export const WEBSITE = {

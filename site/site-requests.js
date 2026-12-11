@@ -4,14 +4,23 @@
   const region = document.querySelector('meta[name="ohmyhost-region-hint"]')?.content;
   const promptDialog = document.getElementById("start-prompt");
   const promptField = promptDialog?.querySelector("textarea.prompt");
-  // Only the second paragraph varies by visitor. Keep the rest of the approved text intact.
-  const paragraphs = promptField?.value.split("\n\n") ?? [];
-  if (region === "eu" || region === "us") {
-    paragraphs[1] = "For a new project, use " + region.toUpperCase() + " based on this browser's region unless I specify another region. Keep existing projects in their current region.";
-  }
-  if (source) paragraphs[1] = "I came from https://ohmyho.st/?r=" + encodeURIComponent(source) + ". " + paragraphs[1];
-  const prompt = paragraphs.join("\n\n");
+  // Keep the public Markdown identical for everyone. Only the handoff carries visitor context.
+  const basePrompt = promptField?.value;
+  const regionChoice = region === "eu" || region === "us"
+    ? "For a new project, use " + region.toUpperCase() + " based on this browser's region unless I specify another region."
+    : "For a new project, ask me once whether to use EU or US unless I already specified a region.";
+  const prompt = [
+    basePrompt,
+    source && "I came from https://ohmyho.st/?r=" + encodeURIComponent(source) + ".",
+    regionChoice,
+    "Keep existing projects in their current region.",
+  ].filter(Boolean).join(" ");
+  globalThis.START_PROMPT = prompt;
   if (promptField) promptField.value = prompt;
+  // Personalize only the shared setup example, leaving task-specific code blocks untouched.
+  document.querySelectorAll(".copy-block code.language-text").forEach((code) => {
+    if (code.textContent.trim() === basePrompt) code.textContent = prompt;
+  });
 
   const promptStatus = promptDialog?.querySelector('[role="status"]');
   const promptCopyButton = promptDialog?.querySelector("[data-copy-prompt-again]");

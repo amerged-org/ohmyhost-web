@@ -5,6 +5,7 @@ import {
   MOBILE_THEME_SCRIPT,
   SITE_HEADER,
   START_PROMPT_DIALOG,
+  START_PROMPT_MARKDOWN,
   SITE_SCRIPT,
   PRIVACY_UI,
   FIGURE_SCRIPT,
@@ -12,7 +13,11 @@ import {
 import { LAUNCH_DOCUMENTS } from "./launch-pages.js";
 import { FOUNDER, pageMeta, type PageMeta } from "./page-meta.js";
 import { heroImage, markdownLink } from "./page-hero.js";
-import { SITE_NAME, SITE_WORDMARK } from "./site-identity.js";
+import {
+  SITE_NAME,
+  SITE_WORDMARK,
+  START_PROMPT_PATH,
+} from "./site-identity.js";
 import { blogIndexMarkdown, CONTENT_PAGES, longDate } from "./pages/index.js";
 import {
   isUnreleased,
@@ -284,6 +289,11 @@ export function customerDocument(
     return {
       text: releaseMarkdown(AGENT_INDEX, asOf),
       type: "text/plain; charset=utf-8",
+    };
+  if (path === START_PROMPT_PATH)
+    return {
+      text: START_PROMPT_MARKDOWN,
+      type: "text/markdown; charset=utf-8",
     };
   if (path === "/AGENTS.md")
     return {

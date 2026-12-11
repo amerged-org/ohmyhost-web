@@ -10,9 +10,41 @@ import {
   HOME_TITLE,
 } from "../src/home-positioning.js";
 import { CLIENT_RELEASE } from "../src/customer-entry.js";
+import { START_PROMPT, START_PROMPT_URL } from "../src/site-identity.js";
 import worker from "../src/worker-main.js";
 
 describe("public entry and unassigned Free-host fallback", () => {
+  it("serves the complete shared start prompt without visitor details", async () => {
+    const original = await readFile(
+      new URL("../site/start-prompt.md", import.meta.url),
+      "utf8",
+    );
+    expect(original).toContain(
+      "https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md",
+    );
+    expect(original).toContain(
+      "After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID.",
+    );
+    for (const suffix of ["", "?r=ref-example"]) {
+      const result = await worker.fetch(
+        new Request(START_PROMPT_URL + suffix, {
+          headers: { cookie: "omh_referral=visitor" },
+        }),
+      );
+      expect(result.status).toBe(200);
+      expect(result.headers.get("content-type")).toBe(
+        "text/markdown; charset=utf-8",
+      );
+      expect(result.headers.has("set-cookie")).toBe(false);
+      expect(await result.text()).toBe(original);
+    }
+    const head = await worker.fetch(
+      new Request(START_PROMPT_URL, { method: "HEAD" }),
+    );
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+  });
+
   it("serves the public home and favicon without reflecting request data", async () => {
     const assetRules = await readFile(
       new URL("../public/.assetsignore", import.meta.url),
@@ -147,9 +179,9 @@ describe("public entry and unassigned Free-host fallback", () => {
       html.match(
         /<textarea class="body prompt"[^>]*>([\s\S]*?)<\/textarea>/u,
       )?.[1] ?? "";
-    expect(fallback).toContain(
-      "After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID.",
-    );
+    expect(fallback).toBe(START_PROMPT);
+    expect(html).toContain(`href="${START_PROMPT_URL}"`);
+    expect(html).not.toContain("If you are running inside ChatGPT");
     expect(html).not.toContain("shcopy2");
     expect(html).not.toMatch(/user_[0-9A-Z]{26}/u);
     expect(html).not.toContain("Get beta access");
@@ -311,7 +343,10 @@ describe("public entry and unassigned Free-host fallback", () => {
           this.open = false;
         },
       };
-      runInNewContext(script ?? "", {
+      const example = { textContent: fallback + "\n" };
+      const other = { textContent: "Unrelated prompt" };
+      const context = {
+        START_PROMPT: "",
         document: {
           querySelector: (selector: string) =>
             selector.includes("ohmyhost-region-hint")
@@ -319,7 +354,10 @@ describe("public entry and unassigned Free-host fallback", () => {
               : selector.includes("ohmyhost-signup-source")
                 ? { content: referral }
                 : null,
-          querySelectorAll: () => [],
+          querySelectorAll: (selector: string) =>
+            selector === ".copy-block code.language-text"
+              ? [example, other]
+              : [],
           getElementById: (id: string) =>
             id === "start-prompt" ? dialog : null,
           addEventListener: (
@@ -345,7 +383,8 @@ describe("public entry and unassigned Free-host fallback", () => {
         clearTimeout: () => {
           resetCopyIcon = undefined;
         },
-      });
+      };
+      runInNewContext(script ?? "", context);
       if (!click) throw Error("Homepage copy handler missing");
       const clickEvent = (trigger: unknown) => ({
         target: { closest: () => trigger },
@@ -356,15 +395,16 @@ describe("public entry and unassigned Free-host fallback", () => {
       expect(dialog.open).toBe(true);
       expect(status.textContent).toBe("Copying to clipboard…");
       expect(copied).toBe(promptField.value);
-      const paragraphs = fallback.split("\n\n");
-      if (expectedRegion) {
-        paragraphs[1] =
-          (referral
-            ? "I came from https://ohmyho.st/?r=ref-example%20%26%20test. "
-            : "") +
-          `For a new project, use ${expectedRegion.toUpperCase()} based on this browser's region unless I specify another region. Keep existing projects in their current region.`;
-      }
-      expect(copied).toBe(paragraphs.join("\n\n"));
+      expect(copied.startsWith(START_PROMPT + " ")).toBe(true);
+      expect(
+        copied.includes(
+          "I came from https://ohmyho.st/?r=ref-example%20%26%20test.",
+        ),
+      ).toBe(Boolean(referral));
+      expect(copied.includes("I came from")).toBe(Boolean(referral));
+      expect(copied).toBe(context.START_PROMPT);
+      expect(example.textContent).toBe(copied);
+      expect(other.textContent).toBe("Unrelated prompt");
       finishWrite();
       await opening;
       expect(status.textContent).toMatch(/^Copied to clipboard\./u);
@@ -493,7 +533,6 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect((await worker.fetch(new Request("http://omh.st/0.sh"))).status).toBe(
       308,
     );
-    expect(html).toContain("ohmyhost-get-started");
     for (const image of ["/og.png", "/logo.png"]) {
       const response = await worker.fetch(
         new Request(`https://ohmyho.st${image}`),

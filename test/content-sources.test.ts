@@ -140,12 +140,11 @@ it("keeps the plan constants and the agent prompt equal to their sources", async
   expect(clientRelease().version).toMatch(/^\d+\.\d+\.\d+$/u);
   expect(PLANS.graceDays).toBe(7);
   const prompt = (
-    await readFile(new URL("site/start-prompt.txt", root), "utf8")
+    await readFile(new URL("site/start-prompt.md", root), "utf8")
   ).trim();
-  expect(START_PROMPT_DIALOG).toContain(`readonly>${prompt}</textarea>`);
-  expect(prompt.split("\n\n")[0]).toBe(
-    CTA_PROMPT.split(" After signing in")[0],
-  );
+  expect(CTA_PROMPT).toContain("https://ohmyho.st/start-prompt.md");
+  expect(START_PROMPT_DIALOG).toContain(`readonly>${CTA_PROMPT}</textarea>`);
+  expect(START_PROMPT_DIALOG).not.toContain(prompt);
   expect(prompt.split("\n\n")).toHaveLength(16);
   expect(prompt).toContain("If you are running inside ChatGPT");
   expect(prompt).toContain("What would you like to build or host?");

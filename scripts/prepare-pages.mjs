@@ -11,7 +11,13 @@ import {
   HOME_IMAGE_PATH,
   HOME_TITLE,
 } from "../src/home-positioning.ts";
-import { SITE_NAME, SITE_WORDMARK, WEBSITE } from "../src/site-identity.ts";
+import {
+  SITE_NAME,
+  SITE_WORDMARK,
+  WEBSITE,
+  START_PROMPT,
+  START_PROMPT_URL,
+} from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
 import { PAGE_HERO_CSS } from "../src/page-hero.ts";
 import { applyBrandHero } from "./static-page-hero.mjs";
@@ -141,17 +147,18 @@ const siteHeader =
     .replace("{{siteName}}", SITE_NAME)
     .replace("{{siteWordmark}}", SITE_WORDMARK) +
   `<script>${await readFile(`${directory}site/site-header.js`, "utf8")}</script>`;
-const startPrompt = (
-  await readFile(`${directory}site/start-prompt.txt`, "utf8")
-)
-  .trim()
-  .replaceAll("&", "&amp;")
-  .replaceAll("<", "&lt;");
+const startPromptMarkdown = await readFile(
+  `${directory}site/start-prompt.md`,
+  "utf8",
+);
 const startPromptDialog = (
   await readFile(`${directory}site/start-prompt.html`, "utf8")
 )
   .trim()
-  .replace("{{startPrompt}}", () => startPrompt);
+  .replace("{{startPromptUrl}}", START_PROMPT_URL)
+  .replace("{{startPrompt}}", () =>
+    START_PROMPT.replaceAll("&", "&amp;").replaceAll("<", "&lt;"),
+  );
 const navigationCss = await readFile(
   `${directory}site/site-header.css`,
   "utf8",
@@ -178,6 +185,7 @@ await writeFile(
       `export const SITE_CSS = ${JSON.stringify(fontCss + sharedCss + frameOverrides)};\n` +
       `export const MOBILE_THEME_SCRIPT = ${JSON.stringify(mobileThemeScript)};\n` +
       `export const SITE_HEADER = ${JSON.stringify(siteHeader)};\n` +
+      `export const START_PROMPT_MARKDOWN = ${JSON.stringify(startPromptMarkdown)};\n` +
       `export const START_PROMPT_DIALOG = ${JSON.stringify(startPromptDialog)};\n` +
       `export const SITE_ICON = ${JSON.stringify(await readFile(`${brandAssets}/favicon.svg`, "utf8"))};\n` +
       `export const PRIVACY_UI = ${JSON.stringify(privacyUi)};\n` +

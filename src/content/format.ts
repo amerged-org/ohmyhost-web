@@ -7,9 +7,7 @@ import type {
   Workload,
 } from "./types.js";
 
-/** Short prompt quoted in editorial examples. The interactive setup dialog uses site/start-prompt.txt. */
-export const CTA_PROMPT =
-  "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.";
+export { START_PROMPT as CTA_PROMPT } from "../site-identity.js";
 
 const MICROCREDITS = 1_000_000;
 
