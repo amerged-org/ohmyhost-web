@@ -141,9 +141,17 @@ const siteHeader =
     .replace("{{siteName}}", SITE_NAME)
     .replace("{{siteWordmark}}", SITE_WORDMARK) +
   `<script>${await readFile(`${directory}site/site-header.js`, "utf8")}</script>`;
+const startPrompt = (
+  await readFile(`${directory}site/start-prompt.txt`, "utf8")
+)
+  .trim()
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;");
 const startPromptDialog = (
   await readFile(`${directory}site/start-prompt.html`, "utf8")
-).trim();
+)
+  .trim()
+  .replace("{{startPrompt}}", () => startPrompt);
 const navigationCss = await readFile(
   `${directory}site/site-header.css`,
   "utf8",
@@ -235,10 +243,6 @@ for (const [name, digest] of Object.entries(templates)) {
       .replaceAll("omh db up", "ohmyhost plan --help")
       .replaceAll("omh domain add lovable", "ohmyhost deploy --help")
       .replaceAll("omh deploy", "ohmyhost project status --help");
-    html = html.replaceAll(
-      "Read https://ohmyho.st/llms.txt and set up hosting for this repo on ohmyho.st: create the project, provision Postgres, add the domain and deploy. Ask me only if you need a decision.",
-      "Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.",
-    );
   }
   if (name === "brand") {
     html = html
@@ -820,7 +824,11 @@ function useSharedHomepageActions(html) {
       '$1 data-start-prompt aria-haspopup="dialog" aria-controls="start-prompt"$2Start in 1 click$3',
     )
     .replace(legacyHandler, "")
-    .replace(panel, "");
+    .replace(panel, "")
+    .replace(
+      / {2}var b=document\.getElementById\('shcopy2'\);\n {2}if\(b\)[^\n]+/u,
+      "",
+    );
 }
 
 /** Search and social hardening of the approved homepage: landmark, one description, shared footer, image sizes. */

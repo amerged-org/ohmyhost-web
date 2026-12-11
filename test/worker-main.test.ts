@@ -143,12 +143,14 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(html).toMatch(/aria-label="Close" autofocus>\s*<svg/u);
     expect(html).toMatch(/data-copy-prompt-again>\s*<svg/u);
     expect(html).toContain("<span>Copy prompt</span>");
-    // A visitor's prompt cannot know an account: it has the agent verify one after sign-in, in the
-    // static fallback and in the prompt the copy button builds alike.
-    const verify =
-      "After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. ";
-    expect(html.slice(0, html.indexOf("const prompt ="))).toContain(verify);
-    expect(html.slice(html.indexOf("const prompt ="))).toContain(verify);
+    const fallback =
+      html.match(
+        /<textarea class="body prompt"[^>]*>([\s\S]*?)<\/textarea>/u,
+      )?.[1] ?? "";
+    expect(fallback).toContain(
+      "After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID.",
+    );
+    expect(html).not.toContain("shcopy2");
     expect(html).not.toMatch(/user_[0-9A-Z]{26}/u);
     expect(html).not.toContain("Get beta access");
     expect(html).not.toContain("Beta access");
@@ -261,6 +263,8 @@ describe("public entry and unassigned Free-host fallback", () => {
       let clipboardBlocked = false;
       const label = { textContent: "" };
       const status = { textContent: "" };
+      const promptField = { value: fallback };
+      const referral = expectedRegion === "eu" ? "ref-example & test" : "";
       const copyButtonClasses = new Set<string>();
       const copyButton = {
         matches: (selector: string) =>
@@ -295,7 +299,11 @@ describe("public entry and unassigned Free-host fallback", () => {
           bottom: 400,
         }),
         querySelector: (selector: string) =>
-          selector === "[data-copy-prompt-again]" ? copyButton : status,
+          selector === "[data-copy-prompt-again]"
+            ? copyButton
+            : selector === "textarea.prompt"
+              ? promptField
+              : status,
         showModal() {
           this.open = true;
         },
@@ -308,7 +316,9 @@ describe("public entry and unassigned Free-host fallback", () => {
           querySelector: (selector: string) =>
             selector.includes("ohmyhost-region-hint")
               ? { content: expectedRegion }
-              : null,
+              : selector.includes("ohmyhost-signup-source")
+                ? { content: referral }
+                : null,
           querySelectorAll: () => [],
           getElementById: (id: string) =>
             id === "start-prompt" ? dialog : null,
@@ -345,7 +355,16 @@ describe("public entry and unassigned Free-host fallback", () => {
       const opening = click(clickEvent(button));
       expect(dialog.open).toBe(true);
       expect(status.textContent).toBe("Copying to clipboard…");
-      expect(copied).not.toBe("");
+      expect(copied).toBe(promptField.value);
+      const paragraphs = fallback.split("\n\n");
+      if (expectedRegion) {
+        paragraphs[1] =
+          (referral
+            ? "I came from https://ohmyho.st/?r=ref-example%20%26%20test. "
+            : "") +
+          `For a new project, use ${expectedRegion.toUpperCase()} based on this browser's region unless I specify another region. Keep existing projects in their current region.`;
+      }
+      expect(copied).toBe(paragraphs.join("\n\n"));
       finishWrite();
       await opening;
       expect(status.textContent).toMatch(/^Copied to clipboard\./u);
@@ -363,7 +382,9 @@ describe("public entry and unassigned Free-host fallback", () => {
       resetCopyIcon?.();
       expect(copyButtonClasses.has("done")).toBe(false);
       expect(dialogClasses.has("copied")).toBe(true);
+      copied = "";
       await click(clickEvent(copyButton));
+      expect(copied).toBe(promptField.value);
       expect(copyButtonClasses.has("done")).toBe(true);
       resetCopyIcon?.();
       expect(copyButtonClasses.has("done")).toBe(false);

@@ -30,7 +30,10 @@ import {
   WORKLOADS,
 } from "../src/content/sources.js";
 import { CREDIT_RATES } from "../src/generated-pricing.js";
-import { PRIVACY_UI } from "../src/generated-site-frame.js";
+import {
+  PRIVACY_UI,
+  START_PROMPT_DIALOG,
+} from "../src/generated-site-frame.js";
 
 const root = new URL("../", import.meta.url);
 
@@ -136,11 +139,18 @@ it("keeps the plan constants and the agent prompt equal to their sources", async
   expect(table).toContain(`${number(PLANS.paidCredits)}`);
   expect(clientRelease().version).toMatch(/^\d+\.\d+\.\d+$/u);
   expect(PLANS.graceDays).toBe(7);
-  const prepare = await readFile(
-    new URL("scripts/prepare-pages.mjs", root),
-    "utf8",
+  const prompt = (
+    await readFile(new URL("site/start-prompt.txt", root), "utf8")
+  ).trim();
+  expect(START_PROMPT_DIALOG).toContain(`readonly>${prompt}</textarea>`);
+  expect(prompt.split("\n\n")[0]).toBe(
+    CTA_PROMPT.split(" After signing in")[0],
   );
-  expect(prepare).toContain(`"${CTA_PROMPT}"`);
+  expect(prompt.split("\n\n")).toHaveLength(16);
+  expect(prompt).toContain("If you are running inside ChatGPT");
+  expect(prompt).toContain("What would you like to build or host?");
+  expect(prompt).toContain("If I explicitly want to start over");
+  expect(prompt).toContain("https://ohmyho.st/skills/ohmyhost-deploy/SKILL.md");
   // The affiliate guide explains both benefits; this tab advertises the referral credit amount.
   const flagReward = `${PLANS.flagReferralCredits} credits for free - affiliate`;
   expect(PRIVACY_UI).toContain(flagReward);

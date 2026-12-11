@@ -38,7 +38,7 @@
 #start-prompt .prompt {
   display:block;
   width:100%;
-  height:clamp(6rem,24dvh,9rem);
+  height:clamp(8rem,42dvh,22rem);
   padding:12px;
   border:0;
   background:transparent;

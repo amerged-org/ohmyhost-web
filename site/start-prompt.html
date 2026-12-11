@@ -1,6 +1,6 @@
 <dialog id="start-prompt" aria-labelledby="start-prompt-title" aria-describedby="start-prompt-status">
   <div class="start-prompt-head">
-    <h2 id="start-prompt-title">Paste into your coding agent</h2>
+    <h2 id="start-prompt-title">Paste into ChatGPT or your coding agent</h2>
     <form method="dialog">
       <button class="themer" type="submit" aria-label="Close" autofocus>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -17,6 +17,6 @@
         <span>Copy prompt</span>
       </button>
     </div>
-    <textarea class="body prompt" aria-labelledby="start-prompt-label" readonly>Read https://ohmyho.st/llms.txt and https://ohmyho.st/skills/ohmyhost-get-started/SKILL.md. Connect this agent to OhMyHost and develop and deploy this application using only the capabilities it needs. Keep the saved project source. For an unbound checkout, publish the current files as managed source unless I ask for GitHub. After signing in, use the user and organization that whoami reports; never guess an account, organization or project ID. Follow the deployment Skill and verify the app in Live Preview.</textarea>
+    <textarea class="body prompt" aria-labelledby="start-prompt-label" readonly>{{startPrompt}}</textarea>
   </div>
 </dialog>
