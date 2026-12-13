@@ -11,13 +11,15 @@ prose.
    letters, transposed characters, or spaces before punctuation. Write directly in natural
    English for developers who inspect repositories, read terminal output, and hand work to a
    coding agent.
-2. **Plain workflow descriptions instead of MCP tool-schema dumps.** Explain what the developer
-   or coding agent accomplishes in plain English (for example, "link the GitHub repository",
-   "plan and apply the custom domain", or "set private environment variables via local stdin").
-   Link to [the MCP tool catalog](/mcp-tools.json), the relevant Skill under `/skills/...`, or
-   [docs.ohmyho.st](https://docs.ohmyho.st) for exact schemas. Keep snake_case MCP tool names
+2. **Plain workflow descriptions instead of MCP tool-schema dumps or test artifacts.** Explain what
+   the developer or coding agent accomplishes in plain English (for example, "link the GitHub
+   repository", "plan and apply the custom domain", or "set private environment variables via local
+   stdin"). Link to [the MCP tool catalog](/mcp-tools.json), the relevant Skill under `/skills/...`,
+   or [docs.ohmyho.st](https://docs.ohmyho.st) for exact schemas. Keep snake_case MCP tool names
    out of narrative prose (at most 3 mentions outside fenced code blocks, Markdown reference
-   tables, and generated figures; ideally 0 on landing and comparison pages).
+   tables, and generated figures; ideally 0 on landing and comparison pages). Keep raw
+   test-assertion artifacts (such as `%PDF-1.4` magic-byte headers) and internal spec trivia (such
+   as reserved slot counts) out of narrative prose unless the reader directly needs them.
 3. **Human-readable pricing tokens.** Never hardcode prices or credit figures in prose. Use:
    - `{{ shortRate <meter> }}` for readable metered rates (for example,
      `about 98.57 credits per 1,000,000 requests` or `0.18 credits per 1 sent recipient`) instead
@@ -30,11 +32,13 @@ prose.
    boundaries in one clear callout, section, or FAQ entry instead of repeating prompt guardrails
    ("Nothing recharges automatically", "Your auth provider will never be replaced") across
    multiple paragraphs.
-5. **Varied rhythm and concrete developer artifacts.** Avoid formulaic LLM openers ("X minus the
-   one thing...", "Three things stop working...") and monotonous `**Bold lead-in.** Two sentences.`
-   lists. Mix crisp one-sentence points with deeper technical explanations and include concrete
-   artifacts (`sh`, `json`, `env`, `sql`, `ts`, `toml` code blocks — keeping ` ```text ` strictly
-   reserved for the `{{ prompt }}` block on `/for/*` and `/from/*` landing pages).
+5. **Varied rhythm and concrete developer artifacts.** Avoid formulaic contrastive openers ("X
+   minus the one thing...", "Most X live comfortably... until..."), parallel 3–4 sentence example
+   chains ("A customer uploads... A portal needs..."), and monotonous
+   `**Bold lead-in.** Two sentences.` lists. Mix crisp one-sentence points with deeper technical
+   explanations and include concrete artifacts (`sh`, `json`, `env`, `sql`, `ts`, `toml` code
+   blocks — keeping ` ```text ` strictly reserved for the `{{ prompt }}` block on `/for/*` and
+   `/from/*` landing pages).
 6. **Contract compliance.**
    - One `# ` heading and a 35–75 word opening summary paragraph.
    - Word floors: `/vs/*` >= 1,100, `/from/lovable` & `/from/bolt` >= 900, `/for/*` >= 700,

@@ -4,7 +4,7 @@ By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published Nove
 
 Starting with **ohmyho.st `0.1.84`**, Paid workspaces can build a Dockerfile from their saved project revision and run finite offline Linux container jobs directly alongside their hosted web app. Convert uploaded photos to PDF, optimize JPEGs and PDFs with Pillow or Poppler, cap every run's runtime and microcredit spend, and download outputs after exit without operating a second host.
 
-Most web applications live comfortably inside an HTTP runtime until one feature asks for real Linux binaries. A customer uploads twelve phone photos and expects one clean, print-ready PDF. A finance portal needs to compress multi-page scanned PDFs before archiving them. A real-estate listing app wants to strip EXIF metadata, resize JPEGs, and generate thumbnails with Pillow or ImageMagick. A back-office tool needs `poppler-utils`, `qpdf`, or a specific Python wheel that does not run in a JavaScript isolate.
+Sooner or later, a regular web app runs into a workload that belongs in a Linux process rather than a JavaScript isolate. Merging twelve uploaded phone photos into one print-ready PDF, shrinking scanned documents with `qpdf` or `poppler-utils`, stripping EXIF metadata in Pillow or ImageMagick, or importing a native Python wheel all expect real OS binaries and filesystem scratch space.
 
 Until now, hitting that single requirement usually meant bolting a second platform onto your stack: a separate container host, another billing account, a queue, a bucket with cross-account IAM policies, and custom webhook glue just to move one private file in and one processed PDF back out.
 
@@ -173,7 +173,7 @@ If a user cancels an upload or navigates away from a long batch, call `POST /v1/
 Container jobs draw from the same workspace credit balance as the rest of your ohmyho.st projects and respect each project's monthly Stop budget. There is no separate container subscription.
 
 - **Measured-time billing:** A 60-second Basic run reserves `153,378` microcredits (`1` credit = `1,000,000` microcredits). When a run finishes in 12 measured seconds, the settled charge is `30,676` microcredits and the unused reservation is immediately released back to your balance.
-- **Real example from our acceptance tests:** A Python 3.12 + Pillow job converting an uploaded PNG into both a `%PDF-1.4` document and an optimized JPEG settled at roughly `6,000` to `18,000` microcredits per run (well under two hundredths of a single credit).
+- **Real example from our acceptance tests:** A Python 3.12 + Pillow job converting an uploaded PNG into both a PDF document and an optimized JPEG settled at roughly `6,000` to `18,000` microcredits per run (well under two hundredths of a single credit).
 - **Safe cancellation and fault handling:** Cancelling before execution releases the entire hold. Cancelling an active run settles only the measured time up to cutoff. Platform infrastructure faults release the customer's reservation.
 - **Placement transparency:** Both US and EU projects on Paid workspaces can use private container jobs, with tenant-scoped storage and isolated runs. Jobs execute on Cloudflare container infrastructure, so container jobs **do not** carry an end-to-end EU data residency guarantee. Check the [pricing page](/pricing) and [container jobs guide](https://docs.ohmyho.st/container-jobs) before routing regulated documents through a container job.
 
