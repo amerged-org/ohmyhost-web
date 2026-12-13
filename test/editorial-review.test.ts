@@ -64,6 +64,10 @@ it("builds rubric messages and parses fenced or plain JSON responses", () => {
   expect(messages).toHaveLength(2);
   expect(messages[0]?.role).toBe("system");
   expect(messages[0]?.content).toContain("natural_voice_and_rhythm");
+  expect(messages[0]?.content).toContain("magic-byte");
+  expect(messages[0]?.content).toContain(
+    "parallel 3-4 sentence example chains",
+  );
   expect(messages[1]?.content).toContain("/from/bolt");
 
   const fenced = [
