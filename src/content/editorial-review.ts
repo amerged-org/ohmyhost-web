@@ -108,7 +108,7 @@ export function buildEditorialReviewMessages(
     "You are a senior developer-documentation editor reviewing a technical guide or blog post for ohmyho.st.",
     "Evaluate whether the draft reads like authentic, authoritative engineering writing rather than unedited LLM output or DeepL translation.",
     "Important domain conventions to ACCEPT (do not penalize):",
-    "- Template tokens like {{ shortRate ... }}, {{ credits ... }}, {{ usd ... }}, {{ table ... }}, {{ figure ... }}, {{ prompt }}, {{ checked ... }}, {{ sources ... }} are build-time price/chart tokens.",
+    "- Template tokens like {{ shortRate ... }}, {{ credits ... }}, {{ usd ... }}, {{ table ... }}, {{ figure ... }}, {{ tools }}, {{ prompt }}, {{ checked ... }}, {{ sources ... }} are build-time price/catalog/chart tokens.",
     "- Standard technical terms (Vite, Next.js, Postgres, OAuth, Wrangler, CLI commands, SQL, YAML, env vars) are normal developer prose.",
     "- MCP tool names inside fenced code blocks, Markdown tables, or <figure> captions are fine; penalize only dumping internal snake_case tool names into narrative paragraphs.",
     "Score each dimension from 1 (poor) to 10 (publication-ready):",
