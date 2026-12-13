@@ -50,17 +50,22 @@ prose.
    per day.
 2. Run a dedicated internal-link pass so new or updated articles link naturally to relevant guides
    and receive at least one incoming editorial link from another published page's body.
-3. Run the automated verification gates before committing:
+3. Run the automated verification gates and the local LLM editorial review before committing:
+
    ```sh
    pnpm prepare:all
    pnpm content:quality
    pnpm content:links
+   pnpm content:review --changed
    pnpm format:check
    pnpm lint
    pnpm typecheck
    pnpm build
    pnpm test
    ```
+
+   - `pnpm content:review` runs locally during authoring rather than in offline CI (no API secrets are stored in this public MIT repository). It executes `auditEditorialQuality`, calls an OpenAI-compatible LLM judge (`OHMYHOST_EDITORIAL_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_API_DEV`, or `OPENAI_API_KEY`, optionally via `--env-file`) across five human-writing rubric dimensions (requiring `>= 8/10` on each and `verdict: "pass"`), and optionally attaches an advisory third-party AI-classifier reading when `SAPLING_API_KEY` or `GPTZERO_API_KEY` is configured. Revise any flagged section before marking a draft `published`.
+
 4. Release the exact CI-green commit to `ohmyho-web-production`, verify HTTP 200 on the HTML,
    Markdown (`.md`), and `/sitemap.xml` routes, and notify IndexNow for changed URLs via
    `node scripts/indexnow-submit.mjs --host ohmyho.st --since YYYY-MM-DD --submit`.

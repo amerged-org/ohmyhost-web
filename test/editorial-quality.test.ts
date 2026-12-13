@@ -36,6 +36,8 @@ it("flags injected typos, spacing glitches, raw rates, MCP tool dumps, and LLM c
     "",
     "Requests cost 98.571429 credits and {{ rate wfp.requests }}.",
     "",
+    "Nothing recharges automatically on Paid. Later we repeat it: nothing recharges automatically.",
+    "",
     "The agent calls `project_create`, `source_link`, `deployment_plan`, and `deployment_create` every time.",
   ].join("\n");
 
@@ -49,4 +51,5 @@ it("flags injected typos, spacing glitches, raw rates, MCP tool dumps, and LLM c
   expect(rules).toContain("raw-rate-token");
   expect(rules).toContain("mcp-tool-dump");
   expect(rules).toContain("contrastive-hook");
+  expect(rules).toContain("repeated-guardrail");
 });

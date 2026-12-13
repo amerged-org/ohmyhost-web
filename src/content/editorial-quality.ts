@@ -25,6 +25,15 @@ const CLICHE_PATTERNS: ReadonlyArray<readonly [string, RegExp]> = [
 
 const TRIPLE_LETTER_ALLOWLIST = new Set(["www", "css", "ssh", "iii", "ttl"]);
 const MAX_MCP_TOOLS_IN_PROSE = 3;
+const REPEATED_GUARDRAIL_PHRASES: ReadonlyArray<readonly [string, RegExp]> = [
+  ["nothing recharges automatically", /\bnothing recharges automatically\b/giu],
+  [
+    "your auth provider will never be replaced",
+    /\byour auth provider will never be replaced\b/giu,
+  ],
+  ["containers are not available", /\bcontainers are not available\b/giu],
+  ["never appears in the chat", /\bnever appears in the chat\b/giu],
+];
 
 /**
  * Checks indexable editorial prose for surface noise (injected typos, double spaces,
@@ -113,6 +122,17 @@ export function auditEditorialQuality(
         path,
         rule,
         detail: JSON.stringify(match[0]),
+      });
+    }
+  }
+
+  for (const [label, pattern] of REPEATED_GUARDRAIL_PHRASES) {
+    const count = [...prose.matchAll(pattern)].length;
+    if (count >= 2) {
+      issues.push({
+        path,
+        rule: "repeated-guardrail",
+        detail: `${JSON.stringify(label)} repeated ${count} times (state platform limits once)`,
       });
     }
   }
