@@ -1,97 +1,120 @@
-# A resend option that uses the same credit balance as your hosting
+# A Resend alternative billed from your hosting balance
 
-Most side projects send very few emails: a sign-up confirmation, a password reset, and occasionally a receipt. Paying a fixed monthly subscription fee for this means payinng for capacity you’ll never  use, and it shows up as a third bill alongside your hosting and database fees.
-
-ohmyhost charges for email based on the number of recipients, for example, {{ credits unit.thousandMailRecipients dp=0 }} per 1,000, using the same credit blance as your hosting and database. The email domain itself has no monthly fee. Resend charges per plan: {{ usd vendor.resend.free }} for {{ text vendor.resend.free.includes }}, {{ usd vendor.resend.pro }} for 50,000. The realistic limit  is just over 10,000 recipients per month: below that , pay-as-you-go billing is more cost-effective; above that, the Resend plan is the bteter deal, and you should stick with Resend.
+Most side projects send modest email volumes: welcome confirmations, password resets, and occasional receipts. Buying a standalone email subscription adds a third monthly bill for unused headroom. ohmyhost meters email per recipient—{{ credits unit.thousandMailRecipients dp=0 }} per 1,000 sent—out of the same {{ usd plan.paidUsd }} Paid balance as hosting and Postgres, with no monthly domain fee.
 
 {{ figure bills.resend }}
 
-## What Resend Charges
+## What Resend charges
 
-Resend sells transactional email as a standalone service, with its own dashboard, logs, and deliverability tools. Pricing is  baseed on volume tiers:
+Resend sells transactional and broadcast email as a dedicated platform with its own dashboard, message search, suppression management, and deliverability tooling. Pricing scales by monthly tier:
 
-- Free: {{ usd vendor.resend.free }} {{ text vendor.resend.free.unit }}, with {{ text vendor.resend.free.includes }}. The daily limit takes precedence over the monthy limit: a daily digest  sent to 400 people fits within the monthly limit but exceeds the daily limit.
-- Pro: {{ usd vendor.resend.pro }} {{ text vendor.resend.pro.unit }}, with {{ text vendor.resend.pro.includes }}.
-- Scle: {{ usd vendor.resend.scale }} {{ text vendor.resend.scale.unit }}, with {{ text vendor.resend.scale.includes }}.
-- In  adddition: {{ usd vendor.resend.overageThousand }} {{ text vendor.resend.overageThousand.unit }}.
-- Addditional  domains: {{ usd vendor.resend.domainsAddon }} {{ text vendor.resend.domainsAddon.unit }}.
+- **Free:** {{ usd vendor.resend.free }} {{ text vendor.resend.free.unit }}, covering {{ text vendor.resend.free.includes }}. The daily cap binds before the monthly cap: sending a 400-person product update in one day exceeds the free limit even inside the monthly total.
+- **Pro:** {{ usd vendor.resend.pro }} {{ text vendor.resend.pro.unit }}, including {{ text vendor.resend.pro.includes }}.
+- **Scale:** {{ usd vendor.resend.scale }} {{ text vendor.resend.scale.unit }}, including {{ text vendor.resend.scale.includes }}.
+- **Overage and extra domains:** {{ usd vendor.resend.overageThousand }} {{ text vendor.resend.overageThousand.unit }}, and {{ usd vendor.resend.domainsAddon }} {{ text vendor.resend.domainsAddon.unit }}.
 
-The pricing plan applies per account, not per app, so a single subscriptoin covers  all the projects you send from. Here’s what to keep in mind when comparing plans: You’re weighing a flat fee against usage across all your projects, not against a fee per project. {{ checked resend }}
+Resend plans are billed per account rather than per app, so one Pro subscription covers multiple projects until you exceed its domain allowance. The real comparison is a standalone monthly subscription against metered sending inside your hosting workspace. {{ checked resend }}
 
-## What ohmyhost charges for email
+## What ohmyhost charges for mail
 
-Email is a feature of the project here, not a separate account. This requires a paid plan: {{ usd plan.paidUsd }} per month equals {{ number plan.paidCredits }} credits , which are shared among all projects. Two metrics aplpy, and the domain itself is not counted.
+On ohmyhost, email is a metered capability attached to each project rather than a separate account. Enabling managed mail requires a Paid plan ({{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits shared across every project in your workspace). There is no monthly fee for verifying or keeping a sender domain.
 
-The first is the mailing itself: {{ rate mail.sent }}. **Recipients** are counted. Each message is sent to a `to` addresss, so a message  sent to 400 subscribers counts as 400 messages and 400 recipients.
+Two meters govern mail usage:
 
-The second option is received mail: {{ rate mail.received }}. This option is only available if you enable reception. Every incoming message is sent to a signed HTTPS webhook in  your production app, and your app stores it in its own database. ohmyhost keeps received messages available for 72 hours—for webhook retries and recovery—not as a permanent inbox. An emal domain that neither sends nor receives messages costs nothing.
+- **Outbound mail:** {{ shortRate mail.sent }}. Billing counts **recipients**: each message targets a single `to` address, so notifying 400 subscribers counts as 400 messages and 400 recipients.
+- **Inbound mail (optional):** {{ shortRate mail.received }}, billed only when inbound receiving is enabled. Incoming mail routes directly to a signed HTTPS webhook on your production app for storage in your own database, while ohmyhost buffers payloads for 72 hours for retries rather than acting as a permanent mailbox.
 
-Everything else related to a project is covered by the same credit balance: hosting, Postgres , and a linked doamin. There is no second subscription and no email fee per project.
+An idle verified email domain that neither sends nor receives messages costs zero credits. Hosting, Postgres, custom hostnames, and email all draw from the same monthly balance—no second vendor invoice and no per-project email surcharge.
 
-## Break-even by Volume
+## Break-even by monthly volume
 
-The table compares one month of email sent from your own  sender domain to ohmyhost with the most affordable Resend plan that covers the same vloume. Credit values use the standard rate, where {{ number 100 }} credits correspond to {{ usd 1 }}.
+The table compares one month of outbound transactional mail from your own sender domain against the lowest Resend plan covering that volume, valuing credits at the standard {{ number 100 }} credits per {{ usd 1 }} rate:
 
-| Recipients per month | On ohmyhost | Cheapest Resend Plan |
+| Recipients per month | On ohmyhost | Lowest Resend plan |
 | --- | ---: | --- |
 | 2,000 | {{ credits workload.senderTwoThousand }} ({{ usdValue workload.senderTwoThousand }}) | Free, {{ usd vendor.resend.free }} |
 | 10,000 | {{ credits workload.senderTenThousand }} ({{ usdValue workload.senderTenThousand }}) | Pro, {{ usd vendor.resend.pro }} |
 | 35,000 | {{ credits workload.senderThirtyFiveThousand }} ({{ usdValue workload.senderThirtyFiveThousand }}) | Pro, {{ usd vendor.resend.pro }} |
 | 50,000 | {{ credits workload.senderFiftyThousand }} ({{ usdValue workload.senderFiftyThousand }}) | Pro, {{ usd vendor.resend.pro }} |
 
-It breaks down into three tiers. For fewer than about 3,000 recipients per month and fewer than 100 per day, Resend Free is free, and pay-as-you-go pricing can't beat that. In the range between that and about 10,000, pay-as-you-go comes out on top: 10,000 recipients cost {{ usdValue workload.senderTenThousand }} in credit value, copmared to {{ usd vendor.resend.pro }}. Just above that , both are on par. Above that, Resend is cheaper and  becomes increasingly so because its tiered price is fixd, while credits continue to count: 35,000 recipients cost {{ usdValue workload.senderThirtyFiveThousand }} here, 50,000 cost {{ usdValue workload.senderFiftyThousand }}, and {{ usd vendor.resend.pro }} there. {{ checked resend }}
+Cost splits cleanly into three volume bands:
 
-## What Your Agent Sets Up
+1. **Under 3,000/month (and at most 100/day):** Resend Free costs {{ usd vendor.resend.free }}, which metered billing cannot undercut if you stay inside the daily cap.
+2. **3,000 to ~10,000/month:** metered sending wins—sending to 10,000 recipients costs {{ usdValue workload.senderTenThousand }} in credit value compared to {{ usd vendor.resend.pro }} for Resend Pro.
+3. **Above ~11,000/month:** Resend Pro pulls ahead and widens its lead as volume climbs, because Resend's fixed tier holds at {{ usd vendor.resend.pro }} up to 50,000 emails whereas ohmyhost scales linearly ({{ usdValue workload.senderThirtyFiveThousand }} at 35,000 and {{ usdValue workload.senderFiftyThousand }} at 50,000). {{ checked resend }}
 
-Email is optional: Hosting does not require an email domain, and the agent will only set one up if you request email or if your app declares `mail.enabled`. If it is necessary , this involves a DNS process that the agent presents as a plan for you to cofnirm.
+## How your coding agent wires mail
 
-1. You specify the email domain. A subdomain like `mail.yourdomain.com` leaves your existing mailboxes and their MX records unchanged. `mail_setup` registers them with the project’s prodduction environment ID as the single email domain from which both Dev and Prod send emails. No resend account or key is required. The project’s automatic address `check.omh.st` cannot send email, and as long as your domain isn’t verified, nothing is traced  back to a platform sender.
-2. Enter the DNS records provided by `mail_status` into your DNS provider. If you use Cloudflare for your DNS, you can authorize it via `domain_cloudflare_authorize`, and the  patform will set up the records for you.
-3. `mail_status` checks the readiness for sending and receiving until DNS verification is complete. Your agent can checck this and tell you what's still  missing.
-4. Your application sends emails using the runtime  mail cilent and the project's private mail binding. Dev and Prod use separate keys; no provider key ends up in your code.
-5. The receiver is optional. The agent adds a webhook route to your app , deploys it to production, and executes `mail_webhook_set` and `mail_webhook_verify`. Only then does `mail_status` return the MX recrd for incoming mail.
-6. If you no longer use Maanaged Mail, `mail_domain_delete` will stop sending and receiving email upon your confirmation and deactivate the provider domain and the key. Your project and your website domain will remain. The DNS records will remain in place and will be returned to you so that you can remove them  yourself.
+Email is opt-in: static and database apps deploy without any mail domain unless you ask for mail or declare `mail.enabled: true` in `ohmyhost.yaml`. When enabled, your agent guides setup through the [Domains and Mail skill](/skills/ohmyhost-domains-and-mail/SKILL.md) and [the MCP tool catalog](/mcp-tools.json):
 
-Shipping is subject to the same limitations as everything else: Each accepted recipient reserves credits when making a clim , which are charged when the provider accepts the claim; a shipment that the provider rejects is not charged.
+```yaml
+version: 1
+mail:
+  enabled: true
+```
 
-## In a direct comparison
+1. **Register a sender subdomain.** Using a subdomain like `mail.yourdomain.com` leaves your primary domain's existing inbox MX records untouched. Your agent binds that single verified sender domain to the project so both Dev and Prod can send through it. The built-in `check.omh.st` hostname cannot send mail, and there is no shared platform fallback sender.
+2. **Publish DNS records.** Your agent prints the required DKIM and SPF records—or writes them automatically if you authorize Cloudflare DNS—and polls verification status until sending is ready.
+3. **Send with the runtime client.** ohmyhost injects environment-scoped gateway URLs and credentials into your Worker runtime, so no third-party API key ever enters your repository or secrets store:
+   ```ts
+   import { createTransactionalMailClient } from "@ohmyhost/customer-runtime/mail";
+
+   const mail = createTransactionalMailClient({
+     endpoint: env.OHMYHOST_MAIL_GATEWAY_URL,
+     key: env.OHMYHOST_MAIL_KEY,
+     projectId: env.OHMYHOST_PROJECT_ID,
+     fetch: (request) => fetch(request, { redirect: "manual" }),
+   });
+   ```
+4. **Optional inbound webhook.** For receiving mail, your agent wires a production HTTPS route (such as `/api/email/inbound`), verifies a signed webhook test against Prod, and only then returns the MX records to enable inbound delivery.
+5. **Clean teardown.** If you switch providers later, retiring managed mail via your agent disables the provider domain and keys immediately without disturbing your app hosting or website domain, and lists the DNS records to remove.
+
+Credits are reserved per accepted recipient on submit and settled only when the mail provider accepts the message; rejected requests are not billed ([Email docs](https://docs.ohmyho.st/email)).
+
+## Side-by-side comparison
 
 {{ figure comparison.resend }}
 
-The left-hand chart shows a separately purchased package with Resend Pro as the email service. The right-hand chart shows the same setup using a prepaid balnace. The tbale above compares email services alone; the reason the single credit plan is still more favorable for the entire setup—even at a small scale—is that hosting and Postgres also run on it, and while the database for an inactive project  is paused , an email plan is not. {{ checked resend }}
+The left column stacks a separate hosting/database bill with Resend Pro; the right column runs hosting, Postgres, and low-volume transactional mail out of one prepaid balance. Even when standalone Resend Pro looks close on email unit cost alone, consolidating onto one balance avoids carrying an idle {{ usd vendor.resend.pro }} monthly email subscription alongside projects whose databases already sleep between visits. {{ checked resend }}
 
 ## When Resend is the better choice
 
-Starting at arond 10,000 recipients per month, Resend is simply more cost-effective, and the price difference increases as volume grows. It’s also the better choice when email is the product—not just a feature: Resend offers you your own dashboard, searchable logs for each message , webhooks for delivery events, management of suppression lists and broadcast sending, and  the team publishes deliverability guidelines—features a hosting product doeesn’t have. If you’re already using Resend and it’s working for you, sticking with it won’t cost you anything: Set up your app to use it, store the API key as a project secret, and use ohmyhost only for hosting and Postgres. Email on ohmyhost is intended for apps that need password resets and receipts, not for apps whose business is sending emails.
+Once outbound mail crosses roughly 10,000 recipients a month, Resend becomes cheaper per email and widens that gap up to 50,000 emails and beyond. Resend is also the stronger tool whenever email is a core product surface rather than basic transactional plumbing: it provides a dedicated web dashboard, searchable per-message logs, granular delivery event webhooks, suppression list management, audience broadcasts, and dedicated deliverability tooling that a hosting platform intentionally omits.
 
-## When ohmyhost is a good fit
+Even if you host your app and Postgres on ohmyhost, you can keep Resend at zero extra cost from us: store your `RESEND_API_KEY` as a project runtime secret ([Secrets docs](https://docs.ohmyho.st/secrets)), call Resend's API from your server routes, and leave managed mail disabled.
 
-If email is a small but necessary part of an app that you're alreaddy hosting here. You have one bill instead of two; the email domain is set up by the same agent who handles deployment; and a project that sends emails to 2,000 recipients per month uses  about {{ credits workload.senderTwoThousand }} of the {{ number plan.paidCredits }} credits included in the plan anyway. It also works well for freelancers: Each client project can have its own verified email domain without requiring a separate subsscription  for each project.
+## When ohmyhost mail fits best
+
+Managed mail shines when email is a lightweight companion to apps you already host on ohmyhost—signup confirmations, magic links, password resets, and billing receipts. Sending to 2,000 recipients consumes only {{ credits workload.senderTwoThousand }} out of your {{ number plan.paidCredits }} monthly Paid credits, eliminating a second vendor invoice and keeping DNS setup inside the same agent session that deploys your code. Agencies and solo builders running multiple client sites can also give each project its own verified sender subdomain without juggling separate email subscriptions.
 
 ## FAQ
 
-### Does Mail work with the free plan?
+### Does managed email work on the Free plan?
 
-No. You need the Paid plan to send emails, because it registers a valid sender identity: a DNS-verified email domain. Free  projects get hosting, a database, and their dev and prod hosts, and they can use an exterrnal provider’s API from within the application code just like any other third-party service.
+No. Outbound and inbound managed mail require a Paid plan ({{ usd plan.paidUsd }} per month) so every sender identity maps to a verified, billing-backed domain. Free projects still get hosting, a {{ number 256 }} MiB Postgres database, and Dev/Prod hostnames, and can call external email APIs over HTTPS from server code.
 
-### Can a message be sent to multiple recipients?
+### Can one API call send to multiple recipients at once?
 
-Not tody. The Laufzeit email client sends each message to an `to` address, and each unique recipient is counted once. A digest or a notification  for a team counts as one message per person, so base your calculation on the number of people you’re writing to, not on the number of templates you’re sending.
+Not currently. The runtime mail client dispatches one message per `to` address, and each unique recipient counts as one billed send. A team notification to ten members counts as ten sent recipients, so budget by total delivered addresses rather than template calls.
 
-### Can I keep Resend and still host here?
+### Can I keep using Resend while hosting my app on ohmyhost?
 
-Yes, and if you're dealing with high volumes, you should do that. Save the Resend API key as a  project secret, call its API from your server code, and do away with the platform’s email domain entirely. Your hosting, Postgres, and domain won’t change, and tehre won’t be any email fees because the platform won’t be sending anything.
+Yes—and above 10,000 monthly recipients, keeping Resend is the most economical setup. Add your Resend API key via terminal stdin secrets, allow `https://api.resend.com` in `runtime.egress.allow` inside `ohmyhost.yaml`, and call Resend directly from your server code with zero ohmyhost mail fees:
 
-### What happens to Mail when the credit runs out?
+```env
+RESEND_API_KEY=re_...
+```
 
-A zero balance triggers a grrace period of {{ number plan.graceDays }} days, during which paid services continue to run, and you can still send emails during this time. Topping up your balance ends the grace period. After an unpaid grace period , only unfunded services will be suspended; your data, your exports, and your ability to purchase credits will remain available.
+### What happens to mail when credits hit zero?
 
-### Is there a monthly fee if shipping costs are zero?
+Reaching zero credits starts a {{ number plan.graceDays }}-day grace period during which funded services—including transactional mail—continue working so password resets do not silently break. Buying a top-up clears the grace period; if it expires unresolved, unfunded services suspend while data and SQL exports stay intact.
 
-Not for email. The email domain has no monthly fee; credits are only deducted per recipient to whom a message is sent and per messsage received. The project itself incurs its own small costs , such as the provided script and all customer files.
+### Is there a monthly fee when email volume is zero?
+
+No. Keeping a verified sender subdomain on a Paid workspace carries zero monthly domain fee; credits apply only per sent recipient and per received message. Your project still incurs its normal hosting costs (such as deployed scripts and stored files).
 
 {{ sources resend }}
 
 [Cost Breakdown](/pricing/breakdown) · [ohmyhost vs. Vercel](/vs/vercel) · [Deploying from Claude Code](/for/claude-code) · [How Much Five Side Projects Cost](/blog/what-vercel-supabase-resend-cost-for-five-side-projects)
 
-ohmyhost is an independent service and is neither affiliated with nor supported by Vercel, Supabase, or  Resend. All trademars belong to their respective owners.
+ohmyhost is an independent service and is neither affiliated with nor supported by Vercel, Supabase, or Resend. All trademarks belong to their respective owners.

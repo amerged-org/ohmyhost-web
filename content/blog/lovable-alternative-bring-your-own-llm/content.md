@@ -1,126 +1,123 @@
-# A Lovable Alternative Using Your Own LLM
+# A Lovable Alternative Using Your Own Coding Agent
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 25, 2026 · Updated November 1, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 25, 2026 · Updated December 13, 2026
 
-You can open your Lovable project in the coding tool of your choice and ask your agent to work on it. You don’t need to choose a new host or migrate your database beforehand. Get  the latest code, run it locally, and try out a change that you can test. Then you’ll have something useful to comparre with the workflow you’re already familiar with.
+You can open your Lovable project in any local coding tool and have your own agent edit and test it without moving hosts or databases first. Sync the repository to GitHub, run the app locally, and ship one small reversible change on a feature branch. Once you compare that workflow directly against Lovable's browser editor, you can decide separately whether to switch hosting.
 
-Maybe you'll like the way your agent explains an error. Maybe you'd like to work in your own editor, review changes before applying them, or take advantage of model access that you're paying for anyway. These are good reasons  to give the workflow a try. You can decide laetr if you'd also like to switch to a different hosting provider.
+Using your own editor lets you inspect diffs line by line, lean on a coding subscription or API key you already pay for, and ask an agent to explain errors directly against your codebase. I am building ohmyhost; this guide walks through adopting your own coding agent on a Lovable project, separating coding-agent billing from runtime AI billing, and testing a new host only when you are ready.
 
-I'm building ohmyhost. This guide explains how to try out your own Coding Agent with a Lovable project , what else needs to run elsewhere, and where our hostinng comes in if you decide to make the switch.
+## Start with the smallest change you actually want
 
-## Start with the part you want to change
+Name the exact friction point before migrating anything. "I want to edit components in Cursor or Claude Code" is a contained workflow change. "Move every database, auth provider, and edge function off Lovable" is a full infrastructure migration. Keeping those decisions separate gives you a clean baseline to evaluate.
 
-Before you have your agent migrate anything, tell him what bothers you about the  current setup. “I want to edit this app in my own editor” is a much smaller task than “move everything away from Lovable.” Plus, this gives you a clearer benchmark for evaluating the resullt.
-
-| Whatever you want | Things You Can Try | What You Need to Check |
+| What you want to change | Practical step to try | What stays the same |
 | --- | --- | --- |
-| Keep the browser editor and the built-in publishing feature | Continue Building with Lovable | Whether their workflow and plan still align with your work |
-| Use your preferred coding agent | Open a synchronized copy outside of Lovable | Local Setup, Code Review, and Coordination Among Editors |
-| Choose where the app runs | Test a Compatible Host | Build output, secrets, external connections, and release checks |
-| Migrate the backend as well | Plan Your Own Migration | Data, accounts, files, functions, and user behavior |
+| Keep browser editing and built-in publish | Stay inside Lovable | Hosting, backend, and workspace credits |
+| Use your own coding agent | Clone the synced GitHub repo locally | Existing backend, auth, and live domain |
+| Choose where the frontend runs | Deploy a Dev preview on a new host | Existing database and auth provider |
+| Move backend and database too | Plan a staged data and auth migration | Live production app until cutover |
 
-For editor setup and access, refer to the documentation for [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/auth), [Cursor](https://cursor.com/docs), or the  tool of your choice. Check which model access rights and usage quta your account has. Start with a tool you’re comfortable using. Comparing model names won’t tell you whether you’ll enjoy reviewing your agent’s work on your app.
+Pick an editor you already know—[Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/auth), or [Cursor](https://cursor.com/docs)—and verify your account's model limits before comparing workflows.
 
-## Add the latest code to your agent
+## Connect your agent to the synced repository
 
-Use the [Export and Sync Guide](/blog/how-to-export-lovable-code-to-github) if your project isn't connected yet. In Lovable, checck the repository, the selected branch, and the sync  status. Wait until any ongoing edits are complete before submitting this version to your agent.
+If GitHub sync is not active yet, follow the [Lovable GitHub export guide](/blog/how-to-export-lovable-code-to-github), wait for pending browser edits to settle, and record the repository URL and active branch.
 
-Lovables [GitHub Integration](https://docs.lovable.dev/integrations/github) synchronizes changes in both directions on the ative branch. You can continue working in Lovables and also edit the repository externally. Synchronize these sessions so that the tools don't modify the  same files at the same time. Ask your agent to work on a separate feature branch, and review their changes before merging them back into the synchronized branch.
-
-Configure  your agent for the repoitory and branch:
+Lovable's [GitHub integration](https://docs.lovable.dev/integrations/github) syncs changes in both directions on its active branch. To avoid overwriting work between Lovable and your local editor, instruct your agent to branch off the synced branch and never edit the shared branch concurrently while you prompt inside Lovable:
 
 ```text
-Open my Lovable project from [GitHub repository URL], starting from
-[branch name], and create a separate branch for this trial. Follow the
-project's setup, install its dependencies and start it locally. Return the
-working local URL, or name the missing setup without exposing secrets.
-Do not change application code or write to production data.
+Clone my Lovable repository at [GitHub repository URL] on branch [branch name],
+and create a dedicated branch for this trial. Install dependencies following the
+project setup and start the dev server. Return the local URL or list missing
+configuration without printing secret values. Leave code and production data untouched.
 ```
 
-Replace the brackets with your repository  and the branch that Lovable displays. A private repository requires an authenticated account with access. Once your agent has opened it, compare a recent, visible change with the version you expect. This way, you can quickly idetnify the wrong branch before you start troubleshooting on an old copy.
+Verify the clone and confirm the latest commit matches what you last saw in Lovable before touching any file:
 
-## Your coding LLM and your app's AI are separate
+```sh
+git clone --branch main https://github.com/YOUR-ORG/YOUR-APP.git
+cd YOUR-APP
+git log -n 3 --oneline
+git switch -c feat/agent-trial
+```
 
-In this guide, “your own LLM” refers to the model access that your coding tool uses to read and edit souce files. It does not mean adding a key that replaces Lovables’ internal development agent. You open the code in another tool and use  that tool’s workflow.
+If the repository is private, complete the GitHub sign-in prompt in your browser or credential helper rather than pasting tokens into chat.
 
-A coding subscription and a dedicated API key are also two different models. The tool you choose may support subscription-based accesss, provider API access, or both. Check what your account actually includes. An existing subscription may cover your trial period , but additional usage and features may have their own limits or costs.
+## Coding-agent tokens vs. runtime app AI
 
-Now think about a chatbot in your app. When a visitor sends it a message, that request requires an AI connection at runtime. When you pay  an agent to build the chatbot, you’re not paying for the visitor’s request. Lovable separates thhese in its [App AI documentation](https://docs.lovable.dev/features/ai): The built-in connector runs functions within the app, separate from the agent who builds it.
+"Bring your own LLM" means using your chosen model inside your editor or terminal to read and modify code—not swapping out Lovable's internal builder key. Your coding subscription or developer API key pays for code generation on your machine.
 
-Note: If you switch editors, this connector will not be automatically replaced. If you later switch the app to a direct provider API, your agent must implement the connection, store the credentials on the server side, and verify the functionality. On ohmyhost , a compatible app can store the provider key in a [runtime secret](https://docs.ohmyho.st/secrets). However, usinng its API is still a separate cost, distinct from your development tool and hosting.
+If your deployed app itself calls a language model (for example, a user-facing chat widget or summarization route), that is a separate runtime dependency. Lovable explains this split in its [App AI documentation](https://docs.lovable.dev/features/ai): Lovable's managed AI gateway serves runtime requests inside Lovable-hosted projects, whereas an externally hosted app needs its own provider integration and server-side API key.
 
-## Ask what the exported app depends on
+Switching editors does not automatically replace Lovable's managed AI connector. If you move hosting later, your agent will wire a direct provider SDK behind a server route and store the API key as a [runtime secret](https://docs.ohmyho.st/secrets) on ohmyhost. Visitor traffic then bills directly against your model provider account, separate from both your editor subscription and hosting credits.
 
-Your agent should review the actual project before deciding how it will run or be hosted. Lovables’ [Guide to External Hosting](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) distinugishes between older React/Vite apps and TanStack Start apps. A dependency on `@tanstack/react-start` in `package.json` identifies the latter. TanStack Start includes server-side execution , so simply uploading staatic files is not enough to run  its server functions. The presence of `vite.config.ts` alone is not sufficient to classify the project.
+## Audit what the exported repository depends on
 
-Have  your agnt give you a brief overview that you can understand:
+Inspect the actual repository before picking a host. Lovable's [external hosting guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) separates older React + Vite static apps from TanStack Start apps that execute server functions. Check `package.json` for `@tanstack/react-start` rather than assuming `vite.config.ts` means static files only.
 
-| Part | What You Need to Know |
-| --- | --- |
-| Code and Build | Which framework, package manager, and scripts the repository uses |
-| Database | Where the data records are located and which environment the local code interacts with |
-| Login | Who handles authentication and which callback addresses are allowed |
-| Files | Where Uploads Are Stored and How Private Downloads Are Authorized |
-| Features and Integrations | What features server code, secrets, scheduled tasks, or external APIs require |
-| App AI | Whether requests are routed through a managed connector or your own provider account |
+Ask your agent for a short dependency map in plain terms:
 
-The source export does not include the records in your database or the files in storage. Keeping the code gives you flexibility for editing , but provider-specific APIs reqiure attention if you replace a service. Review the data export and the restoration process before planning a full migration.
-
-Then  ask what the app deepnds on:
+- **Framework and scripts:** Which framework, package manager, and build script `package.json` defines.
+- **Database target:** Which backend environment local `.env` files point to.
+- **Authentication:** Which provider issues sessions and which callback URLs are allowlisted.
+- **Storage and jobs:** Where file uploads land, how private reads are authorized, and what scheduled tasks or webhooks exist.
+- **Runtime AI:** Whether features call a Lovable connector or a direct provider key.
 
 ```text
-Inspect this project's configuration and API calls. Explain which database, auth service, file storage and AI services it uses. Show variable names, never secret values. Tell me whether local development would contact production and what test configuration is missing. Do not migrate or replace any service.
+Inspect this project's config and API clients. Identify the database, auth
+provider, file storage, server functions, and runtime AI integrations. List
+required environment variable names only, never secret values. Tell me if
+local runs hit production data and what is needed for an isolated dev setup.
+Do not modify services.
 ```
 
-This is important before you start clicking around locally. A Git branh isolates code changes; it does not create its own database. Existing environment files can connect to live data sets. For a test phase that writes data , use a development backend and have your agent confirm which target is being used.
+Keep in mind that a Git branch isolates source changes, not database rows. If `.env` points at your live backend, local clicks write to production. Also check Lovable's [IDE local development notes](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide): in TanStack Start exports, Lovable-managed AI and connector credentials are not available locally unless you configure standalone provider keys.
 
-There may also be a gap between a site that works locally and integrations that work properly. For TanStack Start projects , the AI and connector credentials managed by Lovable may not be available on your computer for the server. Test these features in the Lovable prevview until you have configured a standalone integration. Lovable describes this limitation in its [documentation on working locally](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide).
+## Ship one small, reversible edit locally
 
-## Give your agent a small, reversible assignment
-
-Once the app is running, choose a change that you can evaluate yourself. A clearer empty state, an inappropriate form label, or a minor layout issue on a mobile device are good choices. For your first test of a new coding workflow, don’t completely overhaul  the authentication process; it makes the result harder to evaluate and haredr to undo.
-
-A  first asssignment might look something like this:
+Once the app starts on `localhost`, pick a low-risk visual change—an empty-state label, spacing tweak, or mobile layout adjustment—instead of refactoring authentication on day one.
 
 ```text
-On [page or route], replace the empty-state message with “[new message]”. Keep the existing behavior and styling. Run the relevant checks and show me the page locally. Then summarize the files changed and anything you could not verify. Leave the change on this branch for review.
+On [route or component], update the empty-state copy to "[new message]".
+Keep existing behavior and styling intact. Run the project's lint or typecheck
+scripts, show me the local URL, and summarize the git diff plus anything you
+could not verify. Keep changes on this branch.
 ```
 
-Open the local page yourself. Does the  message appear in the correct conteext? Is it legible on your phone's screen? Ask your agent to show you the diff—that is, the before-and-after view of the modified files. In this example, you should be able to link each change to the message you requested. An unrelated dependency update requires an explanation.
+Open the local URL and review both the UI and `git diff`. Every modified line should tie directly to the copy change you requested; an unexpected dependency bump or unrelated config edit deserves a question before you merge.
 
-To verify a future change that affects stored data, test the entire process using a test account: log in, perform the action, and confirm that the expected data record appears. Also test access while logged out. Use harmless test data and keep an eye on what triggers email sends or calls a paid API. A screenshot shows the  interface; it does not prove that permissons and integrations are working.
+```sh
+git diff --stat
+```
 
-Evaluate the workflow as well, not  just the result. Were you able to describe the task without any trouble? Did you understand the changes? Were you able to recover when the agent took a wrong turn? If this way of working suits you, try a slightly larger task. If it causes friction, you can continue working with Lovable while keeping your repositoy and the work that’s important to you.
+For later tasks that mutate database rows, verify the entire path with a test account—create a record, inspect it, and test logged-out access—while keeping external email and billing webhooks pointed at sandboxes. Ask yourself whether the workflow feels clearer than prompting in the browser; if not, you still have your clean GitHub repository.
 
 ## Compare the costs you actually keep
 
-Switching  editors may not affect most of your app's ongoing costs. If you swittch front-end providers, your database bill may also remain the same. Make a note of what stays the same before comparing monthly totals.
+Changing editors does not eliminate backend bills. Separate the four layers before comparing monthly totals:
 
-- **Developemnt:** Subscription to your coding tool, API  usage, and use of additional tools.
-- **Hosting:** Builds, requests, computing  power, sorage, and deployments hosted by the selected host.
-- **Backend Services:** the database , files, emial, or other services that you continue to use.
-- **App AI:** Mdoel calls made by visitors or background jobs within the deployed  app.
+- **Coding tool:** Your IDE or CLI subscription and developer token usage.
+- **App hosting:** Builds, requests, compute time, and deployed scripts.
+- **Backend services:** Database instances, object storage, auth MAUs, and transactional email.
+- **Runtime AI:** Model API calls triggered by your app's users or background jobs.
 
-Lovable currently tracks a general balance that covers both development and operations; usage-specific credits are used up frst. Read [the usage overview](https://docs.lovable.dev/introduction/credits-and-usage) for your account and your project. A shared balance does not mean that activities cost the same , and shifting an activity does not eliminate fees for the remaining services.
+Lovable tracks workspace credits across both building and app usage, drawing down usage-specific credits first as outlined in [Lovable's credits and usage docs](https://docs.lovable.dev/introduction/credits-and-usage). Moving code into a local editor stops spending Lovable build credits, while any backend hosted on Lovable Cloud or Supabase continues billing on its own terms.
 
-On ohmyhost, a shared balance covers the cost of operating the app and the managed services it uses. It does not cover the tokens for your coding agnt. The Free  plan provides {{ number plan.freeCredits }} credits per UTC month; the Paid plan provides {{ number plan.paidCredits }} credits for {{ usd plan.paidUsd }} per month. These are usage quotas. Check the [Pricing and Plan Terms](/pricing) against your app’s requirements before assuming they’re a good fit.
+On ohmyhost, one shared organization credit balance covers hosting, managed Postgres, domains, and transactional mail—never coding-agent tokens. The Free plan includes {{ number plan.freeCredits }} credits per UTC month, and the Paid plan provides {{ number plan.paidCredits }} monthly credits for {{ usd plan.paidUsd }}. Compare those allowances against your app's measured traffic and database hours in the [pricing guide](/pricing) before migrating.
 
-Take your time when making this decision. If you already have a working app, moving accounts and files is work that requires a good reason. You can prefer a different ediitor without deciding that every service has to switch over as well. Keep the dependencies that serve their purpose until you have a clear advantage and an opportunity to test  a replacement.
+## Try a Dev preview when you are ready to switch hosts
 
-## Try a dev preview when you're ready to switch hosting providers
+When you want to test hosting outside Lovable, connect your agent to ohmyhost via [MCP or the CLI](https://docs.ohmyho.st/agents/mcp). Projects can deploy either from your authorized GitHub repository (ideal if you still sync with Lovable) or from managed source snapshots following the [deploy skill](/skills/ohmyhost-deploy/SKILL.md). If you work in Cursor, see the [Cursor setup guide](/for/cursor).
 
-ohmyhost is a host that compatible agents can access via [MCP or CLI](https://docs.ohmyho.st/agents/mcp). It can use an authorized GitHub repository or [managed source versions](/skills/ohmyhost-deploy/SKILL.md). Keeping GitHub is useful  if you want to continue syncing with Lovable. Choose the source route carefully, especially if the project already has one configureed.
-
-Start with a dev preview you can open and test. If you use Cursor, [connect Cursor to ohmyhost](/for/cursor) from the editor where you opened the export. Tell your agent which services you want to keep, and ask them to explain any compatibility changes before they apply them. Have them list the external connections the app needs on the new host. Keep in mind that a preview address does not enforce data separation: Cehck whether Dev and Prod share a backend before performing test write operations.
-
-If you're ready to try out a different host, please reqeust  a plan first:
+Always start with a Dev preview rather than pointing DNS at a new host right away, and confirm whether Dev shares a database with Prod before running write tests:
 
 ```text
-Prepare an ohmyhost deployment plan for this version of my app. Keep the existing backend and auth provider. Identify runtime compatibility, required secrets and callback URLs. Explain the cost estimate and whether Dev data is isolated. After I approve the plan, deploy to Dev and give me the preview to test. Wait for my approval before promoting to Prod.
+Create an ohmyhost deployment plan for this branch while keeping the existing
+database and auth provider. List runtime compatibility notes, required
+secrets, OAuth callback URLs, estimated monthly credits, and whether Dev data
+is isolated. Wait for my approval before deploying to Dev, and never touch Prod.
 ```
 
-In Dev Login, verify protected read access, write operations, uploads , and all AI features that your app uses. If these checks pass, your agent can prepare to deploy this verified artifct to Prod. Review the release and approve it if you want users to receive it.
+Sign in on the Dev URL, test protected reads and writes, verify uploads, and check any server AI routes. Once Dev passes, promote that tested build to Prod and update DNS only when you are ready.
 
-The [Guide to Hosting Lovable Apps](/blog/host-a-lovable-app-after-export) describes this handoff in more detail , and [Migrate Your App from Lovable](/from/lovable) provides the initial setup prompt for ohmyhost. Start with the loacl testing phase if your immediate goal is to work with your preferred agent. You’ll have a better basis for your hosting decision after you’ve made and tested a real change.
-
-Your agent can also host the pages that Claude builds for you: read [How to Host a Claude Artifact on Your Own Domain](/blog/how-to-host-a-claude-artifact).
+For the full hosting sequence, read [hosting a Lovable app after export](/blog/host-a-lovable-app-after-export) or jump straight to [migrating from Lovable](/from/lovable). Building directly from a chat prototype instead? See [how to host a Claude artifact on your own domain](/blog/how-to-host-a-claude-artifact).

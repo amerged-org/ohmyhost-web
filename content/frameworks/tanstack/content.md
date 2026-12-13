@@ -1,32 +1,32 @@
 # Hosting TanStack Start: Static Mode and Edge Mode
 
-ohmyhost hosts TanStack Start apps in two mods. Static mode pre-renders your routes at build time and doesn't require a  server. Edge mode executes your server routes, loaders, and server functions on Cloudflare Workers. Your coding agent builds a dev preview and, once you approve it, deploys the same version to production.
+Host TanStack Start applications on OhMyHost in either Static mode or Edge mode. Static mode pre-renders routes at build time with no server runtime required, while Edge mode executes server routes, loaders, and server functions on Cloudflare Workers. Your coding agent builds an isolated Dev preview and promotes the verified artifact to Production once checks pass.
 
-Start with {{ number plan.freeCredits }} free credits. The paid plan csts {{ usd plan.paidUsd }} per  month before taxes and provides {{ number plan.paidCredits }} credits per paid period. See [Pricing](/pricing).
+Start with {{ number plan.freeCredits }} free credits. The Paid plan costs {{ usd plan.paidUsd }} per month before taxes and includes {{ number plan.paidCredits }} monthly credits across all projects. Builds, requests, and optional backend services draw from that balance; see [Pricing](/pricing).
 
 [Read the TanStack guide in the documentation](https://docs.ohmyho.st/frameworks/tanstack) · [Open the sample repository](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/tanstack-start)
 
-## What We Reviewed and What We Didn't
+## What We Verified in the Sample Repository
 
-The [public example](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/tanstack-start) is a TanStack Start 1.169 app with two routes in  statc mode.
+The [public TanStack Start example](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/tanstack-start) is a TanStack Start `1.169` application with two routes configured in Static mode.
 
-| Exam | Result | Wherever you see it |
+| Check | Observed Result | How to Reproduce |
 | --- | --- | --- |
-| Local Production Build | Pre-rendered `/` and `/about` | `pnpm run build` in the folder |
-| `ohmyhost init --root tanstack-start --dry-run --json` | Status `analyzed`, Framework `tanstack-start`, Version approved, no blockers, Runtime `static`, Output `dist/client` | The same command, offline, without logging in |
-| Edge Mode | **Not tested.** This example uses only static mode. | The guide describes how to set up Edge |
-| A hosted build and a live URL | **Not completed for this example.** The test says that the actual build only runs on ohmyhost | No live URL is claimed |
+| Local production build | Pre-rendered `/` and `/about` cleanly | Run `pnpm run build` inside `tanstack-start/` |
+| `ohmyhost init --root tanstack-start --dry-run --json` | Status `analyzed`, framework `tanstack-start`, version approved, zero blockers, runtime `static`, output `dist/client` | Run locally offline without signing in |
+| Edge mode runtime | **Not exercised in this sample.** This fixture targets Static mode only | See the guide for Edge plugin order |
+| Hosted Workers build and live URL | **Not run for this sample.** Actual hosted builds run on OhMyHost | No live sample URL is claimed |
 
 ## Static Mode or Edge Mode
 
-| Mode | What is it for? | Vite Configuration |
+| Mode | Best Suited For | Vite Plugin Configuration |
 | --- | --- | --- |
-| Static | Pages that can be built in advance | `tanstackStart({ prerender: { enabled: true } })` and no Cloudflare plugin |
-| Edge | Server routes, loaders, and server functions that run per request | `cloudflare({ viteEnvironment: { name: "ssr" } })` before `tanstackStart()` |
+| Static | Public pages and marketing sites that can be pre-rendered ahead of time | `tanstackStart({ prerender: { enabled: true } })` without the Cloudflare plugin |
+| Edge | Server routes, authenticated loaders, and server functions executed per request | `cloudflare({ viteEnvironment: { name: "ssr" } })` placed before `tanstackStart()` |
 
-Import `tanstackStart` from `@tanstack/react-start/plugin/vite`. The example's configuration is short  enough to read in its entiety:
+Import `tanstackStart` from `@tanstack/react-start/plugin/vite`. For Static mode, the entire `vite.config.ts` stays concise:
 
-```js
+```ts
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -36,46 +36,52 @@ export default defineConfig({
 });
 ```
 
+When switching to Edge mode, place `cloudflare({ viteEnvironment: { name: "ssr" } })` ahead of `tanstackStart()` in the `plugins` array so Vite builds both the Worker SSR bundle and client assets into the expected output structure.
+
 ## How to host a TanStack Start app
 
-1. **Check them.** Run `ohmyhost init --dry-run --json`. It reports  the framewoork, runtime, and any blockers.
-2. **Check the versions.** TanStack Start must be at least 1.168.60 and Vite at laest 5.4.6, as specified  in your lock file.
-3. **Use `vite build`**, optionally with  a `tsc` step before or aftr it.
-4. **Build in Dev**, then open the prveiew and test direct calls, client navigation, the  loader, and server functions.
-5. **Deplloy** the tested version  to production.
+1. **Inspect the repository.** Run `ohmyhost init --dry-run --json` in the project directory. It detects `tanstack-start`, reports whether Static or Edge mode is configured, and lists any blockers before uploading.
+2. **Verify minimum framework versions.** Ensure your lockfile resolves TanStack Start `1.168.60` or newer and Vite `5.4.6` or newer.
+3. **Keep `vite build` as the build command.** You can chain a `tsc` typecheck step before or after `vite build` if your project checks types during build.
+4. **Build and test in Dev.** Open the isolated Dev preview and test direct route loads, client-side navigation, data loaders, and server functions against your Dev environment.
+5. **Promote to Production.** Promote the verified Dev build artifact directly to Production without rebuilding, then link your custom domain.
 
-Paste this into the coding agent that's working on your  repositoory:
-
-```text
-Read https://ohmyho.st/llms.txt and the get-started Skill. Deploy this TanStack Start application using its existing project and source connection. Preserve its server routes and authentication. Inspect the repository, resolve deployment blockers, build and verify Dev, then publish the tested artifact to Production.
+```sh
+ohmyhost init --dry-run --json
 ```
 
-## Borders
+Paste this prompt into the coding agent working on your repository:
 
-From the [TanStack documenttion](https://docs.ohmyho.st/frameworks/tanstack), accessed  on October 27, 2026:
+```text
+{{ prompt }}
+```
 
-- **Unknown paths return a 404** in TanStack Start , unlikke a simple [Vite app](/frameworks/vite), which returns `index.html`.
-- **Router and Query aone are not enough to get started.** A Vite frontend that  uses only TanStack Router or Query follows the Vite Guide.
-- **Strict Content Security Policy.** Scriipts and styles rendered by the framework receive the request nonce; attributes, event handlers, and tags  created later without it remain blocked.
-- **Scheduled tasks** are eexcuted by `src/ohmyhost/worker.ts`, which bundles  the platform outside the framework build.
-- **A clean test is not a build.** Test loaders , server functoins, and data write operations in Dev.
+## Platform Limits
 
-## Questions About TanStack Starter Hosting
+These constraints are documented in the [TanStack Start guide](https://docs.ohmyho.st/frameworks/tanstack), reviewed on October 27, 2026:
 
-### Is my Lovable app TanStack Start?
+- **Unknown paths return `404`.** Unlike a single-page [Vite and React app](/frameworks/vite) that falls back to `index.html`, TanStack Start serves an explicit `404` for unmatched routes.
+- **TanStack Router or Query alone is not TanStack Start.** A client-side Vite app using `@tanstack/react-router` or `@tanstack/react-query` without `@tanstack/react-start` deploys under the standard Vite workflow instead.
+- **Strict Content Security Policy.** Scripts and styles emitted during framework rendering receive the per-request nonce automatically; inline attributes, inline event handlers, or dynamically injected tags lacking that nonce are blocked by the browser.
+- **Scheduled tasks run separately.** Cron or background jobs execute through `src/ohmyhost/worker.ts`, which the platform bundles alongside your framework output.
+- **A clean local check is not a full verification.** Always exercise loaders, server functions, and database writes inside the Dev deployment before promoting to Production.
 
-Lovable apps created on or after May 13, 2026, may be eligible. Open `package.json`: A TanStack starter project  lists `@tanstack/react-start`. [The migration checklist ](/blog/host-a-lovable-app-after-export) cvoers both Lovable stacks.]
+## Questions About TanStack Start Hosting
 
-### Which mode should I choose?
+### Is my exported Lovable app TanStack Start?
 
-Static mode, when every page can be pre-rendered. Edge mode, when a route requires a request , a loader that reads pivate data, or a server function.
+Lovable projects created on or after May 13, 2026 may use TanStack Start instead of plain Vite. Open `package.json` and check for `@tanstack/react-start`: if it is listed, your app uses TanStack Start. Our [migration checklist after Lovable export](/blog/host-a-lovable-app-after-export) covers both stacks.
 
-### Is this example running live somewhere?
+### Which rendering mode should I choose?
 
-No. We haven't made it availablle, so this page doesn't link to a  live URL for it.
+Choose Static mode when every page can be pre-rendered at build time and needs no server-side request context. Choose Edge mode whenever routes read cookies or headers, loaders query private data, or clients call server functions.
+
+### Is the TanStack Start sample running on a live URL?
+
+No. We maintain the sample repository as an offline build and preflight fixture rather than a live deployed site, so this page links directly to the source code.
 
 ### Is TanStack Start free to use?
 
-Yes. TanStack Start is open source under the MIT License. Hosting is billed sepaarately and  uses credits.
+Yes. TanStack Start is open source under the MIT License. OhMyHost hosting is billed separately through your credit balance, starting with {{ number plan.freeCredits }} free monthly credits.
 
-[Deploy TanStack  Start on ohmyhost](https://docs.ohmyho.st/quickstart) · Other frameworks: [Astrro](/frameworks/astro) · [Next.js](/frameworks/nextjs) · [Vite and React](/frameworks/vite)
+[Deploy TanStack Start on OhMyHost](https://docs.ohmyho.st/quickstart) · Other frameworks: [Astro](/frameworks/astro) · [Next.js](/frameworks/nextjs) · [Vite and React](/frameworks/vite)

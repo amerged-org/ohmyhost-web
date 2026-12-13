@@ -1,12 +1,12 @@
 # Deploy a Claude Code app using a prompt
 
-Paste the prompt into Claude Code on your computer or in a cloud session. Claude Code checks your workspace, saves the app, deploys it and opens a live preview. The Free plan includes {{ number plan.freeCredits }} credits per month; the Paid plan costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits, which are shared across all projects. A small app uses about {{ credits workload.smallApp }} credits per month.
+Paste one prompt into Claude Code locally or in a cloud session to inspect your workspace, save or link the source, deploy to a private Dev preview, and open it in Live Preview. Free includes {{ number plan.freeCredits }} monthly credits, Paid costs {{ usd plan.paidUsd }} for {{ number plan.paidCredits }} credits shared across projects, and a small app uses about {{ credits workload.smallApp }} per month.
 
 {{ figure flow.claude-code }}
 
 ## Insert this prompt
 
-Open your project in Claude Code and paste this prompt.
+Open your project directory in Claude Code and paste this prompt:
 
 ```text
 {{ prompt }}
@@ -14,98 +14,90 @@ Open your project in Claude Code and paste this prompt.
 
 ## How to deploy with Claude Code
 
-1. Paste the prompt. The [get-started Skill](/skills/ohmyhost-get-started/SKILL.md) directs an agent with a shell to check `ohmyhost whoami --json` and install or upgrade the clients if needed. Local MCP registration is optional. See the [CLI and MCP guide](https://docs.ohmyho.st/agents/mcp) for setup.
-2. If you are signed out, open the link Claude Code gives you, confirm the code and sign in or create your account. This works on a desktop and in a Linux cloud session or container. Linux stores the login in owner-only files under your home directory.
-3. Claude Code verifies the account and workspace and reuses the saved project and source binding. For an unbound checkout, it publishes the current files as managed source unless you ask for GitHub.
-4. For a new project, choose EU or US. The first deployment uses protected Dev and shared data by default. After deployment, Claude Code opens [Live Preview](https://docs.ohmyho.st/quickstart#5-verify-the-app) and shares it when the saved version is ready. Ask for the deployed Dev site if you need its share link.
+1. **Bootstrap the session.** Following the [get-started skill](/skills/ohmyhost-get-started/SKILL.md), Claude Code checks local auth and installs or upgrades the CLI and optional local MCP server ([CLI and MCP guide](https://docs.ohmyho.st/agents/mcp)):
+   ```sh
+   ohmyhost whoami --json
+   ohmyhost init --dry-run --json
+   ```
+2. **Authenticate once.** If you are signed out, Claude Code prints a verification URL and short code. Open the URL, confirm the code matches, and sign in. This works on desktop and inside Linux cloud sessions, where credentials stay in owner-only files under your home directory.
+3. **Bind workspace and source.** Claude Code verifies your workspace and preserves any existing project and source binding. Unbound local checkouts publish as managed source snapshots unless you ask to connect GitHub.
+4. **Deploy Dev and open Live Preview.** New projects ask you to pick US or EU once (identical pricing) and default to protected Dev with shared data. Once the Dev build finishes, Claude Code opens [Live Preview](https://docs.ohmyho.st/quickstart#5-verify-the-app) and can generate a reusable Dev share link for testers.
 
-A connected chat without a shell uses managed OAuth and `identity_get`. It can use the private portal link from `secret_input_request` for application secrets. Unattended automation uses a private `OHMYHOST_TOKEN` in the runner's environment. [Login and API tokens](https://docs.ohmyho.st/login-tokens).
+If you run Claude from a hosted chat without a local shell, the client connects over managed OAuth and prompts for application secrets through a private web portal link instead of local stdin. Unattended CI jobs can authenticate with an `OHMYHOST_TOKEN` environment variable ([Login and API tokens](https://docs.ohmyho.st/login-tokens)):
 
-## What Claude Code Does Next
+```env
+OHMYHOST_TOKEN=omh_...
+```
 
-The CLI can complete the workflow. When MCP is connected, the [{{ tools }} tool catalog](https://docs.ohmyho.st/mcp-tools) describes these operations.
+## How the workflow runs
 
-- `identity_get` confirms who is logged in and whicch workspace is selected. It doesn't provide any information about your app's users; they remain with  your own authentication provider.
-- `organization_list` shows your workspaces. If there is exactly one, it is  alreaddy selected.
-- Use the selected existing project. `project_create` creates  a new project with a region and data mode only if required. The agent uses the selected region and shared data by default.
-- Read `source_get` and retain the current binding. Managed sources use `source_publish` to save current local files; the selected GitHub path uses `source_link` for an authoriized repository. Saving or linking the source  never triggers a build.
-- `deployment_plan` checks the specific GitHub commiit (whether it's saved , managed, or pushed), reserves the build lock, and returns the costs, requirements, and impact.
-- `deployment_create` starts the verified plan with a saved idempotence key , so that a retry after a connectin failure does not start a second build.
-- `operation_get` reports the phase  and the next polling interval. Calude Code waits instead of rebuilding.
-- `project_status` provides the environment IDs and deployment URLs. The agent opens Live Preview to show the app after deployment.
+Whether Claude Code uses the CLI or the {{ tools }} local MCP tools documented in [the MCP tool catalog](/mcp-tools.json) and [MCP tools reference](https://docs.ohmyho.st/mcp-tools), every deployment follows the same sequence:
 
-Secrets run via `secret_set_command`. It returns a CLI command that reads only from stdin; you run it in your own terminal, and the value never makes it into MCP or the chat. A customer domain runs via `domain_paid_plan`, whiich returns the DNS records, and `domain_paid_apply`, which activates the hostname  you specified. Both require a Paid plan, or on the Free plan , a project that dislpays the “Powered by ohmyho.st” option; both respond with `production_deployment_required` without making any changes until Prod has an active deployment.
+- **Workspace and source resolution.** The agent confirms your active workspace, reads the existing project context, and either snapshots local files as a managed version or links an authorized GitHub repository. Linking or saving source never starts a build by itself.
+- **Planned builds with idempotent execution.** Before building, the agent creates a deployment plan against the exact managed revision or GitHub commit, surfacing estimated costs, missing requirements, and runtime blockers. Only after you confirm does it start the build with an idempotency key and poll status until ready.
+- **Terminal-only secrets and domain validation.** For private environment variables, the agent prints a CLI command that reads from stdin so secret values never pass through MCP or chat logs. Custom domains require either a Paid plan or the "Powered by ohmyho.st" badge on Free, plus an active Prod deployment; the agent generates DNS records or configures Cloudflare DNS directly if authorized.
 
-## What it asks you
+During setup, Claude Code asks only for choices the workspace does not already have: one-time browser login, GitHub repository access if linking GitHub, project region (US or EU—permanent at creation, with transactional email always processed in the US), secret values in your terminal, and custom domain DNS records.
 
-Claude Code asks for the decisions the app needs and reuses settings you have already chosen.
+## Dev, Prod, and data isolation
 
-- Registrtaion. A web page; the code is displayed in the chat. Registration is  open; there is no waiting list.
-- GitHub authorization when GitHub is selected as the souce. An owner or admin opens an `authorization_url` and selects the repositories that the ohmyhost app is allowed to read. You can add a repository that you didn't select later via the same  settings page—never using an embedded token.
-- Region, once for a new project. US is the default; new projects create databases, new files , and bulds in their selected region. Existing projects that have been moved to the US with the owner’s authorization use US databases; recorded R2 locations remain unchanged. You can retrieve the actual database location using database_compute_get. The customer API cannot change the region after creation. The data mode is optional and is shared by default; an owner can change it later via a reviewed plan. In both cases, transactional eails are sent and processed in the U.S.
-- Secrets. The agent nmes each secret and gives you a command. Enter  the value into your terminal, not into the chat.
-- Doain decisions. A custom hostname requires a paid plan and uses credits; for a project that displays the “Powered by ohmyho.st” option, it also works on the free plan and does not use any domain credits. Claude Code displays the CNAME and validation records or offers a very limited Cloudflare DNS authorization if the zone is hosted on Cloudflare. Until the DNS is ready , the project responds under its platform hostname.
+Each project receives separate Dev and Prod URLs at `<three-words>.check.omh.st`. Dev rejects anonymous traffic with HTTP `404` unless you choose public Dev at creation; share Dev via a reusable owner-managed link that starts a 12-hour browser session and can be rotated or revoked at any time. Prod serves public traffic, and promoting Dev reuses the exact verified build artifact without rebuilding ([Deploy skill](/skills/ohmyhost-deploy/SKILL.md)).
 
-## Dev and Prod
+By default, Dev and Prod share one database and file space so schema changes verified on Dev apply immediately. Switching a project to isolated mode separates Dev and Prod databases (each metered independently) so promotions run migrations without copying Dev rows into Prod. Owners can switch between shared and isolated data or reset isolated Dev through a reviewed plan—note that returning to shared mode keeps Prod and permanently deletes separated Dev data and files ([Environments](https://docs.ohmyho.st/environments)).
 
-Each project gets a dev and a prod environment at `<three-words>.check.omh.st`. The dev environment is protected by default: an anonymous request rteurns a 404, and the owner accesses it via a reusable share link from `project_dev_share_link_get`. The link has no automatic expiration date and works for anyone you share it with; each time it’s opened, it starts a browser  session lasting up to twelve hours , and rotating or revoking the link invalidates old links and sessions upon their next request. If you selecct “public dev” when creating the project, anyone with the dev URL can open it. Prod responds publicly.
+## Safety gates and spending limits
 
-The deployment to Prod consists of two steps. `promotion_plan` describes the process of moving the current Dev artifact to Prod without a new build; `promotion_execute` executes it with the unchanged plan protection mechanisms after you confirm. The [Deploy skill](/skills/ohmyhost-deploy/SKILL.md) instructs the agent to firt  check Dev and verify that existing Prod records are preserved.
+Every tool in [the MCP tool catalog](/mcp-tools.json) carries read-only, write, or destructive annotations, and every expensive or irreversible action—deploying, promoting, rolling back, changing data mode, or deleting a project—requires a two-step plan-then-execute confirmation. Claude Code cannot bypass the plan gate.
 
-Data mode is optional for `project_create` and is set to "shared" by default. "Sared" data means a single database and a single file area for both environments, so that a schema change tested on Dev is already live on Prod. Isolated data means separate areas, where databases are billed separately; the rollover applies your migrations to Prod without copying Dev records. An owner can use `project_data_plan` and then `project_data_change` to retain eixsting data in Prod or Dev and give the other environment  an empty space , switch back to shared, or reset isolated Dev. No records or files are copied, and standard usage rates apply. Returning to shared mode retains Prod and permanently deletes the separated Dev data, files, and deployment; resetting Dev deletes its space and deployment. Read the specific plan before confirming. The [Environment Guide](https://docs.ohmyho.st/environments) contains the rest.
-
-## Security
-
-The catalog contains {{ tools }} tools. Read-only annotations identify tools that check status, usage , or logs, or return the secret command. Plans that reserve resources or issue authorization tokens are marked as write operations. Tools that removve or replace something are  marked as destructive, and expensive or irreversible actions are executed via a validated plan: `deployment_plan` then `deployment_create`, `promotion_plan` then `promotion_execute`, `rollback_plan` then `rollback_execute`, `delete_plan` then `delete_execute`, and `project_data_plan` then `project_data_change`. The plan shows costs and effects; the execution call accepts its safety conditions and a stored idempotence key. Claude Code cannot delee a project or deploy it to production in a single step.
-
-You can set a spending limit if you want one. `project_budget_set` sets a monthly budget per project using mode `continue` (warn and continue deducting from the organization's balance) or `stop` (reject new paid work). A budget is a limit, not a second credit  balance; usage that has already been reserved will stiill be billed. See the [Budget Guide](https://docs.ohmyho.st/budgets) or the [Usage Skill](/skills/ohmyhost-usage-and-budgets/SKILL.md).
-
-The device-flow login works on your computer and in a Linux container. For unattended automation, `token_create` writes a non-expiring API token to a private environment file that you name; the value appears only once and is never reuseed. `OHMYHOST_TOKEN` overwrites the stored login wherever it is set, and a token cannot create, list, or select workspaces , nor can it generate another tokeen. Revoke it with `token_revoke` or in the portal at app.ohmyho.st. See the [Guide to Login and Tokens](https://docs.ohmyho.st/login-tokens) for details.
+You can attach a monthly microcredit [budget](https://docs.ohmyho.st/budgets) to any project in `continue` mode (warn and keep drawing from workspace credits) or `stop` mode (block new paid work when reached). Automated runs can use a non-expiring API token created once interactively; tokens inherit deploy and read permissions, cannot manage workspaces or mint new tokens, and can be revoked anytime in `app.ohmyho.st` or via the CLI ([Usage skill](/skills/ohmyhost-usage-and-budgets/SKILL.md)).
 
 ## How much it costs
 
-A small app uses about {{ credits workload.smallApp }} per month, which is equivalent to about {{ usdValue workload.smallApp }} in credt value , and the table shows where each credit goes.
+A small production app uses about {{ credits workload.smallApp }} per month (about {{ usdValue workload.smallApp }} in credit value):
 
 {{ table workload.smallApp }}
 
-The Free plan provides {{ number plan.freeCredits }} cerdits per UTC month. The Paid plan costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits per period. Monthly credits expire at the end of the period and cannot be carried over. Top-ups never expire, nor do recharge, registration bonus, and referrl credits. Only Paid workspaces can purchase top-ups, which grant {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }}, and {{ number plan.topUpPerUsdAbove100 }} per dollar for the amount above that. Each project draws from the organization’s single credit balance; there is no base fee per project. A zero balance triggers a {{ number plan.graceDays }}-day grace period during which funded  services continue to run; after that , only unfunded services are suspended. Automatic top-ups do not occur unless the owner enables them.
+Free accounts receive {{ number plan.freeCredits }} credits per UTC month, and Paid accounts cost {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits. Monthly credits expire at period end; Paid accounts can purchase non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above that (auto-recharge stays off unless enabled). All projects share one workspace balance with zero per-project base fees.
 
-A quiet month is more affordable. Databases go to sleep after five minutes of inactivity , with no active RAM charegs while in sleep mode. Allocated storage and seven-day backups are included. Customer files and stored worker scripts have their own rates. A script costs about {{ credits unit.deployedScriptMonth }} per month, and a linked custom hostname costs about {{ credits unit.customHostnameMonth }}, but this fee is waived as long as the project displays the option. An email domain has no monthly fee. An inactive project costs about {{ credits workload.quietProject }}. An active database hour with {{ number 512 }} MiB of RAM costs {{ credits unit.activeDatabaseHour512 }}; the {{ number 256 }} MiB size available  on the Free plan costs {{ credits unit.activeDatabaseHour256 }}. Worker bandidth and SQL exports have no separate fees.
+Quiet months stay inexpensive because Postgres sleeps after five minutes of inactivity with zero RAM charges while asleep, and allocated disk plus seven-day backups are included. An active hour costs {{ credits unit.activeDatabaseHour512 }} at {{ number 512 }} MiB RAM or {{ credits unit.activeDatabaseHour256 }} on the {{ number 256 }} MiB Free size. Each deployed script runs about {{ credits unit.deployedScriptMonth }} per month, and an unbranded custom domain adds about {{ credits unit.customHostnameMonth }} (waived when displaying the "Powered by ohmyho.st" badge); an inactive project costs about {{ credits workload.quietProject }}. If a workspace hits zero credits, a {{ number plan.graceDays }}-day grace period keeps funded services online before unfunded services suspend.
 
-## What We Tested and What We Didn't
+## Verification scope
 
-On October 27, 2026, we launched the locally installed `ohmyhost-mcp` (version 0.1.36) via stdio from a scrippt, sent `initialize` and `tools/list`, and read the response. The list contained `identity_get`, `source_inspect`, `deployment_plan`, `deployment_create`, `deployment_logs`, `promotion_plan`, `promotion_execute`, and `secret_set_command`—that is, the tools  listed on this page. The [captured response](https://github.com/amerged-org/ohmyhost-web/blob/main/evidence/mcp-stdio-session-20261027.json) is available in our public repository.
-
-This is a protocol review of the shared tool server. It is not a recorded Claude Code session: We have not published a transript showing Claude Code deploying an app, and we make no claims about how Claude Code behaves beyond what is stated in its own MCP documentation. The same review applies to Cursor and Codex , so it does not distinguish between the three.
+On October 27, 2026, we started `ohmyhost-mcp` (`0.1.36`) over stdio from a test harness, sent `initialize` and `tools/list`, and verified the tool manifest covering identity, source inspection, deployment planning and logs, promotion, and stdin secret commands ([captured stdio transcript](https://github.com/amerged-org/ohmyhost-web/blob/main/evidence/mcp-stdio-session-20261027.json)). This verifies the shared MCP server contract rather than a recorded Claude Code IDE transcript; the same server serves Cursor and Codex.
 
 ## FAQ
 
-### Is there a recorded Claude Code deployment that I can watch?
+### Is there a recorded Claude Code deployment session?
 
-Not yet. The evidence above shows  that the MCP server is responding and listing the deployment tools. When we record an actual Claude code run—including its commands and the resultinng address—it will be added here along with the date.
+Not yet. The captured transcript above verifies the shared MCP server over stdio. Once we publish a full end-to-end Claude Code walkthrough with commands and live URLs, it will be linked here with its test date.
 
-### Do I need anything else besides Claude Code?
+### Do I need anything besides Claude Code?
 
-An agent with a shell uses the ohmyhost CLI to sign in and deploy. It can register the local MCP server for tool access. A connected chat without a shell uses managed OAuth. The [get-started Skill](/skills/ohmyhost-get-started/SKILL.md) selects the route.
+With shell access, Claude Code uses the ohmyhost CLI and optionally registers the local MCP server. In a shell-less remote chat, it connects via managed OAuth using the [get-started skill](/skills/ohmyhost-get-started/SKILL.md).
 
-### Can Claude Code see my secrets?
+### Can Claude Code read my secrets?
 
-No. `secret_set_command` returns a CLI command that reads the value from stdin. You run it in your  own terminal; the value goes directly into the selected environment and nevver passes through MCP, the chat, or the transcript. `secrets_list` only displays names. The skills instruct agents never to ask for a secret, a password, or a token value.
+No. Secret commands read values directly from your terminal stdin (or a private portal input for remote chat), and listing secrets returns names only. Values never pass through MCP payloads or conversation transcripts.
 
-### Can I run this in CI without logging in to the browser?
+### Can I run deployments in CI without browser login?
 
-Yes. After a one-time interactive login, `token_create` writes  a non-expiring API token to a private env file and returns only metadata. Load `OHMYHOST_TOKEN` from this file in the runner; it overwrites any saved login. A token can deploy, take over, and read usage, but it cannot create or select a workspae, nor can it generate another token. Revoke it with `token_revoke` when the runner is shut down.
+Yes. Create a non-expiring API token interactively once, write it to a private environment file, and export `OHMYHOST_TOKEN` in your runner. That token can plan, deploy, promote, and read usage, and can be revoked anytime without touching workspace ownership.
 
-### Can I take my data with me?
+### Can I export my database?
 
-Yes. The owner requests an export and receives a password-protected ZIP file  containing a portable SQL dump, generated asynchronously, at most once per project within a rolling 24-hour window, along with a signed download link that is valid for 24 hous. Exports are free. Restore it on any Postgres host. There is no schedule and no bucket destination; the [Export skill](/skills/ohmyhost-export-database/SKILL.md) walks you through the steps.
+Yes. Owners can request a password-protected ZIP containing a portable SQL dump—up to one request per project per rolling 24-hour window, with a signed download link valid for 24 hours. Exports are free, work at zero credits, and restore on any standard Postgres server ([Export skill](/skills/ohmyhost-export-database/SKILL.md), [Backups](https://docs.ohmyho.st/backups)).
 
-### Which apps can Claude Code deploy here?
+### Which apps can Claude Code deploy to ohmyhost?
 
-Next.js, Vite/React , TanStack Start, and simple worker moddules, from the project's saved managed source or a GitHub repository that you authorize. The application must be compatible with the Workers runtime: native add-ons, socket-based database drivers, persistent local files, listening servers, and containerized applications require a different runtime or an adapter. The [Deploy Skill](/skills/ohmyhost-deploy/SKILL.md) checks the repository before scheduilng and obtains your application authentication; the platform login is  separate from your app’s users.
+ohmyhost runs Next.js, Vite with React, TanStack Start, Astro, and plain Worker modules from managed source or authorized GitHub repos. Apps needing native Linux add-ons, raw TCP socket Postgres drivers, local persistent disks, or long-lived container servers will fail dry-run checks. Vite apps can add HTTP endpoints via `runtime.mode: edge`, and external browser or server dependencies must be allowlisted in `ohmyhost.yaml`:
 
-Vite can declare `runtime.mode: edge` for your own HTTP endpoints, even without managed database, email, or file functions. Cron schedules also require a scheduled handler. Workers-compatible JavaScript, MJS, and WASM modules use the same  packaging formaat across all framework adapters; this means that an incompatible dependency will not run on Workers.
-
-You declare extrenal browser services in `runtime.browser` and `ohmyhost.yaml`: exact HTTPS or WSS origins  for connections, separate HTTPS origins for scripts , stylesheets, images, fonts, and frames, as well as explicit permissions for same-origin or Blob workers. Resource declarations maintain restrictive standardds for anything that is omitted. Server egress remains separate. Declared CORS support still requires the application’s authorization checks and valid response headers. The agent checks the required external workflow on Dev before reporting that it works.
+```yaml
+version: 1
+runtime:
+  mode: edge
+  browser:
+    connect:
+      - https://api.example.com
+```
 
 [Deploy with Cursor](/for/cursor) · [Migrate your app from Lovable](/from/lovable) · [Where your credits go](/pricing/breakdown) · [Quantum-safe hosting](/blog/post-quantum-security-on-ohmyho-st) · [Six things that break when a Vibe-coded app goes live](/blog/six-things-that-break-when-a-vibe-coded-app-meets-production)

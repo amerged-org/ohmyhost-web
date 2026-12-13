@@ -1,180 +1,179 @@
-# Run a Lovable project locally
+# How to Run a Lovable Project Locally
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published October 21, 2026 · Updated October 25, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published October 21, 2026 · Updated December 13, 2026
 
-To run a Lovable project locally, connect it to GitHub and then ask your agent—such as Codex, Claude Code, or Cursor—to clone the repository, install its dependencies, and start the development server. Open the local address  it provdies. The code is now running on your computer, while the database, login, and files usually remain where they were.
+To run a Lovable project on your own machine, sync the project to GitHub and ask your coding agent—such as Codex, Claude Code, or Cursor—to clone the repository, install dependencies, and boot the dev server. Opening the local URL shows your UI running locally, while authentication, Postgres data, and file uploads still point to hosted services unless you configure local replacements.
 
-A sngle prompt is  all it takes to get started:
+Start with a quick prompt once the repo is synced:
 
 ```text
 Start my Lovable project from [GitHub URL] locally.
 ```
 
-Next, check the login and data access. Just because a page loads on your computer doesn’t mean its database, files, or inttegrations have  been moved there as well. If the project uses Lovable Cloud, the data stays with Lovable; if it uses your own Supabase project, it stays there. For separate test data , you may need a development database—such as a local Supabsae instance—and your agent can set that up for you. To move the data yourself, see [How to Move Out of Lovable Cloud](/blog/move-out-of-lovable-cloud).
+Then check where login redirects and data writes actually land. A page rendering on `localhost` does not mean its database or file storage moved onto your laptop. Projects on Lovable Cloud keep their data in Lovable, while projects wired to your own Supabase instance still read and write there. If you want isolated test data, have your agent set up a local development database or point `.env.local` at a staging project; if you want to migrate data out permanently, see [how to move out of Lovable Cloud](/blog/move-out-of-lovable-cloud).
 
-This guide is intended for day-to-day dveelopment in your own editor. You can make this change before deciding whether to migrate your hosting. If you still need to get the source code, start with  our [Lovable GitHub Export Guide](/blog/how-to-export-lovable-code-to-github).
+This guide focuses on day-to-day local development in your own editor, whether or not you move hosting later. If you still need to push the code to GitHub, start with [how to export Lovable code to GitHub](/blog/how-to-export-lovable-code-to-github).
 
 <nav aria-label="On this page" style="display:block;height:auto"><p><strong>On this page</strong></p><ul><li><a href="#check-the-project">What stays in the cloud</a></li><li><a href="#clone-and-install">Clone the Lovable project</a></li><li><a href="#local-environment">Set up environment variables</a></li><li><a href="#start-and-test">Start and test the app</a></li><li><a href="#troubleshooting">Troubleshoot common localhost errors</a></li><li><a href="#local-development-faq">FAQ on local development</a></li></ul></nav>
 
 <div id="check-the-project"></div>
 
-## What Stays in the Cloud
+## What stays in the cloud
 
-Think of the application as a series of interconnected parts. Your local development server serves the app; the services it cals can still run elsewhere. This is important when you click a button that creates a record, sends an email , or initiates a payment.
+Think of your exported app as a local frontend talking to hosted APIs. Your laptop serves the Vite or TanStack Start bundle, while authentication callbacks, SQL queries, storage uploads, and edge functions still execute wherever your environment config points them. Checking those targets prevents a test button click from emailing real customers or mutating live rows.
 
 <figure class="fig"><a href="/images/lovable-local-development-map.png" target="_blank" rel="noopener" aria-label="Open the full-size local development diagram"><img src="/images/lovable-local-development-map.png" alt="Diagram showing how to run a Lovable project locally while keeping authentication, the database, and files hosted" width="1200" height="675" fetchpriority="high" decoding="async"></a><figcaption>When the app runs locally, the location where your code runs changes. Connected services require their own development environment if you want isolated test data.</figcaption></figure>
 
-Keep an eye  on:
-- Which repository and banch contain  the version you want to work on?
-- Which bacckend (database, functions , etc.) will the local app connect to?
-- Which functions call a hosed function , an AI service, or another external API?
+Before running anything that writes records, inspect three details:
 
-Ask your aget to record these  connections first:
+- The exact repository and branch synced in Lovable.
+- Which database and storage project the environment variables target.
+- Which routes call hosted Edge Functions, AI gateways, or external webhooks.
 
 ```text
-Check which parts of this app will run locally and which still use hosted services. List the database, login, files, functions and AI calls.
-Tell me which connections point to production and what we need for a separate development setup.
+Audit which parts of this repository run locally and which reach hosted
+services. List the database, auth provider, storage buckets, server functions,
+and AI calls. Flag any setting pointing at production and explain what is
+missing for an isolated local dev environment.
 ```
 
-Use a  development backend for changes that write data. A Git branch isolates code changes but does not create its own database. An existing environment file can still point to the production environment. Loavble explains these differences in his [Guide to Local Development](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide).
+A Git branch isolates code commits, never database tables. If `.env` carries production URLs and anon keys, running locally still hits live records—a boundary Lovable notes in its [IDE local development docs](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide).
 
 <div id="clone-and-install"></div>
 
-## Clone the Lovable Project
+## Clone the Lovable project
 
-In the project's Git settings , check the repository name, the selected branch, and the sync status. The screenshot beolw shows an existing connection. Use the clone URL for your own project, not the example URL shown in the image.
+Open your project's Git settings in Lovable and record the repository URL, active branch, and sync status. Use your own project's HTTPS or SSH clone URL rather than the example in the screenshot.
 
 <figure class="fig"><a href="/shots/lovable-export-github-connected.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot of the Lovable repository connection"><img src="/shots/lovable-export-github-connected.png" alt="Lovable repository settings showing the selected branch, connection status, GitHub sync status, and HTTPS clone address" width="1794" height="1094" loading="lazy" decoding="async"></a><figcaption>Check the branch and sync status, then copy your project’s clone address. Screenshot from our existing export guide.</figcaption></figure>
 
 ```text
-Clone my Lovable project from [GitHub URL] using [source branch].
-Create a separate branch for my local changes and open the project. Check what it needs to run locally and tell me which backend it will connect to.
+Clone my Lovable project from [GitHub URL] using branch [source branch].
+Create a new local working branch, open the repo, list what is needed to
+boot locally, and tell me which backend target it is configured to hit.
 ```
-Check that `git --version` works, and  then open a terminal in the parent folder whee you store your projects:
 
-```bash
+If you prefer running the clone commands directly, confirm Git works (`git --version`) and pull the exact branch synced by Lovable:
+
+```sh
 git clone --branch YOUR-SOURCE-BRANCH https://github.com/YOUR-ACCOUNT/YOUR-REPOSITORY.git
 cd YOUR-REPOSITORY
 git switch -c local-development
 git status
 ```
 
-Replace "Branch," "URL," and "directory name" with your own. Use the source branch that you checked out in Lovable; a simple clone selects the repository's default branch , which may be different. The next command creates a working branch named `local-development` for your chagnes. A privaate repository requires GitHub authentication. [GitHub’s  documentation on cloning](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) explains access and cloning. Let your agent switch branches unless you want to do it yourself.
-
-Open the folder in your editor. Compare a recent visible change with the Lovable version you wanted to export. This way, you'll notice an older branch or a similarly named repository before you waste  time trying to figure out which project is the wrog one.
+Passing `--branch` explicitly matters when Lovable syncs a branch other than the repository default. Private repositories use your local GitHub CLI or credential manager (see [GitHub's cloning docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)). Once open, verify one visible UI change from your latest Lovable session is present so you know you are working on the right commit.
 
 <div id="start-and-test"></div>
 
-## Launch and test the app
+## Install dependencies and boot the dev server
 
-Now ask your agent to launch the app. You don't need to figure out whether the project uses npm , pnpm, or Bun. Your agent can read the project, install the necessary packages, and prrovide you with the local URL.
+Let your agent inspect `package.json` and lockfiles (`package-lock.json`, `pnpm-lock.yaml`, or `bun.lock`) so it uses the package manager the project already expects rather than mixing lockfiles.
 
 <div id="local-environment"></div>
 
-Keep in mind: The agent still needs to know which backend you want to use. If the project requires environment variables, ask the agent for their names and where you need to enter them. Private  keys should not be included in a prompt or posted on GitHub. [Vite’s Environment Guide](https://vite.dev/guide/env-and-mode) explains which vaues end up in the browser.]
+Before booting the server, check `.env` and `.env.local`. Never paste secret keys into chat prompts or commit `.env.local` to GitHub. Review [Vite's env guide](https://vite.dev/guide/env-and-mode) to remember which prefixes ship to browser code:
 
-Ask your aggent to open the app and  check the basics:
-
-```text
-Start this project locally. Read its README and package.json, use the package manager it already uses and install the required dependencies.
-Check the environment variables and tell me which backend the app will use. If anything is missing, tell me where to enter it privately.
-Give me the local URL. Then check login, a protected page, reading and writing test data, and uploads if the app uses them. Use a development backend for writes and show me what passed and what still needs attention.
+```env
+VITE_SUPABASE_URL=https://your-dev-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_dev_key
+SUPABASE_SERVICE_ROLE_KEY=keep-in-local-untracked-env-only
 ```
 
-Open the URL yourself. Does this look like your app? Try doing the things your users actually do. Log in, open a page that requires an account, and reload it. If the app stores data, cretae a test record and retrieve it. If  it processes files, upload a test file and open it.
-
-Your agent can help with thsee tests , but you know what the app is supposed to do. Tell him what you expected and what happened instead. A screenshot or the exact error message is more helpful than just saying, “It doesn’t work.”
-
-If that works , have the production build tested as well. Starting a development server and buildig the app for hosting are two different tests. Keep the first change small so you can see that your local version is updated as expected.
-
-### If logging in takes you back to the live page
-
-This can happen if the login still points to your published app. Ask your agent to check the return URL befroe  changing the authentication settings.
-
-Give your agent the  adddress where you'll be staying:
+Ask your agent to install dependencies, verify variables, and start the dev server:
 
 ```text
-Login from my local app sends me to [the URL you land on]. Find out why.
-Check which service handles authentication, the callback requested by the app and its allowed redirect URLs. Fix the local setup while keeping the live app's login working, then test sign-in, reload and sign-out.
+Start this project locally. Check README and package.json, use the existing
+package manager, and install dependencies. List required environment variable
+names and which backend they point to; if any are missing, tell me where to
+enter them privately without printing values.
+Return the localhost URL, then check login, a protected route, a test record
+read/write against a development backend, and uploads if present. Report what
+passed and what remains blocked.
 ```
 
-Use the  settings for the backend you're actually using. The settings in Lovable Clod and your own Supabase dashboard are in different places. [Lovable explains its Supabase connection here](https://docs.lovable.dev/integrations/supabase).
+Open the localhost URL in your browser and exercise real user flows: sign in, visit a protected route, hard-reload that route, create a test row, and upload a file if your app handles media. Also run a production build check (`npm run build` or `pnpm build`) once the dev server works—the dev server skips bundling steps that can fail during a real build.
 
-With Supabase Auth, the loocal redirect URL must be allowed , and the app must request it. Adding this URL does not mean replacing the default URL of the live page with localhost. Your agent can verify both using the [Supabase Redirect Documentation](https://supabase.com/docs/guides/auth/redirect-urls).
+### When local login redirects back to the live app
 
-After that, try again with a new login. An account that's already logged in migght mask the problem you were  trying to fix.
+If clicking Sign In on `http://localhost:5173` drops you onto your published domain after OAuth, your auth provider's redirect URL or site URL still points only to production.
+
+```text
+Signing in from localhost redirects me to [the URL you land on]. Diagnose why.
+Inspect the auth provider configuration, requested redirectTo parameter, and
+allowed callback URLs. Update the local setup without breaking production
+sign-in, then re-test login, page reload, and logout.
+```
+
+Check the right dashboard for your setup—Lovable Cloud auth settings live in a different place than a standalone Supabase project (see [Lovable's Supabase integration docs](https://docs.lovable.dev/integrations/supabase)). In Supabase Auth, both the localhost redirect URL must be on the allowlist and the client must pass it without replacing your live Site URL, as explained in [Supabase's redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls). Test again in a fresh incognito window so stale cookies do not hide broken redirects.
 
 <div id="troubleshooting"></div>
 
-## If something isn't working
+## Troubleshoot common localhost errors
 
-Provide your agent with the error and the step that triggered it. You don't need to diagnose the problem yourself first. It's important to let them know whether the problem occurs when launching the app, opening a page , logging in, or saing.
+Share the exact browser console error or terminal stack trace along with the click that triggered it—there is no need to diagnose it first.
 
-| What happens | What You Should Ask Your Agent |
+| Symptom | What to ask your agent to inspect |
 | --- | --- |
-| The app won't start | Check the project requirements, dependencies, and the startup script |
-| The page is blank | Read the first browser error and the output from the local server |
-| Your information is missing | Check the backend connection, the account, and the access permissions |
-| Logging in opens the live page | Check the local redirect and callback settings |
-| An AI feature fails | Check where the request is being processed and what login credentials it requires |
-| A local test changes live data | Stop any write operations and set up a development backend before running tests again |
-
-Describe the step that  fialed:
+| Dev server refuses to start | Missing Node version, lockfile mismatch, or `package.json` scripts |
+| Blank white page at `localhost` | First uncaught browser console exception and missing `VITE_` variables |
+| Empty lists or missing data | Target backend URL, signed-in session state, and RLS policies |
+| Login jumps to the live site | OAuth redirect allowlist and client `redirectTo` callback origin |
+| AI route fails locally | Whether a Lovable-managed connector needs a standalone API key |
+| Local edit hits production rows | `.env` / `.env.local` targets; stop writes and point to a dev backend |
 
 ```text
-I tried [what you did] at [local URL] and expected [result]. Instead I got [error or screenshot].
-Find the cause, explain it briefly and fix it. Keep the existing project setup unless a change is needed, then repeat the failing action to verify the fix.
+I ran [action] at [local URL] expecting [expected result], and got
+[exact error or screenshot]. Find the root cause, explain it briefly, apply
+the smallest fix without altering unrelated config, and re-test the flow.
 ```
 
-Keep in mind: Some integrations still depend on services hosted by Lovables. AI and connector cedentials managed by Lovables are not automatically available to a local TanStack starter server. An older Vite app may still use hosted Edge Functions. Your agent will  need to review the actual project. [Lovable’s guide to local development](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide) describes these differences.
+Keep Lovable's [IDE development caveats](https://docs.lovable.dev/integrations/git-sync-overview#work-locally-in-your-ide) in mind: Lovable-managed AI keys and connector gateways in TanStack Start apps are not exported to your laptop, and older Vite apps may still invoke hosted Edge Functions. Inspect what a failing route calls before letting an agent rewrite working backend logic.
 
-Don't let the agent replace every service just because a single function faiils. Let it figure out what that function needs , and then decide whether you want to keep the existing service or move it.
+## Review and push local changes back to GitHub
 
-## Save your changes to GitHub
+Once your local edits behave cleanly, inspect the diff before committing or pushing so local `.env` files never sneak into Git:
 
-If the app workks locally , ask your agent to show you the changes. Review them before sending them back to the repository.
-
-Please review the  changes befoe committing:
+```sh
+git status
+git diff
+```
 
 ```text
-Show me the changes we made to get this app running locally. Check that private keys and local environment files are not included.
-Commit the reviewed changes on our working branch. Tell me how that branch relates to the one Lovable is syncing, and ask me before merging into the shared branch or publishing the app.
+Show me every file changed while getting the app running locally, confirming
+that no secrets or .env.local files are tracked. Commit the reviewed edits to
+our working branch, explain how it relates to Lovable's synced branch, and
+ask before merging into the shared branch or deploying.
 ```
 
-Lovable follows the branch selected in its Git connection. If your loacl work is on a different branch , it will not appear there until you select that branch or merge the changes. Pushing to GitHub also does not publish the website. See [Lovable's overview of Git synchronization](https://docs.lovable.dev/integrations/git-sync-overview).
-
-If anyone else is building in Lovable, work together to decide where you'll be working. That way , you won't be surprised when your local version and the Lovable preview show differrent things.
+Remember that Lovable reads from the single branch configured in its Git connection. Edits committed to `local-development` stay invisible in Lovable's preview until you merge them into the synced branch, and pushing commits to GitHub never auto-deploys live production hosting ([Lovable Git Sync overview](https://docs.lovable.dev/integrations/git-sync-overview)). Coordinate with teammates editing in Lovable so you do not overwrite each other on the same branch.
 
 <div id="local-development-faq"></div>
 
 ## FAQ
 
-### Can I run a Lovable project locally for free?
+### Does running a Lovable project locally cost anything?
 
-You don't need an additional hosting plan to run the  exported code on your computer. Howwever, the services your app calls upon may still incur costs. Ask your agent which database, AI, email, and file services the app uses before assuming that the entire setup is free.
+Running the frontend dev server on your computer is free. However, external services the app calls—databases, runtime AI APIs, file storage, or email providers—keep billing under their own plans.
 
-### Does "localhost" mean that the app works offline?
+### Does localhost mean the app works offline?
 
-No. It means that you open the app on your computer. Logins, data, and integrations may still reequire an internet connection. If you  want an offline app, be sure to tell your agent explicitly so they can check what needs to run locally or be replaced.
+No. `localhost` only serves the frontend bundle from your machine. Sign-in callbacks, database queries, and third-party APIs still require internet access unless you replace them with local containers or mocks.
 
-### Do I need to move my database first?
+### Do I need to migrate my database before coding locally?
 
-You can work with the code before migrating the database. Ask your agent to set up a development backend if you want to test write operations. Migrating the actual data is a separate task with its own checks. Do that when you're ready , rather than mixing it in with your fiirst local change.
+No. You can inspect and edit UI or client logic locally against a development backend first, then treat production data migration as its own dedicated step. When you are ready for that move, use [how to move out of Lovable Cloud](/blog/move-out-of-lovable-cloud).
 
-For this next step , use [How to Move Out of Lovable Cloud](/blog/move-out-of-lovable-cloud), which includees prompts for exporting the data and populating the database that your agent has prepared.
+## Choose your next step
 
-## Tell your agent where to go
-
-Your app is now running locally. If you want other people to use it, you'll also need a hosted version. Let your agent know whether you want to continue working locally or prepare for deplyment to  ohmyhost.
-
-When you're readdy to perform the deployment , use:
+Now that the project builds and runs locally, you can keep iterating in your editor and syncing via GitHub, or deploy a Dev preview to ohmyhost when you want a shareable URL outside Lovable.
 
 ```text
-I want this app on ohmyhost. Read https://docs.ohmyho.st/quickstart and follow the current deployment Skill.
-Inspect this project, reuse its existing project connection if there is one and tell me what needs to change. Check which backend services stay where they are.
-Deploy to Dev and give me the URL so I can test the app. Show me the result and ask before publishing to Prod or switching my domain.
+I want to deploy this app to ohmyhost. Read https://docs.ohmyho.st/quickstart
+and follow the current deployment skill. Reuse an existing project binding if
+one exists, list required changes, and verify which backend services stay
+external. Deploy to Dev and return the preview URL; ask before promoting to
+Prod or attaching a domain.
 ```
 
-We're building ohmyhost. Your agent can prepare the deployment and provide you with a dev URL for testing. For the  next step, use our [Guuide to Hosting Lovable Apps](/blog/host-a-lovable-app-after-export).
-
-If you want to stay local for now, that's fine, too. Ask the agent to keep the project running on your computer and to save your changes to GitHub. Our [Gudie to  Using Your Own Coding Agent](/blog/lovable-alternative-bring-your-own-llm) describes this workflow.
+For the complete deployment and domain cutover sequence, read [hosting a Lovable app after export](/blog/host-a-lovable-app-after-export). Still weighing whether to keep Lovable's browser editor vs. local coding agents? Read [using your own coding agent as a Lovable alternative](/blog/lovable-alternative-bring-your-own-llm).

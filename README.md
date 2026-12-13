@@ -31,13 +31,17 @@ pnpm test       # rendering, structured data and the content truth gate
 
 ## Editorial publication workflow
 
-Blog posts are written for people who give the work to their coding Agent. Explain what the reader
-wants to achieve, what to ask their Agent and what result they should check. Use short, direct
-headings and plain language. Put concise, task-specific prompts at useful handoff points, even
-when an outline has no explicit prompt placeholder. Keep the technical evidence and limitations,
-but let the Agent inspect the repository and choose its commands. Do not repeat a generic prompt
-in place of explaining the task. Preserve owner-supplied wording exactly when it is marked for
-preservation; adding a prompt or copy formatting is not permission to rewrite that prose.
+See [`docs/editorial-pipeline.md`](docs/editorial-pipeline.md) for the full authoring standard.
+Blog posts and landing pages are written in clean, natural developer English for people who give
+the work to their coding Agent—without DeepL round-trips, synthetic typos, raw 6-decimal rate
+dumps, or internal MCP tool-schema lists in prose. Explain what the reader wants to achieve, what
+to ask their Agent and what result they should check (using `{{ shortRate ... }}` for metered rates
+in prose and concrete code/CLI examples where helpful). Use short, direct headings and plain
+language. Put concise, task-specific prompts at useful handoff points, even when an outline has no
+explicit prompt placeholder. Keep the technical evidence and limitations, but let the Agent inspect
+the repository and choose its commands. Do not repeat a generic prompt in place of explaining the
+task. Preserve owner-supplied wording exactly when it is marked for preservation; adding a prompt
+or copy formatting is not permission to rewrite that prose.
 
 The brand guide and content pages have a **View Markdown** link in their heroes. Content pages also offer **Copy page as .md**
 there. The copy action includes the complete Markdown page and its task prompts. Individual
@@ -54,8 +58,9 @@ modification date for substantive changes. Existing articles may be improved tog
    comparisons and articles, then revisit older pages to add useful links back to the new article.
    Use descriptive link text. Every published article needs an incoming link in another published
    page's body; its own links, the blog index, shared navigation and footer do not count.
-4. Run `pnpm content:links` for a read-only check of the authored tree and `pnpm test` for the full
-   content and rendering checks. Both reject broken internal destinations, draft destinations and
+4. Run `pnpm content:quality` and `pnpm content:links` for read-only checks of the authored tree,
+   then `pnpm test` for the full content and rendering checks. Both reject editorial noise,
+   unrounded rates, prose MCP tool dumps, broken internal destinations, draft destinations and
    articles without incoming editorial links. Complete the normal lint, typecheck and build checks
    before release.
 5. After publication, verify the live article and the revised older pages, including their links,

@@ -1,106 +1,122 @@
-# Hosting a Claude artifact on your own domain
+# How to Host a Claude Artifact on Your Own Domain
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · November 1, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published November 1, 2026 · Updated December 13, 2026
 
-To host a Claude artifact yourself, copy its code from the chat into a project, extract inline scripts and inline  styles into separate files, and have your agent review the project on ohmyhost in Dev and then publsih it to Prod. The link to claude.ai remains a share—it is not your own website.
+To put a Claude artifact on your own domain, export its source into a Vite project, split inline scripts and styles into dedicated files, deploy a Dev preview through your coding agent, and promote the tested build to Prod. A `claude.ai` share link is only a chat preview—not a standalone site under your domain.
 
-A single prrompt in the same chat is all you  need to get started:
+You can kick off the conversion in the same Claude session with one prompt:
 
 ```text
-Turn the artifact above into a Vite project. Move every inline script and inline style into its own file, keep the look unchanged and list the files.
-Then read https://ohmyho.st/llms.txt and the get-started Skill, create the project on ohmyhost, build it in Dev and give me the preview URL. Ask me before you publish to Prod or connect a domain.
+Turn the artifact above into a Vite project. Move every inline script and inline style into its own file, keep the layout and behavior unchanged, and list the created files.
+Then read https://ohmyho.st/llms.txt and the get-started Skill, create the project on ohmyhost, build it in Dev, and return the preview URL. Ask me before promoting to Prod or attaching a custom domain.
 ```
 
-This guuide explains what an artifact link provides, what it doesn't provide, and which parts aren't included when you move  your site. It's intended for websites and small tools that you've previously shared only via links and that you want to run under your own domain.
+This guide explains what a Claude artifact share link covers, what changes when the code leaves `claude.ai`, and which built-in artifact features need real backend equivalents once you self-host.
 
-## What Is an Artifact Link?
+## What a Claude artifact link actually provides
 
-According to Claude Help, an artifact is anything Claude creates for you that you want to show someone: a design, a presentation , a document, a dashboard, or a small interactive tool. It opens alongside the conversation; you can edit it, open it agian later, and share it.
+In Claude's Help docs, an artifact is a standalone output—such as a UI prototype, dashboard, presentation, or interactive utility—rendered beside the chat where you can iterate on it or share it.
 
-Artifacts start out private. Nothing is shared until you sare it. Then, depending on your plan, you have several options: a link for anyone who has it, an email invitation, or—for Team and Enterprise plans—sharing within your  organization. The help section lists how to share via a link for the Pro, Max, Ultra, and Team plans. On the Free plan, you can still publish older chat artifacts.
+Artifacts start private. Depending on your Claude plan, you can share a link, send email invitations, or publish within a Team or Enterprise workspace. According to Claude Help, link sharing is available on Pro, Max, Ultra, and Team plans, while older published chat artifacts remain accessible on the Free tier.
 
 <figure class="fig"><a href="/shots/claude-help-share-artifacts.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot of the Claude help page on sharing artifacts"><img src="/shots/claude-help-share-artifacts.png" alt="Claude help page 'Share artifacts' with a table of sharing options by plan" width="1280" height="900" loading="lazy" decoding="async"></a><figcaption>The Claude Help page lists how an artifact can be shared for each plan. Screenshot from November 1, 2026.</figcaption></figure>
 
-Important for the migration: All of these paths lead to an adddress on claude.ai. If you want to open a shared artifact, you generally need a Claude account. The exception is a published older chat artifact , which can be read without an account. The help section does not mention using your own domain or hosting in these instances.
+Every built-in sharing path stays hosted on `claude.ai`, and most shared artifacts require visitors to sign in with a Claude account (older published chat artifacts are the main exception). Built-in sharing never maps to your own domain or runs your own backend routes.
 
-## What Will Change When You Move
+## What changes when you move to your own domain
 
-At your own address, the site is a norrmal website. Anyone can open it; you decide on the domain and what runs in the background. In return, the  site also includes what Claude took from you in the chat.
+Once deployed to your own host, the page becomes a standard web application: anyone can visit without a Claude account, you control the hostname, and you own the backend routes and secrets. In exchange, you take responsibility for the structure and runtime rules that `claude.ai` handled invisibly inside its sandbox.
 
 <figure class="fig"><a href="/images/claude-artifact-to-own-domain.png" target="_blank" rel="noopener" aria-label="Open full-size diagram of the steps from Claude artifact to your own domain"><img src="/images/claude-artifact-to-own-domain.png" alt="Diagram: A Claude artifact is turned into a project via an agent, tested in Dev, and published in Prod under your domain" width="1200" height="675" fetchpriority="high" decoding="async"></a><figcaption>The code leaves claude.ai, becomes a project, and runs first in Dev and then under your domain.</figcaption></figure>
 
-An artifact is usually a single HTML file that contains styles and scripts directly in the code. That is precisely the first hurdle. The  page for Vite projects on ohmyhost lists this among the limitations: Inline scripts and inline styles are not allowed there; external resources require declared browser orignis. So your agent must split the code into separate files before the page loads. The details are in the [Guide to Vite and React](/frameworks/vite).
+Most artifacts ship as a single self-contained HTML file with inline `<style>` and `<script>` tags and CDN imports. That single-file pattern fails strict Content Security Policy rules on production hosts: as documented in the [Vite and React hosting guide](/frameworks/vite), ohmyhost forbids inline scripts and inline styles and requires external browser origins to be explicitly declared. Splitting the HTML file into modular assets resolves this before the first build:
 
-## How to host a Claude artifact on your own domain
-
-1. **Get the code.** Open the artifact in the chat , copy the sourrce code, or download it. For designs, Claude lets you export them as standalone HTML files. If the ohmyhost connector is integrated into Claude, your agent doesn't even need to download the code.
-2. **Extract scripts and styles into separate files.** Every `<script>` and every `<style>` in  the doument becomes its own file. The appearance must not change.
-3. **Check what's coming from outside.** Fonts, libraries , and images from external sources must be declred or added to the project.
-4. **Build in Dev.** Follow the [first deployment guide](https://docs.ohmyho.st/quickstart) to open the preview, then click through the page and reload a specific subpath directly.
-5. **Publish and connect the domain.** Only once the preview looks  right shoulld the same tested version be deployed to production.
-
-If you prefer to work in the editor , assign the task to your agent in this formaat:
-
-```text
-Read https://ohmyho.st/llms.txt and the get-started Skill. Create a Vite project from the HTML file artifact.html in this folder. Move every inline script and style into separate files and keep the page identical.
-Run the production build, deploy it to Dev on ohmyhost and give me the preview URL. List every external address the page loads from. Ask me before publishing to Prod or switching a domain.
+```sh
+artifact-app/
+  package.json
+  index.html
+  src/
+    main.ts
+    styles.css
 ```
 
-## What's Not Included
+```json
+{
+  "name": "artifact-app",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
+```
 
-An artifact contains more than just the viisble code. Some features are only available within claude.ai , and you won't realize that until after the migration.
+## Five steps from artifact to custom domain
+
+1. **Extract the source.** Copy the artifact code or download the HTML file directly from the artifact pane. If your Claude session already has the ohmyhost connector enabled, your agent can create the project directly without a manual download.
+2. **Move scripts and styles into external files.** Extract every `<script>` and `<style>` block into `src/` files imported by `index.html`, keeping markup and visual styling identical.
+3. **Audit external dependencies.** Check every third-party font, icon set, script CDN, or image URL so they are either bundled via npm or declared in your allowed browser origins.
+4. **Verify in Dev.** Follow the [quickstart guide](https://docs.ohmyho.st/quickstart) to build and deploy to Dev, then click through interactive states and hard-reload any sub-route.
+5. **Promote and attach your domain.** Once the Dev preview behaves as expected, promote that exact build to Prod and bind your hostname.
+
+If you prefer working from a local editor such as Cursor, Claude Code, or Codex, save the downloaded file as `artifact.html` and run:
+
+```text
+Read https://ohmyho.st/llms.txt and the get-started Skill. Turn artifact.html in this directory into a Vite project, moving every inline script and inline style into separate files while keeping the UI identical.
+Run a production build, deploy it to Dev on ohmyhost, and return the preview URL along with every external origin the page loads. Ask before promoting to Prod or connecting a domain.
+```
+
+## Features that stay behind on claude.ai
+
+An interactive artifact can rely on Claude-hosted capabilities that do not exist in a standalone browser bundle. Spot those dependencies before you replace the share link.
 
 <figure class="fig"><a href="/images/claude-artifact-what-stays-behind.png" target="_blank" rel="noopener" aria-label="Open full-size diagram of artifact functions that need to be replaced during migration"><img src="/images/claude-artifact-what-stays-behind.png" alt="Diagram: Storage, Claude calls, and sharing are only available on claude.ai; the database, secrets, and custom server routes belong to the project" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>A project replaces what was built into the artifact with its own building blocks.</figcaption></figure>
 
-**Stored Data.** According to the Help section, an artifact's storage can only hold text and has a limit of 20 MB per artifact. Personal storage is private; shaerd storage is visible to everyone who uses the artifact. When you move, this data remains in Claude. For the new site , you’ll need your own database. Your agent will set it up as soon as it’s determined what needs to be stored.
-
-**Calls to Claude.** Within an artifact, the logic itself can call upon the Claude model. The help section explains that the app then runs on Anthropic’s infrastructure and  users log in with their Claude account. This account does not exist on your domain. If the site is to continue calling a language modl, it needs its own server component with its own API key, which is stored as a secret and never ends up in the browser.
-
-**Connected Apps.** Connections to your apps are tracked per person within the artifact. This feature is also exclusive to the artifact. A standalone  site requires a sepaate solution for each connection.
+- **Artifact storage.** Claude's built-in storage API holds text values up to 20 MB per artifact, split between private per-user state and shared state. None of that data migrates automatically when you copy the code; a standalone site needs its own database—such as managed Postgres—if state must persist across sessions.
+- **Embedded Claude API calls.** Inside `claude.ai`, an artifact can invoke Claude directly under the signed-in visitor's Anthropic session. On your own domain, visitors do not carry a Claude session, so any LLM call must move behind a server route using your own API key stored as a runtime secret.
+- **Connected external apps.** Per-user OAuth connections managed inside Claude artifacts stay bound to `claude.ai`. Each external integration needs its own server-side auth or API setup once self-hosted.
 
 <figure class="fig"><a href="/shots/claude-help-store-data.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot of the Claude Help page on storage and connected apps"><img src="/shots/claude-help-store-data.png" alt="Claude help page with the sections 'Connect your apps to an artifact' and 'Store data in an artifact'" width="1280" height="900" loading="lazy" decoding="async"></a><figcaption>The Claude Help describes storage and connected apps as features of the artifact. Screenshot from November 1, 2026.</figcaption></figure>
 
-**Share and Delete.** The link on claude.ai remains unchanged. When  you unpublish an older chat artifact, Claude permanently deletes the stored data, and the artifact cannot be republished. Therefore, do not unpublish untl the new page is up and running and the data has been backed up.
+- **Unpublishing risk.** Your `claude.ai` link continues working independently after migration. However, Claude warns that unpublishing an older chat artifact permanently deletes its stored data and prevents republishing—keep it intact until your standalone site is live and backed up.
 
-## If the page requires a server
+## Adding a server companion when the artifact needs backend logic
 
-Many artifacts are purely front-end applications. As soon as you save data, call a model, or send emails , a server component is added. In Vite projects, this is handled by a companion with routes at `/api` that are accessible from the same origin. Privaate values are stored in runtime secrets, not in the code.
+Purely static calculators, landing pages, and client-side tools need only the Vite bundle. The moment your app stores records, proxies an AI API, or sends emails, add a server companion serving `/api/*` routes on the same origin, with API keys kept in server runtime secrets rather than browser code.
 
-That's where hosting through an agent pays off. You don't have to decide which services to link together. Your agent reviews the project , suggests what's missing, and asks you before publising anything.
-
-First , let's take stocck of the situation:
+Before modifying anything, ask your agent to audit what the artifact relies on:
 
 ```text
-Read the artifact code in this project. List everything that only works inside claude.ai: stored data, calls to Claude, connected apps and sharing.
-For each item tell me what the page needs instead on its own domain, and which parts need a server. Do not change anything yet.
+Inspect the artifact source in this project. List every feature that depends on claude.ai internals: built-in storage, Claude API calls, connected apps, or share-only assumptions.
+For each item, explain what the standalone site needs instead and which parts require server routes. Do not change code yet.
 ```
 
-## Adopt Someone Else's Code
+## Inspecting someone else's artifact before hosting it
 
-You can also continue working  on someone else's artifact. The help section explains how to do this using the code: copy it, paste it into a new chat, and describe any changes. Your version remains separate from the original. The help section waarns that you should only do this with artifacts from people you trust.
-
-Treat this code as if it were a file from a stranger. Before running it on your dommain, have your agent review it and list all the addresses , forms, and scripts that send data.
+You can adapt another person's shared artifact by copying its code into a new session and asking your agent to refactor it. Because Claude warns to only run code from authors you trust, treat imported artifact HTML like untrusted third-party code: before deploying it under your domain, have your agent list every external script URL, form action, and outbound `fetch` endpoint in the file.
 
 ## FAQ
 
-### Does it cost anything to host an artifact?
+### How much does it cost to host a converted artifact?
 
-You start with {{ number plan.freeCredits }} free creedits. How much the site uses after that depends on whether it only serves files or also uses a server component , a database, or email. Ask your agent about usage before publishing.
+The Free plan includes {{ number plan.freeCredits }} credits per UTC month, which covers static builds and light traffic. Adding managed Postgres, server functions, or transactional email draws from the same balance based on usage; ask your agent to estimate consumption before publishing.
 
-### Will the Claude call in my artifact still work after the move?
+### Will built-in Claude calls inside an artifact keep working on my domain?
 
-No , not on its own. The call is made within the artifact when users log in to Claude. On your domain, you'll need a separate servr component with its own API key. Your agent can set it up, and you'll need to store the key as a secret.
+No. On `claude.ai`, those calls authenticate through the visitor's Claude account. On your own domain, your agent must move the call to a server route backed by your own API key stored as a private runtime secret.
 
-### Can I continue to use the artifact link?
+### Does hosting on my own domain break the original claude.ai link?
 
-Yes. The link to claude.ai will continue to work regardless of your new site , as long as you don't revoke acecss. The two versions will develop separately from each other after the migration.
+No. The `claude.ai` share link stays active as long as you do not unpublish or revoke it, though edits made in each place evolve separately from that point on.
 
-### Do I need programming skills?
+### Do I need to write code myself to migrate an artifact?
 
-You don't have to write the code yourself. You decide what the page should do and cehck the preview. Your agent handles the deployment , building, and publishing.
+No. You test the Dev preview, verify the behavior, and approve the move to Prod while your agent handles extracting assets, building, configuring routes, and deploying.
 
-## Assign the task to your agent
+## Hand the migration to your agent
 
-Your artifact will no longer just appear as  a link in a chat, but as a page at your address. Let your agent know if you'd like to see a preview first or connect the domain rgiht away.
-
-For instructions on how to get from an exported app to a live site, see [Hosting an Exported Lovable App](/blog/host-a-lovable-app-after-export). If you want to use  your own agent instead of a built-in assistant, read [Using Your Own Coding Agent Insead of Lovable](/blog/lovable-alternative-bring-your-own-llm). The technical limitations for static apps are listed on the page [Hosting Vite and React](/frameworks/vite).
+Once your artifact works in Dev, decide whether to launch on the platform hostname first or bind your custom domain right away. If you are migrating a multi-file app rather than a single-file artifact, check [hosting a Lovable app after export](/blog/host-a-lovable-app-after-export) or read [using your own coding agent as a Lovable alternative](/blog/lovable-alternative-bring-your-own-llm). Technical CSP and asset rules for static sites are covered in the [Vite and React hosting guide](/frameworks/vite).

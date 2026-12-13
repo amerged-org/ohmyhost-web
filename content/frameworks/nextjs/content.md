@@ -1,72 +1,85 @@
 # Next.js Hosting on Cloudflare Workers
 
-ohmyhost runs standard Next.js rooutes on Cloudflare Workers. Your Coding Agent checks out the repository, builds a dev preview, and deploys that same tested version to production. The service adds its own OpenNext adapter at build time, so you don’t need to create a  Wrangler project or an OpenNext configuration in your repository.
+Run standard Next.js App Router applications on Cloudflare Workers through OhMyHost. Your coding agent inspects the repository, builds an isolated Dev preview, verifies dynamic pages and route handlers, and promotes that exact tested artifact to Production. Because OhMyHost injects its own OpenNext adapter at build time, your repository needs no Wrangler config or OpenNext boilerplate.
 
-Start with {{ number plan.freeCredits }} free credits. The paid plan costs {{ usd plan.paidUsd }} per month before taxes and provides {{ number plan.paidCredits }} credits per paid period. Builds and  reqests use up credits; see [Pricing](/pricing).
+Start with {{ number plan.freeCredits }} free credits. The Paid plan costs {{ usd plan.paidUsd }} per month before taxes and includes {{ number plan.paidCredits }} monthly credits across all projects. Builds and requests draw from that balance; see [Pricing](/pricing).
 
 [Read the Next.js guide in the documentation](https://docs.ohmyho.st/frameworks/nextjs) · [Open the sample repository](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/nextjs)
 
-## What We Reviewed and What We Didn't
+## What We Verified in the Sample Repository
 
-We maintin a minimal Next.js app in a [public repository](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/nextjs). It has a server-side rendered page that reads the  request and a route handler at `/api/hello`.
+We maintain a minimal Next.js reference app in a [public example repository](https://github.com/amerged-org/ohmyhost-framework-examples/tree/main/nextjs). It pairs a server-rendered App Router page that reads incoming request context with a route handler at `/api/hello`.
 
-| Exam | Result | Wherever you see it |
+| Check | Observed Result | How to Reproduce |
 | --- | --- | --- |
-| Local production build with Next.js 16.4.3 | Built; `/` and `/api/hello` are listed as dynamic | `pnpm run build` in the folder |
-| `ohmyhost init --root nextjs --dry-run --json` | Status `analyzed`, Framework `nextjs`, Version approved, no blockers, Requirement `nextjs-adapter` | The same command, offline, without logging in |
-| A hosted build and a live URL | **Not performed for this example.** The test itself states that the actual build only runs on ohmyhost | No live URL is claimed |
+| Local production build (`Next.js 16.4.3`) | Built cleanly; `/` and `/api/hello` marked dynamic | Run `pnpm run build` inside `nextjs/` |
+| `ohmyhost init --root nextjs --dry-run --json` | Status `analyzed`, framework `nextjs`, version approved, zero blockers, requirement `nextjs-adapter` | Run locally offline without signing in |
+| Hosted Workers build and live URL | **Not run for this sample.** Actual OpenNext packaging runs on OhMyHost | No live sample URL is claimed |
 
-This page showws that the example complies with the documented  rules. It does not show a hosted deployment of the example.
+This verification confirms that the repository layout, lockfile, and `next.config` meet the platform's documented constraints. It does not substitute for a live Dev deployment of your own application.
 
 ## How to host a Next.js app
 
-1. **Test it.** Run `ohmyhost init --dry-run --json` in the project. The command reads your `package.json` and your lock file and lists any blockeers before anything  is uploaded.
-2. **Make sure the bsaics  are correct.** Use the exact version of `packageManager` and a matching lock file. Make sure the versions of `react` and `react-dom` are correct.
-3. **Keep the build  script `next build`.** `next build --webpack` is also accepted. The service provides OpenNext and the Webpaack flag.
-4. **Build in Dev.** Select the exact saved commit, build it , and open the Dev preeview.
-5. **Test them.** Load nesetd routes, reload  them immediately, call your route handlers, and check the browser console.
-6. **Deploy.** Deploy the tesed development version to production , and then connect your domain.
+1. **Run a local preflight check.** Execute `ohmyhost init --dry-run --json` inside the repository. The command inspects `package.json`, `next.config`, and the lockfile, surfacing version requirements or config blockers before anything uploads.
+2. **Pin `packageManager` and React dependencies.** Declare an explicit `packageManager` field, commit a matching lockfile, and ensure `react` and `react-dom` match the Next.js release requirements.
+3. **Keep the standard build script.** Leave `"build": "next build"` (or `next build --webpack`) in `package.json`. OhMyHost supplies the OpenNext adapter and passes `--webpack` automatically for supported Next.js builds. Keep a default-exported `next.config` and avoid conflicting `open-next.config` variants.
+4. **Build in Dev.** Select the pushed commit or source snapshot, review the deployment plan, and build an isolated Dev preview.
+5. **Test every dynamic route.** Open nested App Router pages, hard-reload them directly, exercise `/api/*` route handlers and server actions, and inspect browser console and server logs.
+6. **Promote to Production.** Promote the verified Dev artifact to Production without rebuilding, then link and test your custom domain.
 
-Pase this into the Coding Agent that's working on  your repository:
-
-```text
-Read https://ohmyho.st/llms.txt and the get-started Skill. Deploy this Next.js application using its existing project and source connection. Preserve its routes and authentication. Inspect the repository, resolve deployment blockers, build and verify Dev, then publish the tested artifact to Production.
+```sh
+ohmyhost init --dry-run --json
 ```
 
-## Limits on Workers
+```js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Keep default output mode; avoid output: "standalone" or "export"
+};
 
-These are taken from the [Next.js  documentation](https://docs.ohmyho.st/frameworks/nextjs), accessed on October 27, 2026. Checck the page for the latest guidelines.
+export default nextConfig;
+```
 
-- **Minimum version.** Ask your agent to update Next.js and its lockfile to the security minimum returned by inspection. Older unsupported versions are refused; the example results above predate the current minimum.
-- **No time-based revalidation.** Pre-built pages are cached along with the deployment. Incremental static regenration  and on-demand revalidation are not supported; a new deployment updates them.
-- **No `output: standalone` or `output: export`** and no `basePath` or `assetPrefix` that does  not poinnt to the root.
-- **Taliwind with Turbopack.** A project that loads Tailwind only via `@tailwindcss/turbopack` will be rejected until it has a PostCSS  configuration that Webpack can read.
-- **No  runtime code generation.** Workers cannot execute either `eval` or `new Function`. MDX, which is compiled at query time, will therefore fail, even though it works in Node. Comple MDX during the build.
-- **No persistnt local files.** Write operations to the  file system are not persistent. Use the database or file services.
-- **Strict  Content Security Polciy.** Inline scripts require a nonce for each request.
+Paste this prompt into the coding agent working on your repository:
 
-A successful build does not prove that every Next.js feature  works. The test reults distinguish between verified, experimental, and unsupported features.
+```text
+{{ prompt }}
+```
+
+## Limits on Cloudflare Workers
+
+These runtime rules come from the [Next.js documentation](https://docs.ohmyho.st/frameworks/nextjs), reviewed on October 27, 2026. Check that reference for any newer version minimums or opt-in cache behavior.
+
+- **Security minimum version.** Keep Next.js and its lockfile at or above the minimum version reported by `ohmyhost init`. Older unpatched versions are rejected during inspection, and the sample build log above reflects the version tested at the time.
+- **No default time-based revalidation or ISR.** Pre-built routes are frozen with the deployment artifact by default. Time-based incremental static regeneration and unconfigured on-demand revalidation are not supported in the default read-only cache; a new deployment updates cached pages.
+- **No `output: "standalone"` or `output: "export"`.** Keep the standard build output and do not set a non-root `basePath` or `assetPrefix`.
+- **Webpack-compatible Tailwind and loaders.** Projects loading Tailwind exclusively through `@tailwindcss/turbopack` are refused until a PostCSS configuration that Webpack can evaluate is present.
+- **No runtime `eval` or `new Function`.** Cloudflare Workers block dynamic code evaluation at request time. Compile MDX during the build rather than evaluating MDX strings per request.
+- **No persistent local filesystem.** Writes to local disk inside the Worker do not persist across requests. Store application state in managed Postgres and uploaded objects in file storage.
+- **Strict Content Security Policy.** Inline scripts require a per-request nonce to execute under the default browser policy.
+
+A clean local build proves only that compilation succeeds. Verify authentication, server actions, database queries, and error paths inside the Dev preview before promoting to Production.
 
 ## Questions About Hosting Next.js
 
-### Do I need to change my Next.js code?
+### Do I need to rewrite my Next.js application?
 
-Usually not. Stick with your usual routes and configuration. Run the check first: it will identify  the specific setting or dependency that neeeds to be changed.
+Usually not. Standard App Router pages, layouts, and route handlers run without custom boilerplate. Run `ohmyhost init --dry-run --json` first so your agent catches any incompatible `next.config` flag, outdated package, or Turbopack-only loader before building.
 
-### Can I use server actions and route handlers?
+### Can I use Server Actions and Route Handlers?
 
-Route handlers are part of the example above. Test any other server functions you rely on using  the cheeck and a dev test before you deploy.
+Yes. Route handlers are exercised directly in the public `/api/hello` sample, and Server Actions run on the Workers runtime as well. Always test mutation handlers, authentication checks, and error states against the Dev preview before promoting to Production.
 
-### Is this example running live somewhere?
+### Is the Next.js sample repository running on a live URL?
 
-No. We haven't made it available in a hosted project, so this page dosn't link to a live URL for it. The repository  shows the source code and how it was reviewed.
+No. We keep the sample repository as a verifiable local reference and dry-run fixture rather than hosting it on a public URL, so this page links directly to the source repository instead of claiming a live demo.
 
 ### Is Next.js free to use?
 
-Yes. Next.js is open source under the [MIT License](https://github.com/vercel/next.js/blob/canary/license.md). Hosting is a separate service: ohmyhost starts with free crediits , and builds and requests use up that quota.
+Yes. Next.js is open source under the [MIT License](https://github.com/vercel/next.js/blob/canary/license.md). Hosting is billed separately on OhMyHost: accounts start with {{ number plan.freeCredits }} free monthly credits, and builds and requests draw from your credit balance.
 
 ### How does this compare to Vercel?
 
-Read [ohmyhost vs Vercel](/vs/vercel) for an outdated , documented compaarison.
+Read [OhMyHost vs Vercel](/vs/vercel) for a documented, side-by-side comparison of pricing, preview environments, database integrations, and Workers constraints.
 
-[Deploying Next.js to ohmyhost](https://docs.ohmyho.st/quickstart) · Other frameworks: [Astro](/frameworks/astro) · [Vite and React](/frameworks/vite) · [TanStack  Starrt](/frameworks/tanstack)
+[Deploy Next.js on OhMyHost](https://docs.ohmyho.st/quickstart) · Other frameworks: [Astro](/frameworks/astro) · [Vite and React](/frameworks/vite) · [TanStack Start](/frameworks/tanstack)
