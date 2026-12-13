@@ -58,11 +58,11 @@ modification date for substantive changes. Existing articles may be improved tog
    comparisons and articles, then revisit older pages to add useful links back to the new article.
    Use descriptive link text. Every published article needs an incoming link in another published
    page's body; its own links, the blog index, shared navigation and footer do not count.
-4. Run `pnpm content:quality` and `pnpm content:links` for read-only checks of the authored tree,
-   then `pnpm test` for the full content and rendering checks. Both reject editorial noise,
-   unrounded rates, prose MCP tool dumps, broken internal destinations, draft destinations and
-   articles without incoming editorial links. Complete the normal lint, typecheck and build checks
-   before release.
+4. Run `pnpm content:quality`, `pnpm content:links`, and `pnpm content:review --changed`
+   (passing `--env-file` if your OpenRouter/OpenAI key lives outside the shell) during authoring
+   to check deterministic prose rules, internal links, and the LLM editorial quality rubric, then
+   run `pnpm test` for the full content and rendering checks. Complete the normal lint, typecheck
+   and build checks before release (`content:review` stays local so offline CI needs no API secrets).
 5. After publication, verify the live article and the revised older pages, including their links,
    author byline and Markdown representation.
 

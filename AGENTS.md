@@ -29,8 +29,9 @@
   carries the date it was read.
 - The homepage and `/brand` are approved design artifacts, verified by SHA-256 during preparation.
   Change them only through the documented approval path.
-- Run `pnpm content:quality`, `pnpm content:links`, and `pnpm test` before committing; the content
-  truth gate covers editorial quality, structure, links, traceable numbers and word floors.
+- Run `pnpm content:quality`, `pnpm content:links`, `pnpm content:review --changed` (locally when
+  authoring or revising pages), and `pnpm test` before committing; the content truth gate covers
+  editorial quality, structure, links, traceable numbers and word floors.
 - Every published blog article is indexable and automatically included in the website sitemap.
   Published comparison pages, the homepage and the blog index are also included. Approve any
   additions to the other indexable landing pages explicitly.
