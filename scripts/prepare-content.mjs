@@ -89,6 +89,12 @@ async function main() {
           throw new Error(`unknown meter: ${meter}`);
         return format.rate(meter);
       }
+      case "shortRate": {
+        const meter = args.join(" ");
+        if (!(meter in CREDIT_RATES))
+          throw new Error(`unknown meter: ${meter}`);
+        return format.shortRate(meter);
+      }
       case "checked":
         return format.checkedLine(lookup(data.VENDORS, first, "vendor"));
       case "sources":

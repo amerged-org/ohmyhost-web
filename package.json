@@ -14,6 +14,7 @@
     "pages:prepare": "node scripts/prepare-pages.mjs",
     "content:prepare": "node scripts/prepare-content.mjs",
     "content:links": "node scripts/check-content-links.mjs",
+    "content:quality": "node scripts/check-editorial-quality.mjs",
     "prepare:all": "node scripts/prepare-pages.mjs && node scripts/prepare-content.mjs",
     "build": "pnpm prepare:all && tsc --project tsconfig.build.json && wrangler deploy --dry-run --outdir dist/worker-bundle --config wrangler.jsonc",
     "typecheck": "tsc --project tsconfig.json --noEmit",

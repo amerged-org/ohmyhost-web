@@ -22,12 +22,15 @@
 - The folder path under `content/` is the URL. Nothing stores a URL; canonical, breadcrumbs, the
   sitemap and the blog index are derived from the tree.
 - Numbers are never typed into prose. Use a `{{ … }}` token; an unknown token fails the build.
+  Use `{{ shortRate … }}` in indexable prose rather than 6-decimal `{{ rate … }}` strings.
+- Follow `docs/editorial-pipeline.md` for all indexable pages: clean English developer prose,
+  no synthetic typos or spacing slips, and no internal MCP tool-name dumping in prose.
 - A competitor number is recorded only when a dated screenshot shows it, and every quoted price
   carries the date it was read.
 - The homepage and `/brand` are approved design artifacts, verified by SHA-256 during preparation.
   Change them only through the documented approval path.
-- Run `pnpm test` before committing; the content truth gate covers structure, links, traceable
-  numbers and word floors.
+- Run `pnpm content:quality`, `pnpm content:links`, and `pnpm test` before committing; the content
+  truth gate covers editorial quality, structure, links, traceable numbers and word floors.
 - Every published blog article is indexable and automatically included in the website sitemap.
   Published comparison pages, the homepage and the blog index are also included. Approve any
   additions to the other indexable landing pages explicitly.

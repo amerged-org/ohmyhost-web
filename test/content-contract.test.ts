@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { SKILL_RESOURCES } from "../src/generated-skills.js";
 import { expect, it } from "vitest";
 
+import { auditEditorialQuality } from "../src/content/editorial-quality.js";
 import {
   CTA_PROMPT,
   checkedLine,
@@ -25,7 +26,7 @@ import {
   PRIVATE_ARTICLE_BODIES,
 } from "../src/customer-entry.js";
 import { CREDIT_RATES } from "../src/generated-pricing.js";
-import { PAGE_META } from "../src/page-meta.js";
+import { isIndexablePage, PAGE_META } from "../src/page-meta.js";
 import { CONTENT_PAGE_LIST } from "../src/pages/index.js";
 
 const root = new URL("../", import.meta.url);
@@ -224,6 +225,13 @@ it("keeps every editorial page inside the words, numbers and sources contract", 
       expect(html, `${path} forbidden ${pattern} (html)`).not.toMatch(pattern);
     }
     expect(markdown, `${path} exclamation`).not.toMatch(/!(?![[\]])/u);
+    if (
+      CONTENT_PATHS.has(path) &&
+      isIndexablePage(path) &&
+      !PRIVATE_ARTICLE_BODIES.has(path)
+    ) {
+      expect(auditEditorialQuality(path, markdown), path).toEqual([]);
+    }
     const floor = ANNOUNCEMENTS.has(path)
       ? 150
       : (FLOORS.find(([pattern]) => pattern.test(path))?.[1] ?? 0);

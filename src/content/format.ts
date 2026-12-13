@@ -79,6 +79,24 @@ export function rate(meter: MeterId): string {
   return `${row.credits} credits per ${number(row.quantity)} ${row.unit}`;
 }
 
+const SHORT_UNITS: Partial<Record<MeterId, string>> = {
+  "wfp.script": "deployed script per month",
+  "domain.custom_hostname": "custom hostname per month",
+  "r2.storage.standard": "GB per 30 days",
+};
+
+/** Human-readable rate for prose: "about 98.57 credits per 1,000,000 requests" or "0.18 credits per 1 sent recipient". */
+export function shortRate(meter: MeterId): string {
+  const row = CREDIT_RATES[meter];
+  const fraction = row.credits.split(".")[1] ?? "";
+  const value =
+    fraction.length > 3
+      ? `about ${number(Number(row.credits), 2)}`
+      : number(Number(row.credits));
+  const shortUnit = SHORT_UNITS[meter];
+  return `${value} credits per ${shortUnit ?? `${number(row.quantity)} ${row.unit}`}`;
+}
+
 export function scenarioUsd(scenario: Scenario): number {
   return scenario.parts.reduce(
     (sum, part) => sum + part.fact.usd * (part.times ?? 1),

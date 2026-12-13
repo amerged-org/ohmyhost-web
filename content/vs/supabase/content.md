@@ -1,157 +1,163 @@
-# A Supabase alternative that bills for Postgres based on active hours
+# A Supabase alternative that bills Postgres by active hours
 
-The part that really stings with Supabase is the fourth  project. Pro starts at {{ usd vendor.supabase.pro }} per month and covers the instance for the first project. After that, each additional project costs {{ usd vendor.supabase.microProject }} per month for its own micro-instance, regardless of whether anyone actually worked on it that moonth.
-
-There is no per-project fee here. {{ usd plan.paidUsd }} per month, you purchase {{ number plan.paidCredits }} credits that are shared across all projects. The {{ number 512 }} MiB database costs {{ credits unit.activeDatabaseHour512 }} per active hour; storage meia and seven-day backups are included. After five minutes of inactivity , RAM is no longer billed. Customer files and reserved worker resources have their own rates.
+Supabase prices Postgres per running project: Pro starts at {{ usd vendor.supabase.pro }} per month for your first Micro instance, then adds {{ usd vendor.supabase.microProject }} per month for each extra project whether anyone opens it or not. ohmyhost meters Postgres by active RAM hours at {{ credits unit.activeDatabaseHour512 }} for {{ number 512 }} MiB—with disk and seven-day backups included—from one {{ usd plan.paidUsd }} balance shared across every project.
 
 {{ figure bills.supabase }}
 
-## What Supabase Charges
+## What Supabase charges
 
-Supabase charges first by organization, then by the computing power of each project. The Pro plan starts at {{ usd vendor.supabase.pro }} per month and covers {{ text vendor.supabase.pro.includes }}. The  frist Micro instance is the only computing power covered by the plan.
+Supabase bills first at the organization level and then by per-project compute instances. The Pro plan starts at {{ usd vendor.supabase.pro }} per month and includes {{ text vendor.supabase.pro.includes }}. That first Micro instance is the only compute included in the base subscription.
 
-Each additional project requires its own instance. A Micro plan costs {{ usd vendor.supabase.microProject }} per month, a Small plan costs {{ usd vendor.supabase.smallProject }} per month. {{ text scenario.supabaseFiveProjects.name }} cost {{ usd scenario.supabaseFiveProjects }} per month, not incluing storage or egress fees. That’s Supabase’s per-project pricing in a nutshell: the plan, plus one instance for  each project after the first.
+Every additional active database requires its own paid instance: {{ usd vendor.supabase.microProject }} per month for Micro, or {{ usd vendor.supabase.smallProject }} per month for Small. Running {{ text scenario.supabaseFiveProjects.name }} totals {{ usd scenario.supabaseFiveProjects }} per month before extra storage or egress.
 
-Beyond the included quotas , the data store costs {{ usd vendor.supabase.diskGb }} {{ text vendor.supabase.diskGb.unit }}. Egress costs {{ usd vendor.supabase.egressGb }} {{ text vendor.supabase.egressGb.unit }} or {{ usd vendor.supabase.cachedEgressGb }} {{ text vendor.supabase.cachedEgressGb.unit }}. The instance runs for the entire month, regardless of whether anyone quueries it or not. That’s the trade-off Supabase offers, and for a database that’s never idle, it’s a good one.
-
-The hosting for the app itself isn't included in this invoice. A Supabase project requires a separate hosting account , which is why the graphic above shows three invoces stacked on top of each other.
+Beyond included quotas, disk adds {{ usd vendor.supabase.diskGb }} {{ text vendor.supabase.diskGb.unit }}, and egress adds {{ usd vendor.supabase.egressGb }} {{ text vendor.supabase.egressGb.unit }} ({{ usd vendor.supabase.cachedEgressGb }} {{ text vendor.supabase.cachedEgressGb.unit }}). Because each instance stays online 24/7, Supabase's fixed pricing favors databases under continuous load—and because Supabase is a backend platform rather than a frontend host, you still need a separate account to host your web app.
 
 {{ checked supabase }}
 
-## Postgres on ohmyhost: Profiles and Credits
+## Postgres on ohmyhost: sizes and credits
 
-ohmyhost runs your Astro, Next.js, Vite/React, or TanStack startup app on Workers and provides a managed Postgres database alongside it if the app declares one. There is no base price. The Free plan receives {{ number plan.freeCredits }} cerdits per UTC month. The Paid plan costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits per billling period. Monthly credits expire at the end of the period. Top-ups never expire, are only available for purchase with the Paid  plan, and provide {{ number plan.topUpPerUsd }} credits per dollar. For the portion of a checkout exceeding the first hundred dollars , the rate increases to {{ number plan.topUpPerUsdAbove100 }} credits per dollar.
-
-The database uses RAM as long as it is active. The allocated storage and seven-day backups are  incuded in the selected size.
+ohmyhost deploys Astro, Next.js, Vite with React, and TanStack Start apps on Cloudflare Workers and attaches managed Postgres to any project that declares a database. There is no per-project base fee. Free gives {{ number plan.freeCredits }} credits per UTC month, while Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits. Monthly credits expire at period end; Paid accounts can purchase non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge stays off unless enabled).
 
 ### Five database sizes
 
 {{ table databaseSizes }}
 
-The fixed RAM rate is {{ rate pgcf.memory.active }}, calculated proportionally based on active time. The selected size incluudes the entire storage volume and seven-day backups; CPU , network, and connections are not billed separately. A wave of queries wakes up the databaase; five minutes of inactivity triggers sleep mode. Use database_compute_get to view the actual size and status without waking the database, and use memory_mib together with database_compute_set to request an approved increase. Reducing the storage size while the  database is running is not permitted. Read the [Database Documentation](https://docs.ohmyho.st/database) for the local psql utility and the limits on migrations.
+Active compute bills proportionally at {{ shortRate pgcf.memory.active }}. Each size bundles its total Postgres disk volume (including WAL and filesystem overhead) and seven-day backups, with zero separate charges for CPU, network, or connection count. Incoming queries wake a sleeping database; five minutes without queries puts it back to sleep with zero RAM billing while asleep. You can inspect current size and wake state without waking the instance, and scale RAM up through your agent (shrinking storage while running is not allowed; see [Database docs](https://docs.ohmyho.st/database)).
 
-The entire PostgreSQL data volume is included, including the WAL and file system overhead. Not all of this space is available for application data. A provided script uses {{ rate wfp.script }}, so the example  of an inactive project costs about {{ credits workload.idleDatabase }} per month, even thoguh idle database RAM, allocated storage, and backups are free.
+Because each deployed Worker script runs {{ shortRate wfp.script }}, an idle database project costs roughly {{ credits workload.idleDatabase }} per month—just the hosted script, while sleeping RAM, disk, and backups cost nothing.
 
-### Five Relaxing Projects for a Month
+### Five quiet projects for a month
 
 {{ table workload.fiveQuietProjects }}
 
-This fleet fits within a paid month with credits to spare, and these are the same five projects that would require five instances on Supabase. Each project draws from the organizattion’s single credit balance. A project can have a [monthly budget](https://docs.ohmyho.st/budgets) that either continues with warnings or halts new work; a balance of zero triggers a seven-day  grace period during which funded services continue to run. Automatic top-ups are disabled unnless the owner enables them, so you must top up manually. The US is the default region; you can select the EU once per project during creation , at identical prices.
+All five projects fit comfortably inside one {{ usd plan.paidUsd }} Paid month with headroom left over—the same five projects that require five separate compute instances on Supabase. Every project draws from your workspace's single credit pool, optionally capped by a monthly [project budget](https://docs.ohmyho.st/budgets) in `continue` or `stop` mode. If workspace credits hit zero, a seven-day grace period keeps funded services running before unfunded services suspend.
 
 ## Keep Supabase or import a dump
 
-Consider keeping the extrnal backend and importing its database as  separate processes. Each one needs to be verified against the actual application.
+Keeping Supabase and migrating Postgres into ohmyhost are separate decisions, and both should be verified against your actual codebase before changing DNS.
 
-### Path 1: Host on ohmyhost, keep the Supabase project
+### Path 1: Host on ohmyhost, keep Supabase
 
-A Lovable export usually comes as a Vite/React repository backed by a Supabase project. Before the agent  retains this backend , it inventories the actual export and declares the exact browser connection origins in `runtime.browser` and `ohmyhost.yaml`; external scripts, images, and other resource types have their own declarations. Server-side HTTPS requests use `runtime.egress.allow` instead, with a maximum of {{ number 13 }} exact HTTPS origins and resstrictive standards for undeclared services. Public keys may remain in the browser bundle; private keys belong in the private runtime and are passed via local stdin input from secret_set_command or the supported input in the remote protal. A direct Postgres connection from the worker to Supabase is not available, so server code uses the HTTPS API. Test login, protected read and write access, and all files or backend functions used in Dev before switching production traffic over.
+A Lovable or Bolt export typically ships a Vite/React frontend wired to Supabase. Your coding agent audits the repo and declares exact browser connection origins alongside server-side HTTPS allowlists (up to {{ number 13 }} exact HTTPS origins) inside `ohmyhost.yaml`, leaving undeclared origins blocked:
 
-You continue to pay Supabase for the database, and ohmyhost only charges for hosting: requests , CPU time, build seconds, and the script provided. The first step of the migration skill—takking stock of what the app actually calls—shows you whether this approach is sufficient. A package name alone isn’t a reason to move anything.
+```yaml
+version: 1
+runtime:
+  browser:
+    connect:
+      - https://your-project-ref.supabase.co
+  egress:
+    allow:
+      - https://your-project-ref.supabase.co
+```
 
-### Path 2: Import Database
+Publishable client keys stay in the frontend bundle, while server-only keys pass into runtime secrets via terminal stdin commands or the private remote portal link. Workers do not open raw TCP Postgres sockets to Supabase, so server routes call Supabase over HTTPS. Supabase's own billing stays separate while ohmyhost meters only frontend builds, requests, CPU milliseconds, and the deployed script.
 
-Request the [Migration Skill](/skills/ohmyhost-migrate-supabase-postgres/SKILL.md). The aent runs `ohmyhost init --dry-run --json`, inventories actual database queries, RPCs, RLS claims, auth sessions, storage calls, Edge Functions, and real-time subscriptions, and tells you what’s being migrated, what requires source changes, and what has no  counterpart.
+### Path 2: Migrate schema and rows to managed Postgres
 
-The schema is derived from a PostgreSQL  dump of only the structure of your `public` schema (plus an app-specific `private` schema) and is converted into validated, additive [migration files](https://docs.ohmyho.st/migrations) named `YYYYMMDDHHMMSS_name.sql` in your reposiory. The Supabase schemas `auth` and `storage` are never included in this output. RLS policies are omitted and counted for validation because data access to ohyho.st occurs server-side via the `OHMYHOST_DATABASE` binding rather than through browser-based PostgREST calls, and each use case re-validates its permissions in the code. Rows are inserted via temporary access from database_access_create or `ohmyhost database psql`; this can write rows but never modify the schema , and is revoked upon expiration. The agent checks read and write operations on Dev; afterward, promotion_plan and promotion_execute apply the migrations to Prod without copying Dev records.
+Invoke the [Migration Skill](/skills/ohmyhost-migrate-supabase-postgres/SKILL.md) to run `ohmyhost init --dry-run --json` and catalog every query, RPC, RLS claim, auth check, storage call, Edge Function, and Realtime subscription in your codebase.
 
-Be clear about what a dump doesn't include: Auth users, storage objects, Edge Functions, and Realtime. Each of these is a separate decision, and the skill identifies the  gap rather than petending everything is fine.
+Schema conversion reads a structure-only dump of your `public` (and optional `private`) schemas and emits additive [migration files](https://docs.ohmyho.st/migrations) such as `20261101120000_init.sql`. Supabase's `auth` and `storage` schemas are never exported. Because ohmyhost apps query Postgres from server routes via the `OHMYHOST_DATABASE` binding rather than browser PostgREST calls, Supabase RLS policies are omitted from the migration output and permission checks move into your server handlers:
 
-### The departure takes the same form
+```sql
+-- YYYYMMDDHHMMSS_init.sql (additive schema migration for server-side binding)
+create table if not exists items (
+  id uuid primary key default gen_random_uuid(),
+  owner_id text not null,
+  title text not null,
+  created_at timestamptz not null default now()
+);
+```
 
-Exports on ohmyhost are on-demand, asynchronous , and free. project_export_create provides a password-encrypted ZIP file containing a portable SQL dump, limited to one requst per project within a rolling 24-hour period, downloadable via a signed link valid for 24 hours, even with a zero balance. Files, source  code, and secrets are not included in the archive, and there is no schedule. Restore it on any Postgres instance, including Supabase. See [ohmyhost-export-database](/skills/ohmyhost-export-database/SKILL.md) and the [backup documentaation](https://docs.ohmyho.st/backups).
+Load rows over time-limited `ohmyhost database psql` credentials (which permit row writes without altering schema and expire automatically), verify reads and writes in Dev, and promote migrations cleanly to Prod without copying Dev rows. Be explicit about boundaries: auth users, storage buckets, Edge Functions, and Realtime channels are not inside a SQL dump.
 
-## You remain in control of authentication
+Whenever you want to export later, workspace owners can request an asynchronous, password-encrypted ZIP containing a portable SQL dump—one request per project per rolling 24-hour window, downloadable for 24 hours, free even at zero credits ([Export skill](/skills/ohmyhost-export-database/SKILL.md), [Backups](https://docs.ohmyho.st/backups)).
 
-ohmyhost does not replace Supabase Auth. It does not have its own user pool, its own catalog of social providers , or its own MFA service. Application users belong to the provider you choose, and two integrations have been verfiied:
+## You keep control of end-user authentication
 
-- **Better Auth**, using the managed bridge, which is explicitly selected in your projet configuration. The bridge has its own `auth` schema and database sessions , and requires the managed database. Managed Mail is optional for the registration of verified users and  sessions; the bridge’s verification and reset emails require its configured platform sender, paid access, and a verified sender domain. Set up this sender via mail_setup and checck mail_status if you use these email actions. A self-hosted Better Auth implementation with its own sender is a common application dependency; simply installing Better Auth does not select the managed bridge.
-- **WorkOS AuthKit**, self-hosted. You provide your  WorkOS acconut; the agent configures callback URLs for each environment and sets the client secret using secret_set_command.
+ohmyhost never replaces your application's user pool or authentication provider. Two integrations are verified:
 
-If you keep the Supabase project, you'll keep Supabase Auth; the hosted app will continue to call it. If you import the dump and want to move away from Supabase Auth, the migration sill’s optional mode replaces `auth.users` in the UUID table `auth."user"` with Better Auth and `auth.uid()` with a server-side helper. Test login, protected routes, session renewal, and  logout on Dev before deploying them to Prod.
+- **Better Auth:** either use the managed Better Auth bridge (explicitly enabled in project config with its own `auth` schema on managed Postgres; optional password-reset/verification emails require a Paid plan and verified sender domain) or run self-hosted Better Auth as a normal dependency.
+- **WorkOS AuthKit (self-hosted):** supply your own WorkOS account, wire Dev and Prod callback URLs, and store the client secret via terminal stdin.
 
-Your own login at ohmyhost and your agent's  login run on WorkOS and are separate entities: identity_get returns who is deploying, never who is loggged into your app. Read [Application Authentication](https://docs.ohmyho.st/application-auth) before you decide.
+If you keep Supabase, you keep Supabase Auth as-is. If you migrate away from Supabase Auth, the migration skill can map `auth.users` references to Better Auth's `auth."user"` table and server-side session checks ([Application Auth](https://docs.ohmyho.st/application-auth)). Your developer login to ohmyhost stays completely separate from your application's users.
 
-## In a direct comparison
+## Side-by-side comparison
 
 {{ figure comparison.supabase }}
 
-| | Supabase Pro | ohmyhost Paid |
+| Capability | Supabase Pro | ohmyhost Paid |
 | --- | --- | --- |
-| Base Price | {{ usd vendor.supabase.pro }} per month, starting at | {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits |
-| Second Project | {{ usd vendor.supabase.microProject }} per month for his micro-instance | No base price; it's deducted from the same balance |
-| Database Computing Power | First Micro instance included; runs for the entire month | {{ rate pgcf.memory.active }}; selected RAM is calculated only when active |
-| Data Storage Media | {{ usd vendor.supabase.diskGb }} {{ text vendor.supabase.diskGb.unit }} | The total nominal volume depends on the amount of RAM; PostgreSQL/WAL uses a portion of it |
-| Egress | {{ usd vendor.supabase.egressGb }} {{ text vendor.supabase.egressGb.unit }} | Workers bandwidth is not calculated |
-| App Hosting | a personal account | Next.js, Vite/React, TanStack: Launch from GitHub |
-| Auth | Supabase Auth | Yours: Better Auth or WorkOS AuthKit |
-| Real-time | yes | no |
-| Retrieve data | in-house tools | Password-encrypted SQL ZIP file, once per project and rolling day, free of charge |
+| Base price | {{ usd vendor.supabase.pro }} per month, from | {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits |
+| Extra project | {{ usd vendor.supabase.microProject }} per month per Micro instance | Zero base fee; draws from shared balance |
+| Database compute | First Micro instance included (24/7) | {{ shortRate pgcf.memory.active }}, billed only when awake |
+| Disk storage | {{ usd vendor.supabase.diskGb }} {{ text vendor.supabase.diskGb.unit }} | Total disk bundled per RAM tier (includes WAL/overhead) |
+| Egress | {{ usd vendor.supabase.egressGb }} {{ text vendor.supabase.egressGb.unit }} | Worker bandwidth unbilled |
+| App hosting | Separate hosting account needed | Astro, Next.js, Vite/React, TanStack Start on Workers |
+| User auth | Hosted Supabase Auth | Yours: Better Auth or WorkOS AuthKit |
+| Realtime | Included | Not built in |
+| Data export | Standard Postgres tools | Free password-encrypted SQL ZIP once per rolling 24 hours |
 
-A heavily used app looks different from five less active ones. {{ text workload.smallApp.name }} costs around {{ credits workload.smallApp }} on ohmyhost, including hosting, email, and a database. A daatabase that  never goes to sleep is where Supabase has the edge, as the next section shows.
-
-{{ checked supabase }}
+High-traffic, always-awake apps look very different from five quiet ones: {{ text workload.smallApp.name }} runs about {{ credits workload.smallApp }} on ohmyhost including hosting and mail, whereas a database that never sleeps favors Supabase's monthly fixed-price instance model. {{ checked supabase }}
 
 ## When Supabase is the better choice
 
-- **Real-time.** Supbaase pushes Postgres changes  and presence to the browser. ohmyhost does not have a managed real-time contract. An external real-time service requires its declared browser connection origins and a verified hosted subscription; switching to managed Postgres does not replace this capability with polling.
-- **Vector search.** Supabase documents pgevctor as a product path , including examples. ohmyhost makes no mention of this.
-- **Scope of Authentication.** Social providers, phone loin , and MFA from a hosted user pool. ohmyhost offers two integrations, and you manage them yourself.
-- **Edge Functions Ecosystem.** A catalog of function templates and integrations alongside the database. ohmyhost runs functions and cron jobs within the routes of your own framework, whih  is more streamlined.
-- **A database that neevr  sleeps.** {{ text workload.alwaysOnDatabase.name }} costs about {{ credits workload.alwaysOnDatabase }} on ohmyhost, or roughly {{ usdValue workload.alwaysOnDatabase }} in credit value. Supabase Pro includes the same continuously running micro-instance in its base price. Constant traffic is part of Supabase.
-- **A dashboard.** Supabase has a table editor, an SQL editor, and logs right in the browser. On ohymho.st, your agent reads a hundred lines at a time via database_query, and the portal shows projects , credits, budgets, and tokens—not your tables.
+- **Built-in Realtime.** Supabase streams Postgres row changes and presence over WebSockets directly to browsers. ohmyhost has no managed Realtime protocol; keep Supabase or another Realtime provider if live subscriptions matter.
+- **Vector search with pgvector.** Supabase documents and bundles `pgvector` as a first-class workflow; ohmyhost does not target vector workloads.
+- **Turnkey hosted auth pool.** Supabase Auth ships social logins, phone OTP, and hosted MFA out of the box, whereas ohmyhost provides integrations you configure and own.
+- **Edge Functions ecosystem.** Supabase bundles Deno Edge Functions alongside its database; ohmyhost runs server routes and cron handlers inside your web framework.
+- **Always-awake databases.** {{ text workload.alwaysOnDatabase.name }} runs roughly {{ credits workload.alwaysOnDatabase }} (about {{ usdValue workload.alwaysOnDatabase }} in credit value) on ohmyhost, whereas Supabase Pro covers a 24/7 Micro instance inside its base plan.
+- **Browser table & SQL studio.** Supabase offers an in-browser table editor, SQL console, and log viewer. On ohmyhost, your coding agent queries up to 100 rows at a time via [the MCP tool catalog](/mcp-tools.json), and `app.ohmyho.st` manages billing, budgets, and tokens rather than rows.
 
 {{ checked supabase }}
 
-## When ohmyhost is a good fit
+## When ohmyhost fits best
 
-- **Several small projects.** The five low-traffic projects listed above cost a total of around {{ credits workload.fiveQuietProjects }}; with Supabase, each one  requires its own innstance. Nine side projects and two live projects are typical for a Builder account, and there’s no base fee to worry about.
-- **Databases that are inactivve.** A portfolio page, an internal tool, or a customer demo may have hours of activity rather than hundreds. After five minutes of inactivity, the database's RAM is no longer billed; the data it contains and  its backups remain available.
-- **Credits for hosting, Postgres, email , and a domain.** The app, its database, its transactional email (Paid, billed at {{ rate mail.sent }} per recipient), and a likned custom hostname ({{ rate domain.custom_hostname }}) all draw from the same {{ number plan.paidCredits }} credits each month. The hostname requires a Paid plan or, for the Free plan, a project that displays the “Powered by ohmyho.st” label; this label waives the domain credits for both plans. No second or third accounts allowed.
-- **You deploy from Clade Code, Cursor, or Codex.** There is no deployment dashboard. The  agent plans, you confirm, and it executes: deployment_plan, then deployment_create; promotion_plan, then promotion_execute; rollback_plan, then rollback_execute.
-- **Select the region you need.** A new EU project will host its database , new files, and builds within the EU. Existing projects that have been moved to the U.S. with their owners' consent will use U.S. databases; existing R2 loocations will remain in place. Transactional email is processed in the U.S.
-- **A cap per project.** project_budget_set assigns a monthly budget to a project, whch triggers a warning or halts the project. A zero balance triggers a seven-day grace period; funded services continue to  run.
+- **Portfolios of mostly quiet apps.** Five low-traffic projects total roughly {{ credits workload.fiveQuietProjects }} per month rather than five separate monthly instances.
+- **Sleep-friendly databases.** Internal tools, client demos, and side projects wake on demand, sleep after five minutes of inactivity, and drop to zero RAM cost between sessions.
+- **Hosting, Postgres, email, and domains on one balance.** Transactional mail ({{ shortRate mail.sent }} on Paid) and custom hostnames ({{ shortRate domain.custom_hostname }}, or waived with the "Powered by ohmyho.st" badge) draw from the same {{ number plan.paidCredits }} monthly credits.
+- **Agent-driven deploys with explicit region control.** Deploy from [Claude Code](/for/claude-code), [Cursor](/for/cursor), or [Codex](/for/codex) using two-step plan-and-execute confirmations ([MCP tools reference](https://docs.ohmyho.st/mcp-tools)). Choose US (default) or EU once at project creation—at identical prices—so Postgres, builds, and object storage stay in-region (transactional mail always processes in the US).
 
 ## How to move with your agent
 
-1. Reuse the app's current project and soure code base, or choose managed versions or GitHub for a new app. A selected Lovable GitHub export can retain  its synchronization; accessible current files can be saved as a managed version.
-2. Paste the prompt below into Claude Code, Cursor , or Codex. The agent reads llms.txt and the Get-Started skill, sends you a sign-up link, and then continues with the current source by saving manged files or linking the selected GitHub repository to source_link.
-3. Tell him which path you're taking: Keep Supabase (he adds the source to `runtime.egress.allow` and passes prvate keys via local stdin input or the supported private input in the remote portal) or import (he follows the [Migration Skill](/skills/ohmyhost-migrate-supabase-postgres/SKILL.md): Inventory, schema dump to migration files , rows via time-limited access).
-4. Check the plan. deployment_plan names the build and lists the requirements; deployment_create  executes it. The agent verifiies the Dev URL using the share link from project_dev_share_link_get with a valid login and actual read and write access.
-5. Run promotion_plan, then promotion_execute. Use project_budget_set to set  an uppeer limit, if you want one.
-6. First, create a Supabase backup , and don't cancel your Supabase Pro subscription until the production tests have been passed. Keep your omhyho.st export password in a secure place.
-
-```text
-{{ prompt }}
-```
+1. **Choose your source mode.** Link an authorized GitHub repository (such as a synced Lovable export) or publish local files as managed source versions.
+2. **Connect your coding agent.** Follow the setup prompt in [Claude Code](/for/claude-code), [Cursor](/for/cursor), or [Codex](/for/codex) to sign in via browser verification and bind your workspace.
+3. **Pick keep vs. migrate.** Keep Supabase by declaring `runtime.egress.allow` and `runtime.browser` in `ohmyhost.yaml` and piping secrets over stdin, or run the [Migration Skill](/skills/ohmyhost-migrate-supabase-postgres/SKILL.md) to generate additive SQL migrations and load rows over temporary `psql` access:
+   ```sh
+   ohmyhost init --dry-run --json
+   ohmyhost database psql
+   ```
+4. **Verify Dev, then promote.** Review the deployment plan, test sign-in and database reads/writes on Dev's share link, promote the tested artifact to Prod, and optionally add a monthly stop budget.
+5. **Back up before canceling.** Export a full Supabase backup first and keep your Supabase Pro plan active until production checks pass on ohmyhost.
 
 ## FAQ
 
 ### Does ohmyhost replace Supabase Auth?
 
-No. ohmyhost hosts your app and its Postgres database; app users remain with a provider that you own. The managed Better-Auth Bridge requires its own database; managed email is optional. Its verification and reset emails use the configured platform sender and require a paid subscription as well as a verified sender domain. Your own Better-Auth implementation and your own sender remain standard dependencies , and self-hosted WorkOS AuthKit is aonther documented option. If you keep your Supabase project, you’ll keep Supabase Auth and use the hosted login. Your own ohmyhost login is a  separate WorkOOS boundary.
+No. End-user authentication stays under a provider you control: Better Auth (managed bridge or self-hosted) or self-hosted WorkOS AuthKit, or Supabase Auth if you keep your Supabase project. Your ohmyhost developer login stays separate.
 
-### Can I host on ohmyhost and keep my Supabase database?
+### Can I host my frontend on ohmyhost and keep my Supabase database?
 
-This is an otion you'll need to evaluate based on your actual application. Declare browser connections and resource origins separately in `runtime.browser` and `ohmyhost.yaml`; declare server-side HTTPS requests in `runtime.egress.allow`, which allows only exact origins specified in {{ number 13 }}. Stroe private keys in the server code using secret_set_command. A direct Postgres connection from the worker is not available. Before switching traffic , test logins, protected read and write access, as well as the files and backend functions used in the actual export on Dev. If these tests pass and you remain  with Supabase, its database billing will remain separate from the metered hosting provided by ohmyhost.
+Yes. Declare exact browser origins in `runtime.browser` and up to {{ number 13 }} server HTTPS origins in `runtime.egress.allow`, store private keys via terminal stdin secrets, and test login, reads, writes, and storage on Dev. Supabase's own database subscription remains separate.
 
-### How much does an inactive project cost on ohmyhost?
+### What does an idle Postgres project cost on ohmyhost?
 
-The provided script. A project with  a dormant database and no activity costs about {{ credits workload.idleDatabase }} per month , because database RAM is no longer charged after five minutes of inactivity, the allocated storage and seven-day backups are included, and worker bandwidth is not charged. Customer files retain their own rates. Five inactive projects, each of which waakes up for one hour, cost a total of aruond {{ credits workload.fiveQuietProjects }}, within the {{ number plan.paidCredits }} credits granted by a paid month.
+About {{ credits workload.idleDatabase }} per month for the deployed Worker script. Sleeping Postgres accrues zero RAM charges after five minutes of inactivity, with allocated disk and seven-day backups included; five quiet projects waking one hour each total about {{ credits workload.fiveQuietProjects }}.
 
-### How do I get my data back?
+### How do I export my database?
 
-Ask your agent for an export. project_export_create returns an asynchronous, password-protected ZIP file containing a portable SQL dump; the owner chooses the password. One request per project  is allowed within a rolling 24-hour period; a signed download link is valid for 24 hours, retained for seven days, free of charge, and available even with a zero balance. Files, source code, and secrets are not inculded. Restore it on any Postgres host.
+Request an export through your agent to generate a password-encrypted ZIP containing a portable SQL dump—one request per project per rolling 24-hour window, downloadable for 24 hours, free even at zero credits. Source code and object files stay separate.
 
-### Is there a fee per project?
+### Is there a per-project base fee?
 
-No. Each project draws from the organization’s single credit balance, so a second or fifth project costs only what it consumes: build seconds, requests, CPU time, active database hours, customer files , and a deployed script. A project can have a monthly budget that etiher continues with warnings or stops new work, and the portal at app.ohmyho.st shows credits and budgets per project.
+No. Every project draws from the same workspace credit pool and pays only for its own builds, requests, CPU milliseconds, active database hours, files, and deployed scripts.
 
-### Can I select the EU for my database?
+### Can I pin my database to the EU?
 
-Yes , per project and a one-time fee. If you pass `region: eu` to project_create, the project's Postgres database, files, build sandbox, and build objects will be located in the EU, and the app will run alongside its database. The US is the default region; pricing is identical in both regions, and the region cannot be changed after creation. Transactional email is sent and processed in the US regardlss.
+Yes, at no extra cost. Select the EU region once when creating a project to keep Postgres, files, and build sandboxes in the EU (US is default, pricing is identical, and region cannot change after creation; transactional email still processes in the US).
 
 {{ sources supabase vercel resend }}
 
 [Vercel Compared](/vs/vercel) · [Switching from Vercel and Supabase](/from/vercel-supabase) · [Where Your Credits Go](/pricing/breakdown) · [Supabase vs. Vercel: Do You Need Both?](/blog/supabase-vs-vercel-do-you-need-both) · [Free Vercel and Supabase Alternatives](/blog/free-vercel-supabase-alternatives-2026) · [Vercel and Supabase on One Platform](/blog/all-in-one-vercel-supabase-alternatives)
 
-ohmyhost is an independent service and is neither affiliated  with nor supported by Vercel, Supabase, or Resend. All traedmarks belong to their respective owners.
+ohmyhost is an independent service and is neither affiliated with nor supported by Vercel, Supabase, or Resend. All trademarks belong to their respective owners.

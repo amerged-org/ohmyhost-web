@@ -7,7 +7,7 @@
   "parent": "/blog",
   "author": "Sebastian Mertens",
   "published": "2026-11-01",
-  "modified": "2026-11-01",
+  "modified": "2026-12-13",
   "social": {
     "image": "/og/blog-how-to-host-a-claude-artifact.png",
     "alt": "How to host a Claude artifact on your own domain. A Claude artifact becomes a project, is checked in Dev and published in Prod.",

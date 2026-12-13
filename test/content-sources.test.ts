@@ -19,6 +19,7 @@ import {
   priceWorkload,
   rate,
   scenarioUsd,
+  shortRate,
   sourcesSection,
   usd,
   workloadTable,
@@ -119,6 +120,13 @@ it("formats prices, credits, rates and source lines the way pages quote them", (
   expect(credits(36_471_429, 0)).toBe("36 credits");
   expect(creditValueUsd(552_441_601)).toBe("$5.52");
   expect(rate("wfp.requests")).toBe("98.571429 credits per 1,000,000 requests");
+  expect(shortRate("wfp.requests")).toBe(
+    "about 98.57 credits per 1,000,000 requests",
+  );
+  expect(shortRate("domain.custom_hostname")).toBe(
+    "about 32.86 credits per custom hostname per month",
+  );
+  expect(shortRate("mail.sent")).toBe("0.18 credits per 1 sent recipient");
   expect(checkedLine(VENDORS.vercel)).toBe(
     "List prices checked on 2026-09-28 — [Vercel pricing](https://vercel.com/pricing).",
   );
