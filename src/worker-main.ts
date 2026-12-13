@@ -32,8 +32,20 @@ const OPENAI_CONVERSION_TAG =
   '<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"SfPX2M62tCoHqKxz13wywr",debug:true});oaiq("measure","contents_viewed",{type:"contents"});</script>';
 const ROBOTS = [
   "User-agent: *",
+  "Content-Signal: ai-train=yes, search=yes, ai-input=yes",
   "Allow: /",
   "",
+  ...[
+    "Google-Extended",
+    "GoogleOther",
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-SearchBot",
+    "Claude-User",
+    "PerplexityBot",
+  ].flatMap((agent) => [`User-agent: ${agent}`, "Allow: /", ""]),
   "Sitemap: https://ohmyho.st/sitemap.xml",
   "",
 ].join("\n");

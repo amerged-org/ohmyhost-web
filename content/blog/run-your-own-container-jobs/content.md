@@ -1,6 +1,6 @@
 # Run Your Own Container Jobs for PDFs and Image Processing
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · November 26, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published November 26, 2026 · Updated December 13, 2026
 
 Starting with **ohmyho.st `0.1.84`**, Paid workspaces can build a Dockerfile from their saved project revision and run finite offline Linux container jobs directly alongside their hosted web app. Convert uploaded photos to PDF, optimize JPEGs and PDFs with Pillow or Poppler, cap every run's runtime and microcredit spend, and download outputs after exit without operating a second host.
 
@@ -12,13 +12,9 @@ Until now, hitting that single requirement usually meant bolting a second platfo
 
 Document and media processing is bursty by nature. A small SaaS app might process forty PDF conversions on Monday morning and zero at three in the morning. Keeping a warm container server running all month wastes money and introduces operational surface you did not ask for: long-lived container state, memory leaks between customers, secret sprawl, and idle base fees.
 
-Project-owned container jobs on ohmyho.st follow a different model:
+Project-owned container jobs on ohmyho.st keep the job code right inside the repository you already deploy. Your `Dockerfile`, pinned dependencies, and entrypoint script live in a directory alongside your web app, and publishing a named job version pins an immutable `version_id` and container digest from an exact saved source revision.
 
-- **One repository, one revision.** Your `Dockerfile`, pinned dependencies, and entrypoint script live in a directory inside the same project you already deploy.
-- **Immutable built versions.** You build and publish a named job version once from an exact saved source revision. Every subsequent run pins that `version_id` and its container digest.
-- **Fresh offline instance per run.** Each job run starts a clean container instance with private scratch storage and **no public internet access**. All Python wheels, npm packages, or native Linux packages are installed once at build time.
-- **Bounded runtime, size, and spend.** The initial profile supports up to **60 seconds** per run, **16 input files**, **16 output files**, **64 MiB of input**, and **64 MiB of output**. Before a run starts, you request a quote and authorize an explicit microcredit cap.
-- **Private file handoff.** Input bytes and output bytes transfer through short-lived scoped URLs rather than bloating JSON payloads or leaking public object links.
+Each run boots a fresh offline container with private scratch storage and **no public internet access**, so all Python wheels, npm packages, or Linux binaries are baked into the image at build time. Input and output bytes move through short-lived scoped transfer URLs rather than bloating JSON payloads or exposing public object links. The initial profile caps each run at **60 seconds**, **16 input files**, **16 output files**, **64 MiB of input**, and **64 MiB of output** under an explicit microcredit quote.
 
 If you only need to turn an HTML invoice or report into a PDF, the managed [browser PDF service](https://docs.ohmyho.st/browser-pdf) is still the lighter choice. Reach for a container job when you need native Linux codecs, Python imaging libraries, custom PDF manipulation, or deterministic command-line pipelines that belong under your own Dockerfile.
 
@@ -90,11 +86,11 @@ Prefer Node.js over Python? The exact same contract works with a pinned `node:22
 
 ## Publish once, then run from your deployed backend
 
-Publishing a new image version belongs to the project developer or your coding agent through the authenticated REST API, TypeScript SDK, MCP tools (`container_job_version_publish` / `container_job_version_get`), or `ohmyhost job publish`. Each environment supports up to nine named jobs and keeps a tenth version slot reserved so updates can build and verify before switching without interrupting active runs.
+Publishing a new image version belongs to the project developer or your coding agent through the authenticated REST API, TypeScript SDK, [MCP tools](/mcp-tools.json), or `ohmyhost job publish`. Each environment supports up to nine named jobs and keeps a tenth version slot reserved so updates can build and verify before switching without interrupting active runs.
 
 Once a version reaches `ready`, your deployed web application can submit runs, poll status, cancel active work, and retrieve output files directly from server-side code.
 
-Add the environment's Jobs gateway origin to `runtime.egress.allow` in `ohmyhost.yaml`:
+Add the environment's Jobs gateway origin (`https://jobs.dev.ohmyho.st` in Development, `https://jobs.ohmyho.st` in Production) to `runtime.egress.allow` in `ohmyhost.yaml`. Doing so enables private file transfers on the matching file host (`https://job-files.dev.ohmyho.st` / `https://job-files.ohmyho.st`) and automatically injects `OHMYHOST_JOBS_BASE_URL` and a deployment-scoped `OHMYHOST_JOBS_TOKEN` secret into your runtime environment:
 
 ```yaml
 version: 1
@@ -106,11 +102,6 @@ runtime:
     allow:
       - https://jobs.ohmyho.st
 ```
-
-Use `https://jobs.dev.ohmyho.st` in Development and `https://jobs.ohmyho.st` in Production. When you deploy an app whose egress allowlist includes the Jobs gateway origin, ohmyho.st automatically:
-
-- Permits the matching private file-transfer host (`https://job-files.ohmyho.st` in Production, `https://job-files.dev.ohmyho.st` in Development) so you do not have to configure a second host.
-- Injects `OHMYHOST_JOBS_BASE_URL` and a deployment-scoped `OHMYHOST_JOBS_TOKEN` secret into your runtime environment.
 
 Keep `OHMYHOST_JOBS_TOKEN` strictly on the server. Your application decides which signed-in end users may trigger conversions, validates input sizes and types, and calls the Jobs gateway with `Authorization: Bearer ${env.OHMYHOST_JOBS_TOKEN}`:
 
