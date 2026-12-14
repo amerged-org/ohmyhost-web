@@ -31,6 +31,7 @@ import {
 } from "./site-links.js";
 import { attribute, breadcrumbHtml, headTags } from "./structured-data.js";
 import { marked } from "marked";
+import { VON_THOMAS_CSS } from "./von-thomas.js";
 import { SKILL_RESOURCES } from "./generated-skills.js";
 
 import { CLIENT_RELEASE } from "./generated-release.js";
@@ -252,16 +253,17 @@ function documentHero(
   // A raw '<' from the Markdown must never close this inert script.
   const payload = JSON.stringify(markdown).replaceAll("<", "\\u003c");
   const modifiedDay = meta.modified.slice(0, 10);
-  return `<header class="page-hero document-hero" data-article-tools>
-    ${heroImage(path)}
-    ${breadcrumbHtml(path, meta)}
-    ${titleHtml}
-    <p class="document-byline">Updated <time datetime="${attribute(modifiedDay)}">${longDate(modifiedDay)}</time> by <a href="${FOUNDER.profile}" rel="noopener">${FOUNDER.name}</a></p>
+  const tools = `<p class="document-byline">Updated <time datetime="${attribute(modifiedDay)}">${longDate(modifiedDay)}</time> by <a href="${FOUNDER.profile}" rel="noopener">${FOUNDER.name}</a></p>
     <div class="document-hero-actions">
       ${markdownLink(path)}
       <button type="button" class="page-bar-copy" data-copy-article title="Copy this page as Markdown to the clipboard"><span>Copy page as .md</span></button>
     </div>
-    <p class="article-copy-status" data-article-copy-status role="status" aria-live="polite" aria-atomic="true"></p>
+    <p class="article-copy-status" data-article-copy-status role="status" aria-live="polite" aria-atomic="true"></p>`;
+  return `<header class="page-hero document-hero" data-article-tools>
+    ${heroImage(path)}
+    ${breadcrumbHtml(path, meta)}
+    ${titleHtml}
+    ${path === "/von-thomas" ? `<div class="notice-actions"><a href="#kontakt">Zum Kontaktformular ↓</a><details><summary>Seitendetails</summary><div lang="en">${tools}</div></details></div>` : tools}
     <script type="application/json" data-article-markdown>${payload}</script>
   </header>`;
 }
@@ -320,6 +322,7 @@ export function customerDocument(
         type: "text/markdown; charset=utf-8",
       };
     const meta = pageMeta(documentPath, asOf);
+    const isCateringNotice = documentPath === "/von-thomas";
     const tokens = marked.lexer(markdown);
     const headingIndex = tokens.findIndex(
       (token) => token.type === "heading" && token.depth === 1,
@@ -330,7 +333,7 @@ export function customerDocument(
         : externalLinkRel(marked.parser(tokens.splice(headingIndex, 1)));
     return {
       type: "text/html; charset=utf-8",
-      text: `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="https://ohmyho.st/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="https://ohmyho.st/favicon.ico"><link rel="apple-touch-icon" href="https://ohmyho.st/apple-touch-icon.png">${headTags(documentPath, meta, markdown, asOf)}<script>${MOBILE_THEME_SCRIPT}</script><style>${SITE_CSS}
+      text: `<!doctype html><html lang="${isCateringNotice ? "de" : "en"}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="https://ohmyho.st/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="https://ohmyho.st/favicon.ico"><link rel="apple-touch-icon" href="https://ohmyho.st/apple-touch-icon.png">${headTags(documentPath, meta, markdown, asOf)}<script>${MOBILE_THEME_SCRIPT}</script><style>${SITE_CSS}
 .docs-content{margin:clamp(16px,3vw,34px) 0 90px}
 .document-body{max-width:76ch;margin:clamp(28px,5vw,56px) auto 0}
 .document-hero{padding:clamp(22px,6vw,54px);border-radius:16px;text-align:left}
@@ -345,6 +348,7 @@ export function customerDocument(
 .docs-content .article-copy-status:not(:empty){margin-top:12px}
 .docs-content .document-hero .crumbs{display:flex;height:auto;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:0 0 clamp(20px,4vw,36px);padding:0;color:#e5edf3;font:13px/1.5 var(--mono);overflow-wrap:anywhere}
 .docs-content .document-hero .crumbs a{color:inherit}
+${isCateringNotice ? VON_THOMAS_CSS : ""}
 .docs-content h2{font-size:26px;text-align:left;margin:36px 0 14px}.docs-content p,.docs-content li{color:var(--muted-foreground);line-height:1.75;margin:14px 0}.docs-content ul,.docs-content ol{padding-left:24px}.docs-content a{text-decoration:underline;text-underline-offset:4px;color:var(--foreground)}.docs-content pre{padding:20px;background:var(--muted);border:1px solid var(--border);border-radius:12px;overflow:auto;line-height:1.7}.copy-block{position:relative;margin:20px 0}.copy-block pre{margin:0;padding-top:52px}.copy-block code.language-text{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.copy-code{position:absolute;right:4px;top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);cursor:pointer}.copy-code:hover,.copy-code:focus-visible{background:var(--border);color:var(--foreground)}.copy-code .copy-check,.copy-code.done .copy-icon{display:none}.copy-code.done .copy-check{display:block}.copy-code.copy-error{color:#e85d5d}.copy-feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.docs-content code{font:13px var(--mono)}.docs-content table{display:block;overflow:auto;width:100%;border-collapse:collapse;font-size:14px;margin:24px 0}.docs-content th,.docs-content td{padding:12px;text-align:left;border-bottom:1px solid var(--border)}.docs-content blockquote{border-left:2px solid var(--border-strong);padding-left:20px}.docs-content strong{color:var(--foreground)}.fcol .fh{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--subtle);margin:0 0 14px}.document-body img{max-width:100%;height:auto}.docs-content .fig{margin:36px 0}.docs-content .fig svg{width:100%;height:auto;display:block}.docs-content figcaption{font:11.5px var(--mono);color:var(--subtle);margin-top:10px;line-height:1.6}.docs-content figcaption a{color:var(--muted-foreground)}</style></head><body>${SITE_HEADER}<div class="wrap"><main class="docs-content">${documentHero(documentPath, meta, titleHtml, markdownMirror)}<div class="document-body">${externalLinkRel(
         marked
           .parser(tokens)
