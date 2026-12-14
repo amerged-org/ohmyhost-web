@@ -117,7 +117,7 @@ Also look past launch day: decide how you will debug failed logins, test migrati
 
 ## How ohmyhost credit pricing works
 
-The Free tier grants {{ number plan.freeCredits }} credits per UTC month, and Paid grants {{ number plan.paidCredits }} credits per billing period for {{ usd plan.paidUsd }}. Monthly credits expire at period end; non-expiring top-ups are available on Paid starting at {{ number plan.topUpPerUsd }} credits per dollar (with volume tiers above that), at a nominal credit value of {{ usd plan.usdPerCredit }}.
+The Free tier grants {{ number plan.freeCredits }} credits per UTC month, and Paid grants {{ number plan.paidCredits }} credits per billing period for {{ usd plan.paidUsd }}. Monthly credits expire at period end; non-expiring top-ups are available on Free and Paid starting at {{ number plan.topUpPerUsd }} credits per dollar (with volume tiers above that), at a nominal credit value of {{ usd plan.usdPerCredit }}.
 
 Every project in your organization shares this balance, and you can set per-project monthly budgets in warning or stop mode. Hitting zero triggers a {{ number plan.graceDays }}-day grace period: paid services stay active while unfunded services suspend after the grace window ends, with zero automatic recharges unless enabled. Review [pricing](https://docs.ohmyho.st/pricing) and [budgets](https://docs.ohmyho.st/budgets) before setting thresholds.
 

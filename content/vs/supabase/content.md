@@ -16,7 +16,7 @@ Beyond included quotas, disk adds {{ usd vendor.supabase.diskGb }} {{ text vendo
 
 ## Postgres on ohmyhost: sizes and credits
 
-ohmyhost deploys Astro, Next.js, Vite with React, and TanStack Start apps on Cloudflare Workers and attaches managed Postgres to any project that declares a database. There is no per-project base fee. Free gives {{ number plan.freeCredits }} credits per UTC month, while Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits. Monthly credits expire at period end; Paid accounts can purchase non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge stays off unless enabled).
+ohmyhost deploys Astro, Next.js, Vite with React, and TanStack Start apps on Cloudflare Workers and attaches managed Postgres to any project that declares a database. There is no per-project base fee. Free gives {{ number plan.freeCredits }} credits per UTC month, while Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits. Monthly credits expire at period end; both Free and Paid accounts can purchase non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge requires Paid and stays off unless enabled).
 
 ### Five database sizes
 

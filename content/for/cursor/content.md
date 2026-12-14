@@ -62,7 +62,7 @@ Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per m
 
 ## How much it costs
 
-Free includes {{ number plan.freeCredits }} credits per UTC month; Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits and unlocks verified sender mail (and unbranded custom domains). Monthly credits expire at period end; Paid workspaces can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge stays off unless enabled). All projects share one balance with zero per-project base fees:
+Free includes {{ number plan.freeCredits }} credits per UTC month; Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits and unlocks verified sender mail (and unbranded custom domains). Monthly credits expire at period end; both Free and Paid workspaces can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge requires Paid and stays off unless enabled). All projects share one balance with zero per-project base fees:
 
 {{ table workload.threeStaticSites }}
 

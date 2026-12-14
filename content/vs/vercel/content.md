@@ -23,7 +23,7 @@ One project across Vercel Pro, Supabase Pro, and Resend Pro runs {{ usd scenario
 
 ## What ohmyhost charges for the same workload
 
-ohmyhost uses one shared workspace balance with zero per-project fees and zero per-seat fees. Paid workspaces cost {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits; Free workspaces receive {{ number plan.freeCredits }} credits per UTC month. Monthly credits expire at period end, while Paid accounts can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (each credit carries a {{ usd plan.usdPerCredit }} face value; auto-recharge stays off unless enabled). Any teammate in your workspace can deploy without extra seat charges.
+ohmyhost uses one shared workspace balance with zero per-project fees and zero per-seat fees. Paid workspaces cost {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits; Free workspaces receive {{ number plan.freeCredits }} credits per UTC month. Monthly credits expire at period end, while both Free and Paid accounts can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (each credit carries a {{ usd plan.usdPerCredit }} face value; auto-recharge requires Paid and stays off unless enabled). Any teammate in your workspace can deploy without extra seat charges.
 
 Here is the [pricing guide](https://docs.ohmyho.st/pricing) breakdown for a small app with moderate traffic, transactional email, and eight active hours of Postgres:
 

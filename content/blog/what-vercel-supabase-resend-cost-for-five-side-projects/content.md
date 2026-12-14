@@ -53,7 +53,7 @@ Of course, not every portfolio needs three Pro tiers. Vercel Hobby costs {{ usd 
 
 ## Price the exact same five projects on ohmyhost
 
-ohmyhost charges zero base fee per project; every project draws from one shared organization credit balance. Free includes {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (which expire at period end). Paid workspaces can also buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar (and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above the first hundred dollars).
+ohmyhost charges zero base fee per project; every project draws from one shared organization credit balance. Free includes {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (which expire at period end). Both Free and Paid workspaces can also buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar (and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above the first hundred dollars).
 
 On the [rate card](https://docs.ohmyho.st/pricing), requests bill {{ shortRate wfp.requests }}, {{ number 512 }} MiB Postgres bills {{ credits unit.activeDatabaseHour512 }} per awake hour (with disk and seven-day backups included in the profile), and transactional email bills {{ shortRate mail.sent }}. Database CPU, connection count, worker bandwidth, and SQL exports carry zero separate meter.
 
