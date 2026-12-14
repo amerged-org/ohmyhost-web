@@ -74,7 +74,7 @@ Projects default to shared data (one database and file bucket across Dev and Pro
 
 ## How much it costs
 
-Free grants {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits shared across every project with no per-project base fee. Monthly credits expire at period end; Paid accounts can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that.
+Free grants {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits shared across every project with no per-project base fee. Monthly credits expire at period end; both Free and Paid accounts can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that.
 
 Active Postgres costs {{ credits unit.activeDatabaseHour512 }} per hour at {{ number 512 }} MiB RAM ({{ credits unit.activeDatabaseHour256 }} on the {{ number 256 }} MiB Free tier) and sleeps after five minutes of inactivity with zero RAM charges while asleep; disk and seven-day backups are included. Each deployed script costs about {{ credits unit.deployedScriptMonth }} per month, and worker bandwidth is unbilled.
 

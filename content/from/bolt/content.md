@@ -84,7 +84,7 @@ If your app already sends welcome or password-reset mail through Supabase Auth o
 
 ## How much it costs
 
-All projects in your workspace draw from one shared credit balance with no per-project base fee. Monthly credits ({{ number plan.freeCredits }} on Free, {{ number plan.paidCredits }} for {{ usd plan.paidUsd }} on Paid) expire at the end of each period. Paid workspaces can buy top-ups that never expire at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }}, and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above that; nothing recharges unless you enable auto-recharge.
+All projects in your workspace draw from one shared credit balance with no per-project base fee. Monthly credits ({{ number plan.freeCredits }} on Free, {{ number plan.paidCredits }} for {{ usd plan.paidUsd }} on Paid) expire at the end of each period. Both Free and Paid workspaces can buy top-ups that never expire at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }}, and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above that; nothing recharges unless you enable auto-recharge on Paid.
 
 Hosting only the frontend on ohmyhost while keeping Supabase Free keeps credit usage very low, because worker bandwidth is not metered:
 

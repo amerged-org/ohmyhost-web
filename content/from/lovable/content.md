@@ -119,7 +119,7 @@ If any step fails, ask your agent to inspect the latest deployment logs and oper
 
 Lovable's pricing page ({{ checked lovable }}) bundles chat prompts, cloud hosting, and in-app AI calls into one monthly credit pool: {{ price vendor.lovable.pro }} per month including VAT for {{ price vendor.lovable.proCredits }} credits, with example prompts estimated at {{ price vendor.lovable.landingPageCredits }} credits for a landing page and {{ price vendor.lovable.authCredits }} credits for authentication—meaning live app usage competes directly with development iterations.
 
-On ohmyhost, credits cover infrastructure only; your coding agent uses your existing AI subscription. Free gives {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits shared across all projects. Monthly credits expire at period end; Paid accounts can purchase non-expiring top-up credits.
+On ohmyhost, credits cover infrastructure only; your coding agent uses your existing AI subscription. Free gives {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits shared across all projects. Monthly credits expire at period end; both Free and Paid accounts can purchase non-expiring top-up credits.
 
 ### Keeping Supabase for auth and data
 

@@ -2,7 +2,7 @@
 
 Free gives {{ number plan.freeCredits }} credits every month, with no card. Paid starts at {{ usd plan.paidUsd }} for {{ number plan.paidCredits }} monthly credits. Projects use the same organization balance; there is no separate project base subscription.
 
-Free credits expire at UTC month end. Paid monthly credits expire at billing-period end without rollover. Top-ups, automatic recharge, signup-bonus and referral credits never expire and are spent after the monthly credits. Only a Paid workspace can buy top-ups or turn on automatic recharge; credit you bought stays usable after a downgrade to Free. Connect your own domain; domain registration is not included. Usage is metered; additional credits cost extra. Applicable taxes are added.
+Free credits expire at UTC month end. Paid monthly credits expire at billing-period end without rollover. Top-ups, automatic recharge, signup-bonus and referral credits never expire and are spent after the monthly credits. Both Free and Paid workspaces can buy non-expiring top-ups (top-up credits do not unlock Paid-only features); only an effective Paid workspace can turn on automatic recharge. Credit you bought stays usable after a downgrade to Free. Connect your own domain; domain registration is not included. Usage is metered; additional credits cost extra. Applicable taxes are added.
 
 An unpaid subscription renewal keeps Paid features for at most {{ number plan.renewalGraceDays }} days after the paid period ends. Payment within that window continues coverage; otherwise the workspace returns to Free and keeps its top-ups. Cancellation ends Paid at the stated period end. Previously expired monthly credits stay expired.
 
