@@ -514,6 +514,11 @@ export default {
           "content-security-policy",
           `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://bzrcdn.openai.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://bzr.openai.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
         );
+        if (documentPath === "/von-thomas")
+          headers.set(
+            "content-security-policy",
+            `${headers.get("content-security-policy")}; frame-src https://tally.so`,
+          );
         if (source)
           documentText = documentText.replace("</head>", () =>
             signupSourceMeta(source),

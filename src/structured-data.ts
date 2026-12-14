@@ -275,7 +275,7 @@ export function headTags(
     `<meta name="twitter:image:alt" content="${attribute(meta.ogImageAlt ?? `${meta.socialTitle ?? meta.title}. ${meta.socialDescription ?? meta.description}`)}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
-    `<meta property="og:locale" content="en_US">`,
+    `<meta property="og:locale" content="${path === "/von-thomas" ? "de_DE" : "en_US"}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${socialTitle}">`,
     `<meta name="twitter:description" content="${socialDescription}">`,
