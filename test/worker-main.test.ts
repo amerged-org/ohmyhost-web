@@ -102,7 +102,14 @@ describe("public entry and unassigned Free-host fallback", () => {
       "1,000 credits. Our small-app example uses ≈ 567, including 2,000 emails. Every project shares the balance. Higher usage needs more credits.",
     );
     expect(html).not.toContain("Postgres ≈ 100–200");
-    expect(html).toContain("second project: <em>usage only</em>");
+    expect(html).toContain(
+      "<b>Each extra project</b><span>credits it uses</span>",
+    );
+    expect(html).not.toContain(
+      "The same information is available through MCP.",
+    );
+    expect(html).toContain("<b>Everything is MCP-first.</b>");
+    expect(html).toContain("You can also see them in the portal.");
     const graph = JSON.parse(
       html.match(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u,

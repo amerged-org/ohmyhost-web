@@ -1,0 +1,28 @@
+{
+  "title": "API, CLI and MCP first.",
+  "lead": "Manage everything from deployments to project budgets through your agent, your terminal or your code.",
+  "action": "Copy prompt to start",
+  "examples": [
+    {
+      "label": "Projects",
+      "mcp": "List my OhMyHost projects.",
+      "cli": "ohmyhost project list --json",
+      "path": "/v1/projects",
+      "hint": "Sign in with `ohmyhost login` for the CLI. For the API, set `OHMYHOST_TOKEN`."
+    },
+    {
+      "label": "Credits",
+      "mcp": "How many credits do I have left on OhMyHost?",
+      "cli": "ohmyhost credits balance --organization \"$ORGANIZATION_ID\" --json",
+      "path": "/v1/organizations/$ORGANIZATION_ID/credits",
+      "hint": "Use `ohmyhost whoami --json` to find your organization ID."
+    },
+    {
+      "label": "Budgets",
+      "mcp": "Show me the monthly budget for this OhMyHost project.",
+      "cli": "ohmyhost budget get --project \"$PROJECT_ID\" --json",
+      "path": "/v1/projects/$PROJECT_ID/credit-budget",
+      "hint": "Use `ohmyhost project list --json` to find your project ID."
+    }
+  ]
+}

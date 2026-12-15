@@ -154,7 +154,12 @@ Page preparation moves the original animated diagram below the film. The six gro
 feature links, Markdown mirror and SoftwareApplication feature list use
 `content/data/home-features.json`. The homepage has its own sitemap modification date.
 
-The “Start in 1 click” actions open a
+The homepage's `#how` section presents projects, credits and budgets through MCP, the CLI and
+the REST API. Native radio buttons select a task. Each example uses the shared code-copy
+handler, and the Markdown mirror includes every example. “Copy prompt to start” copies the
+shared setup prompt. The command examples and section copy live in `content/data/home-commands.json`.
+
+The “Start in 1 click” and “Copy prompt to start” actions open a
 viewport-bounded dialog in the current tab and start the clipboard write on the same click. The
 dialog reports the clipboard result and uses the homepage terminal styles for the selectable prompt
 and copy control. The copy button briefly replaces its icon with a green checkmark after a successful

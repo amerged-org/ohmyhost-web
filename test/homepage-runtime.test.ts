@@ -108,56 +108,61 @@ it("defers initial scroll measurement and updates progress without layout writes
   expect(styles["width"]).toBeUndefined();
 });
 
-it("defers sticky-card geometry until after first paint and schedules resize measurements", () => {
-  const home = readFileSync(
-    new URL("../public/pages/home.html", import.meta.url),
-    "utf8",
+it("shows matching agent, CLI and API examples before a single setup action", () => {
+  const page = (file: string) =>
+    readFileSync(new URL("../public/pages/" + file, import.meta.url), "utf8");
+  const home = page("home.html");
+  const md = page("index.md");
+  const how =
+    home.match(/<section id="how"[^>]*>[\s\S]*?<\/section>/u)?.[0] ?? "";
+  expect(how).toContain("API, CLI and MCP first.");
+  expect(how).toContain('id="example-projects" checked');
+  expect(how.match(/data-start-prompt/gu)).toHaveLength(1);
+  expect(how).toMatch(
+    /data-start-prompt[^>]*aria-controls="start-prompt">[\s\S]*?<span>Copy prompt to start<\/span>/u,
   );
-  const script = home.match(
-    /<script>\s*(\(\(\) => \{\s*const cards =[^]*?)<\/script>/u,
-  )?.[1];
-  expect(script).toBeDefined();
-  const frames: Array<() => void> = [];
-  const events = new Map<string, () => void>();
-  const measured: string[] = [];
-  const cards = [0, 300].map((top) => ({
-    style: { transform: "" },
-    get offsetTop() {
-      measured.push("offsetTop");
-      return top;
-    },
-    get offsetHeight() {
-      measured.push("offsetHeight");
-      return 300;
-    },
-    classList: { add() {}, remove() {} },
-    addEventListener() {},
-  }));
-  runInNewContext(script ?? "", {
-    document: { querySelectorAll: () => cards },
-    matchMedia: () => ({ matches: false }),
-    requestAnimationFrame: (callback: () => void) => frames.push(callback),
-    addEventListener: (name: string, callback: () => void) =>
-      events.set(name, callback),
-    getComputedStyle: () => {
-      measured.push("computedStyle");
-      return { top: "100px" };
-    },
-    scrollY: 400,
-    setTimeout: (callback: () => void) => callback(),
-    IntersectionObserver: class {
-      observe() {}
-    },
-  });
-  expect(measured).toEqual([]);
-  frames.shift()?.();
-  expect(measured).toEqual([]);
-  frames.shift()?.();
-  expect(measured).toContain("computedStyle");
-  expect(cards[0]?.style.transform).toBe("scale(0.9600)");
-  measured.length = 0;
-  events.get("resize")?.();
-  expect(measured).toEqual([]);
-  frames.shift()?.();
-  expect(measured).toContain("computedStyle");
+  expect(how.indexOf("data-start-prompt")).toBeGreaterThan(
+    how.lastIndexOf("data-copy-code"),
+  );
+  expect(home).not.toContain('id="hstack"');
+  expect(home).not.toContain("querySelectorAll('#hstack .pcard')");
+  const examples = how.split('<div class="command-list">').slice(1);
+  expect(examples).toHaveLength(3);
+  const api = JSON.parse(page("openapi.json"));
+  for (const [index, [name, cli, path]] of (
+    [
+      ["Projects", "ohmyhost project list --json", "/v1/projects"],
+      [
+        "Credits",
+        'ohmyhost credits balance --organization "$ORGANIZATION_ID" --json',
+        "/v1/organizations/{organization_id}/credits",
+      ],
+      [
+        "Budgets",
+        'ohmyhost budget get --project "$PROJECT_ID" --json',
+        "/v1/projects/{project_id}/credit-budget",
+      ],
+    ] as const
+  ).entries()) {
+    const example = examples[index] ?? "";
+    expect(example.match(/data-copy-code/gu)).toHaveLength(3);
+    const values = Array.from(
+      example.matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/gu),
+      (m) =>
+        (m[1] ?? "")
+          .replaceAll("&quot;", '"')
+          .replace(/<\/?(?:wbr|span)>/gu, ""),
+    );
+    expect(values).toHaveLength(3);
+    expect(values[0]).toContain("OhMyHost");
+    expect(values[1]).toBe(cli);
+    expect(api.paths[path].get).toBeDefined();
+    const url = path
+      .replace("{organization_id}", "$ORGANIZATION_ID")
+      .replace("{project_id}", "$PROJECT_ID");
+    expect(values[2]).toContain("https://app.ohmyho.st" + url);
+    expect(values[2]).toContain("Authorization: Bearer $OHMYHOST_TOKEN");
+    expect(md).toContain("### " + name);
+    for (const value of values) expect(md).toContain(value);
+  }
 });
