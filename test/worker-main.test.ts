@@ -197,8 +197,9 @@ describe("public entry and unassigned Free-host fallback", () => {
     expect(html).toContain("Your database, exported &amp; connected.");
     expect(html).toContain('width="96" height="96" loading="lazy"');
     expect(html).toContain(
-      '<b><a href="https://www.linkedin.com/in/auto-mate/" rel="noopener">Sebastian</a></b> · founder, OhMyHost',
+      '<b><a href="https://www.linkedin.com/in/auto-mate/" rel="noopener">Sebastian</a></b> · Builder, OhMyHost',
     );
+    expect(html).toContain('alt="Builder of OhMyHost"');
     expect(
       await readFile(
         new URL("../public/pages/index.md", import.meta.url),
@@ -1279,6 +1280,7 @@ describe("public entry and unassigned Free-host fallback", () => {
     });
     const index = await worker.fetch(new Request("https://ohmyho.st/llms.txt"));
     const text = await index.text();
+    expect(text).toContain("Builder Sebastian Mertens");
     expect(text).toContain("https://docs.ohmyho.st/quickstart.md");
     expect(text).not.toContain("https://ohmyho.st/docs/");
     expect(text).toContain("https://ohmyho.st/mcp.json");

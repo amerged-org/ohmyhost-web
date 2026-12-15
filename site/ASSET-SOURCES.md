@@ -10,6 +10,6 @@ The Lovable export guide uses three original screenshots supplied by the owner o
 
 ## Ship it
 
-The founder supplied the English launch film. The landscape and portrait H.264 copies in `public/video/` use the original soundtrack, subtitles and matching stills from the existing Higgsfield footage. The presentation and voice are synthetic. Orbit illustrates an example project.
+Sebastian Mertens, the builder behind OhMyHost, supplied the English launch film. The landscape and portrait H.264 copies in `public/video/` use the original soundtrack, subtitles and matching stills from the existing Higgsfield footage. The presentation and voice are synthetic. Orbit illustrates an example project.
 
 The agent shortcuts use marks from the same film, in order from Codex, Claude Code, ChatGPT, Antigravity, Grok Build and Hermes. The artwork comes from the Codex and ChatGPT app icons, the [Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code), [Antigravity press kit](https://antigravity.google/press), [Grok Build documentation](https://grok.com/product/build) and the [Hermes Agent project](https://github.com/NousResearch/hermes-agent). Each trademark belongs to its owner. The marks identify compatible tools and imply no endorsement.

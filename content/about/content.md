@@ -8,7 +8,7 @@ Building an app has become easier. Getting it into production still involves dec
 
 ohmyhost brings that work into the conversation you already have with your coding agent. The agent can inspect the project, prepare its deployment and work with the services the app needs. You keep the source in GitHub and use the same workflow as the project grows.
 
-ohmyhost was founded by [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/). He built it after getting tired of separate subscriptions for small projects, with the aim of making deployment and costs easier to manage.
+[Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) is the builder behind OhMyHost. He wanted one place to deploy his small projects and one balance to pay for them.
 
 ## Built for more than one project
 
