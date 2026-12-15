@@ -1,0 +1,39 @@
+{
+  "title": "API, CLI and MCP first.",
+  "lead": "We keep the UI simple on purpose. Ask your agent to deploy your app, set a budget or check telemetry when a request fails.",
+  "action": "Copy prompt to start",
+  "telemetry": {
+    "question": "What telemetry can my agent read?",
+    "answer": "Through MCP, your agent can check build failures, failed health checks and runtime errors. Each deployment log entry includes a timestamp, source and error code. For a failed request, your agent may also see the route, HTTP status, request ID and duration."
+  },
+  "examples": [
+    {
+      "label": "Projects",
+      "mcp": "List my OhMyHost projects.",
+      "cli": "ohmyhost project list --json",
+      "path": "/v1/projects",
+      "hint": "Sign in with `ohmyhost login` for the CLI. For the API, set `OHMYHOST_TOKEN`."
+    },
+    {
+      "label": "Credits",
+      "mcp": "How many credits do I have left on OhMyHost?",
+      "cli": "ohmyhost credits balance --organization \"$ORGANIZATION_ID\" --json",
+      "path": "/v1/organizations/$ORGANIZATION_ID/credits",
+      "hint": "Use `ohmyhost whoami --json` to find your organization ID."
+    },
+    {
+      "label": "Budgets",
+      "mcp": "Show me the monthly budget for this OhMyHost project.",
+      "cli": "ohmyhost budget get --project \"$PROJECT_ID\" --json",
+      "path": "/v1/projects/$PROJECT_ID/credit-budget",
+      "hint": "Use `ohmyhost project list --json` to find your project ID."
+    },
+    {
+      "label": "Telemetry",
+      "mcp": "Check my latest OhMyHost deployment logs. What failed and why?",
+      "cli": "ohmyhost deployment logs --project \"$PROJECT_ID\" --deployment \"$DEPLOYMENT_ID\" --json",
+      "path": "/v1/projects/$PROJECT_ID/deployments/$DEPLOYMENT_ID/logs",
+      "hint": "Your agent reads structured JSON logs through MCP. We’ve chosen OpenTelemetry (OTel) as our standard for platform monitoring."
+    }
+  ]
+}

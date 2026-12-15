@@ -32,6 +32,7 @@ import {
   agents,
   featureMarkdown,
   featureNames,
+  telemetryFaq,
 } from "./home-showcase.mjs";
 import { applyBrandHero } from "./static-page-hero.mjs";
 import { startSiteAnalytics } from "../site/analytics.js";
@@ -116,6 +117,12 @@ markdown.addRule("hostingFeatures", {
   filter: (node) =>
     node.nodeName === "DIV" && node.classList.contains("directory"),
   replacement: () => "\n\n" + featureMarkdown + "\n\n",
+});
+markdown.addRule("commandExample", {
+  filter: (node) =>
+    node.nodeName === "LABEL" &&
+    node.parentElement.classList.contains("command-examples"),
+  replacement: (label) => "\n\n### " + label + "\n\n",
 });
 markdown.addRule("creditRates", {
   filter: (node) => node.nodeName === "DL" && node.classList.contains("worth"),
@@ -267,29 +274,6 @@ for (const [name, digest] of Object.entries(templates)) {
       '<h2 class="up">Why one balance instead of five subscriptions.</h2>',
       '<h2 class="up" id="philosophy">Why one balance instead of five subscriptions.</h2>',
     );
-    html = html
-      .replace(
-        "12 tools found",
-        `${JSON.parse(await readFile(`${directory}src/generated-mcp-tools.json`, "utf8")).tools.length} tools found`,
-      )
-      .replaceAll("create_project", "project_create")
-      .replaceAll("provision_postgres", "deployment_plan")
-      .replaceAll("set_env", "secret_set_command")
-      .replaceAll("verify_email_sender", "mail_status")
-      .replaceAll("add_domain", "domain_paid_apply")
-      .replaceAll(
-        "https://lovable.ohm.st",
-        "https://calm-river-builds.check.omh.st",
-      );
-    html = html.replaceAll(
-      "omh create lovable\\nomh db up\\nomh domain add lovable\\nomh deploy",
-      'ohmyhost init --dry-run --json\\nohmyhost project context --project "$PROJECT_ID" --json',
-    );
-    html = html
-      .replaceAll("omh create lovable", "ohmyhost init --dry-run --json")
-      .replaceAll("omh db up", "ohmyhost plan --help")
-      .replaceAll("omh domain add lovable", "ohmyhost deploy --help")
-      .replaceAll("omh deploy", "ohmyhost project status --help");
   }
   if (name === "brand") {
     html = html
@@ -410,6 +394,11 @@ for (const [name, digest] of Object.entries(templates)) {
           (node) => node["@type"] === "FAQPage",
         );
         if (faqNode && Array.isArray(faqNode.mainEntity)) {
+          faqNode.mainEntity.push({
+            "@type": "Question",
+            name: telemetryFaq.question,
+            acceptedAnswer: { "@type": "Answer", text: telemetryFaq.answer },
+          });
           faqNode.mainEntity.push({
             "@type": "Question",
             name: "Is ohmyho.st quantum-secured?",
@@ -535,20 +524,12 @@ function applyApprovedHomepageChanges(html) {
   const euAnswer =
     "Choose EU for a new project's database, files and builds; US is the default. Existing projects moved to US with their owner's authorization use US databases, while recorded R2 object locations remain unchanged. The customer API cannot change region later, and prices are identical. Transactional mail is processed in the US.";
   for (const [before, after] of Object.entries({
-    "And you don't get a dashboard. Ask Codex, Claude, whatever you run — <b>our MCP hands back your usage and your data.</b> No UI. This was built for agents.":
-      "Deploy through Codex, Claude or the agent you already use. <b>The portal shows your projects, credits and budgets.</b> The same information is available through MCP.",
-    "How to deploy a vibe-coded app with Claude Code, Cursor or Codex.":
-      "Deploy your first app with one prompt.",
-    "No dashboard, no CLI to install. Hosting for AI-built apps starts with one prompt in the tool you already write code in.":
-      "Open your project in Claude Code, Cursor, or Codex and paste the setup prompt. Your agent gives you a live preview to check before you publish.",
-    "It points your agent at <code>llms.txt</code>, the list of every MCP tool for hosting a vibe-coded app.":
-      "The prompt points your agent to the tools it needs to deploy your project.",
-    "No dashboard, no keys pasted between tabs.":
-      "Deploy through your agent; check projects and usage in the portal.",
+    " And you don't get a dashboard. Ask Codex, Claude, whatever you run — <b>our MCP hands back your usage and your data.</b> No UI. This was built for agents.":
+      "</p>\n    <p><b>Everything is MCP-first.</b> Ask the agent that deployed your app to show you your projects, credits and budgets. You can also see them in the portal.",
     "about two minutes, no Dockerfile, no CLI to install, no dashboard.":
-      "about 30 seconds. Your agent handles setup and deployment; the portal shows projects, credits and budgets.",
+      "about 30 seconds. Ask your agent to check the deployment through MCP.",
     "No. Ask your agent. The MCP server returns your usage, projects and data on request — the same interface the agent used to deploy.":
-      "Yes. The portal shows projects, credits, budgets and API tokens. Your agent handles deployments and can read usage through MCP.",
+      "Yes. Through MCP, your agent can list your projects, check your credits and set project budgets. The portal gives you the same overview and shows your API tokens.",
 
     "<span>© 2026 ohmyho.st</span>\n    <span>Made in the EU</span>":
       "<span>© 2026 ohmyho.st — Made in Europe</span>",
@@ -578,7 +559,6 @@ function applyApprovedHomepageChanges(html) {
     "<title>Hosting for vibe-coded apps — $10/mo for all your projects, not per project | ohmyho.st</title>": `<title>${HOME_TITLE}</title><meta name="description" content="${HOME_DESCRIPTION}">`,
     '"logo": "https://ohmyho.st/logo.png",':
       '"logo": "https://ohmyho.st/logo.png", "alternateName": "ohmyhost", "legalName": "Amerged B.V.", "identifier": {"@type":"PropertyValue","propertyID":"KVK","value":"42154221"}, "contactPoint": {"@type":"ContactPoint","contactType":"Customer support","url":"https://ohmyho.st/contact"},',
-    "second project <em>0 extra</em>": "second project: <em>usage only</em>",
     "Hosting, Postgres, email, domain, AI models and backups behind one command. Built for AI coding agents via MCP.":
       HOME_DESCRIPTION,
     'class="cta hero-a" id="hero-cta" style="animation-delay:2.4s"':
@@ -619,8 +599,6 @@ function applyApprovedHomepageChanges(html) {
     '<span class="sales">Bigger than this? Talk to us.</span>':
       '<a class="sales" href="/contact">Bigger than this? Talk to us.</a>',
     "Dev and prod, both included": "Test and live environments (Dev and Prod)",
-    "Dev and prod both included. <b>Our MCP walks your agent through the split.</b>":
-      "Live previews work on Free and Paid. <b>Paid adds a test site alongside your live site.</b>",
     "Dev and prod environments are included for each project, not billed as two. Quiet projects use close to zero credits.":
       "Every project has a live version. Paid workspaces can add a Dev environment for testing. Separate data uses independently metered databases. Retained resources use credits even when traffic is quiet.",
     '<p class="note">Credits reset on your billing day. Quiet projects burn almost nothing. Busy ones take credits as they go — top up any time.</p>':
@@ -716,10 +694,6 @@ function applyApprovedHomepageChanges(html) {
     throw new Error("Obsolete homepage statistics remain");
   html = html
     .replaceAll("Nightly export to your bucket", "Encrypted database exports")
-    .replaceAll(
-      "Nightly Postgres exports to your own bucket.",
-      "Encrypted Postgres exports on request.",
-    )
     .replaceAll("Nightly export", "Database export")
     .replaceAll("nightly exports", "on-demand database exports");
   const badgePattern =
@@ -823,22 +797,6 @@ function applyApprovedHomepageChanges(html) {
       throw new Error(`Homepage audit boundary missing: ${before}`);
     html = html.replace(before, after);
   }
-  // Measure sticky cards after first paint and schedule resize work without
-  // clearing transforms before reading their layout geometry.
-  for (const [before, after] of [
-    [
-      "  addEventListener('resize', () => { cards.forEach(c => c.style.transform = ''); frame(); });",
-      "  addEventListener('resize', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } });",
-    ],
-    [
-      "  frame();\n})();\n</script>",
-      "  requestAnimationFrame(() => requestAnimationFrame(frame));\n})();\n</script>",
-    ],
-  ]) {
-    if (!html.includes(before))
-      throw new Error(`Homepage stack audit boundary missing: ${before}`);
-    html = html.replace(before, after);
-  }
   const loadingStyles =
     "<style>#features .art .dot{opacity:1;animation:none}#halostop{animation:none}.hero-halo{opacity:.7272727;animation:haloBreath 6s ease-in-out 1.6s infinite}@keyframes haloBreath{0%,100%{opacity:.4545455}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hero-halo{animation:none}}</style>";
   const heroFonts =
@@ -860,13 +818,20 @@ function applyApprovedHomepageChanges(html) {
 function useSharedHomepageActions(html) {
   const panel =
     /<div class="next" id="next">[\s\S]*?<div class="body prompt">[^<]+<\/div>[\s\S]*?<\/p>\s*<\/div>/u;
+  // The card stack and its separate copy handlers are replaced by the command examples.
   const legacyHandler =
-    / {2}var root = document\.documentElement;[\s\S]*? {2}\/\* every Start free \/ Send to your agent button copies the prompt \*\/[\s\S]*?(?= {2}var termLines)/u;
+    / {2}var root = document\.documentElement;[\s\S]*? {2}\/\* every Start free \/ Send to your agent button copies the prompt \*\/[\s\S]*?var termLines=[^\n]+\n/u;
+  const legacyCopy =
+    /<script>\s*\(function\(\)\{\s*var check='<path [\s\S]*?<\/script>/u;
+  const legacyStack =
+    /<script>\s*\(\(\) => \{\s*const cards = \[\.\.\.document\.querySelectorAll\('#hstack \.pcard'\)[\s\S]*?<\/script>/u;
   const actions =
     /(<button\b[^>]*(?:\bdata-copy(?=[\s>])|\bid="copy")[^>]*)(>\s*<svg[\s\S]*?<\/svg>\s*<span(?: id="btnlabel")?>)[^<]*(<\/span>)/gu;
   if (
     !panel.test(html) ||
     !legacyHandler.test(html) ||
+    !legacyCopy.test(html) ||
+    !legacyStack.test(html) ||
     !html.match(actions)?.length
   )
     throw new Error("Homepage start prompt boundary missing");
@@ -877,11 +842,11 @@ function useSharedHomepageActions(html) {
       '$1 data-start-prompt aria-haspopup="dialog" aria-controls="start-prompt"$2Start in 1 click$3',
     )
     .replace(legacyHandler, "")
-    .replace(panel, "")
-    .replace(
-      / {2}var b=document\.getElementById\('shcopy2'\);\n {2}if\(b\)[^\n]+/u,
-      "",
-    );
+    .replace(legacyCopy, "")
+    .replace(legacyStack, "")
+    .replace(/ {4}termLines\.forEach[^\n]+\n/u, "")
+    .replace(/ {2}function runTerm\(\)\{[\s\S]*?\n {2}\}\n/u, "")
+    .replace(panel, "");
 }
 
 /** Search and social hardening of the approved homepage: landmark, one description, shared footer, image sizes. */
@@ -891,8 +856,6 @@ function hardenHomepageMarkup(html) {
     '\n<div class="wrap">\n': '\n<main class="wrap">\n',
     '<meta name="description" content="Hosting, Postgres, email and a domain for every app you build with Claude Code, Cursor, Codex or Lovable. One prompt to deploy, one balance for the services you run here — no per-project base fee. One prepaid balance instead of Vercel, Supabase and Resend subscriptions. From $10/month.">\n':
       "",
-    '<span class="ghi"><img src="logos/github.svg" alt="GitHub logo" loading="lazy"':
-      '<span class="ghi"><img src="logos/github.svg" alt="GitHub logo" width="16" height="16" loading="lazy"',
     "It includes hosting, a Postgres database and a you.ohmyho.st subdomain. Custom domains, email and database exports come with the $10 plan.":
       "Free includes hosting, a Postgres database, live previews and a live site at an address such as humble-kiwis-find.check.omh.st. Your own domain works on Free while the Powered by ohmyho.st flag shows. Paid adds a separate test site and email sending. Encrypted SQL exports are available on every plan.",
     "<li>you.ohmyho.st</li>": "",
@@ -902,7 +865,7 @@ function hardenHomepageMarkup(html) {
       ".worked{display:block;margin-top:12px;font-size:15px}.worked a{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}",
     "When usage reaches it, ohmyho.st stops the project before it costs more; the site stays up and read-only.":
       "When usage reaches it, ohmyho.st stops new spending on the project before it costs more.",
-    "There is no web console to learn.": "",
+    " There is no web console to learn.": "",
     '<a href="/docs/quickstart">Read the getting-started guide for your agent →</a>':
       '<a href="https://docs.ohmyho.st/quickstart">Read the getting-started guide for your agent →</a>',
     '<span id="statustext">Status</span></a>': `<span id="statustext">Status</span></a>\n      ${FOOTER_GITHUB_LINK}`,
