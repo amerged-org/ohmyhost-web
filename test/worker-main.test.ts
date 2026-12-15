@@ -170,7 +170,7 @@ describe("public entry and unassigned Free-host fallback", () => {
       '<a href="https://docs.ohmyho.st/support" rel="noopener">Support</a>',
     );
     expect(html).not.toContain('href="#stack"');
-    expect(html).toContain('<span id="btnlabel">Start in 1 click</span>');
+    expect(header).toContain("<span>Start in 1 click</span>");
     expect(html).toContain('<dialog id="start-prompt"');
     expect(html).toMatch(/aria-label="Close" autofocus>\s*<svg/u);
     expect(html).toMatch(/data-copy-prompt-again>\s*<svg/u);
@@ -234,7 +234,10 @@ describe("public entry and unassigned Free-host fallback", () => {
       comparison.match(/<details class="bill" open><summary>/gu),
     ).toHaveLength(2);
     expect(comparison.match(/class="li"/gu)).toHaveLength(13);
-    expect(html).not.toMatch(/AI (models|credits)/u);
+    // In-app AI draws on shared credits. The legacy standalone AI price stays out of the bill.
+    expect(comparison).not.toMatch(/AI (models|credits)/u);
+    expect(html).not.toContain("AI models");
+    expect(pricing).not.toContain("AI credits");
     expect(html).toContain(
       "<div><dt>1,000 emails</dt><dd>180 credits</dd></div>",
     );
@@ -743,6 +746,179 @@ describe("public entry and unassigned Free-host fallback", () => {
         path,
       ).toBe(404);
     expect(requests).toHaveLength(3);
+  });
+
+  it("puts the responsive Ship it film above the original diagram and searchable features", async () => {
+    const ASSETS = new SiteAssetFixture();
+    const home = await worker.fetch(new Request("https://ohmyho.st/"), {
+      ASSETS,
+    });
+    const html = await home.text();
+    const header =
+      html.match(/<header class="concept">[\s\S]*?<\/header>/u)?.[0] ?? "";
+    expect(header).toContain("<video");
+    expect(header).toContain('preload="none"');
+    expect(header).not.toContain("autoplay");
+    expect(header).not.toContain('id="halo"');
+    expect(header).toContain(HOME_DESCRIPTION);
+    expect(header).toContain("Watch the film");
+    expect(header).not.toContain('class="byline"');
+    expect(header).not.toContain("data-seek=");
+    expect(header.indexOf('class="founder"')).toBeLessThan(
+      header.indexOf('class="agent-row harnesses"'),
+    );
+    const agents = [
+      "Codex",
+      "Claude Code",
+      "ChatGPT",
+      "Antigravity",
+      "Grok Build",
+      "Hermes",
+    ];
+    expect(
+      Array.from(
+        header.matchAll(/data-harness="([^"]+)"/gu),
+        (match) => match[1],
+      ),
+    ).toEqual(agents);
+    agents.forEach((_, i) =>
+      expect(header).toContain(`/video/agent-${i}.webp`),
+    );
+    for (const shape of ["wide", "tall"]) {
+      expect(header).toContain(`/video/ship-it-${shape}.webp`);
+      expect(header).toContain(`/video/ship-it-${shape}.mp4`);
+    }
+    expect(header).toContain("/video/ship-it.en.vtt");
+    expect(home.headers.get("content-security-policy")).toContain(
+      "media-src 'self'",
+    );
+    const section =
+      html.match(/<section id="features"[\s\S]*?<\/section>/u)?.[0] ?? "";
+    expect(html.indexOf(section)).toBeGreaterThan(html.indexOf("</header>"));
+    expect(section).toContain("Plug-and-play hosting for AI coding agents");
+    expect(html.match(/id="halo"/gu)).toHaveLength(1);
+    expect(section.match(/<animateMotion /gu)).toHaveLength(11);
+    const md = await (
+      await worker.fetch(new Request("https://ohmyho.st/index.md"), { ASSETS })
+    ).text();
+    const groups = [
+      ...section.matchAll(/<div><h3>([^<]+)<\/h3>([\s\S]*?)<\/div>/gu),
+    ];
+    expect(groups.map((group) => group[1])).toEqual([
+      "Deploy",
+      "Data",
+      "AI &amp; compute",
+      "Connect",
+      "Manage",
+      "Automate",
+    ]);
+    for (const group of groups)
+      expect(group[2]?.match(/<a href=/gu)).toHaveLength(5);
+    const schema = JSON.parse(
+      html.match(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u,
+      )?.[1] ?? "{}",
+    )["@graph"] as Array<{ featureList?: string[] }>;
+    const names = schema.find((node) => node.featureList)?.featureList ?? [];
+    expect(new Set(names).size).toBe(30);
+    for (const name of names) {
+      expect(section).toContain(name);
+      expect(md).toContain("[" + name + "](");
+    }
+    for (const title of [
+      "Table watches",
+      "Scheduled SQL",
+      "Make connections",
+      "n8n workflows",
+      "Zapier workflows",
+      "Live previews",
+      "Dev and Prod",
+      "Database backups",
+      "AI credits",
+      "Container jobs",
+      "PDF generation",
+    ]) {
+      expect(section.indexOf(title)).toBeGreaterThan(
+        section.indexOf('id="halo"'),
+      );
+      expect(md).toContain(title);
+    }
+  });
+
+  it("serves only the launch assets and forwards byte ranges without visitor data", async () => {
+    const requests: Request[] = [];
+    const ASSETS = {
+      async fetch(req: Request) {
+        requests.push(req);
+        return new Response(new Uint8Array([0, 1]), {
+          status: 206,
+          headers: { "content-range": "bytes 0-1/10" },
+        });
+      },
+    };
+    for (const [file, type] of [
+      ["ship-it-wide.mp4", "video/mp4"],
+      ["ship-it-tall.mp4", "video/mp4"],
+      ["ship-it-wide.webp", "image/webp"],
+      ["ship-it-tall.webp", "image/webp"],
+      ["ship-it.en.vtt", "text/vtt"],
+    ]) {
+      const url = "https://ohmyho.st/video/" + file;
+      const response = await worker.fetch(
+        new Request(url + "?r=demo", {
+          headers: { range: "bytes=0-1", cookie: "private=1" },
+        }),
+        { ASSETS },
+      );
+      expect(response.status).toBe(206);
+      expect(response.headers.get("content-type")).toContain(type);
+      expect(response.headers.get("content-range")).toBe("bytes 0-1/10");
+      expect(requests.at(-1)?.url).toBe(url);
+      expect(requests.at(-1)?.headers.get("range")).toBe("bytes=0-1");
+      expect(requests.at(-1)?.headers.has("cookie")).toBe(false);
+    }
+    expect(
+      (
+        await worker.fetch(new Request("https://ohmyho.st/video/outtake.mp4"), {
+          ASSETS,
+        })
+      ).status,
+    ).toBe(404);
+    expect(requests).toHaveLength(5);
+  });
+
+  it("lets a browser seek in the demo when static assets ignore Range", async () => {
+    const ASSETS = {
+      async fetch() {
+        return new Response(new Uint8Array([0, 1, 2, 3, 4]), {
+          headers: { "content-length": "5", etag: '"demo"' },
+        });
+      },
+    };
+    const get = (range: string, extra: Record<string, string> = {}) =>
+      worker.fetch(
+        new Request("https://ohmyho.st/video/ship-it-wide.mp4", {
+          headers: { range, ...extra },
+        }),
+        { ASSETS },
+      );
+    for (const [range, expected, body] of [
+      ["bytes=0-", "0-4", [0, 1, 2, 3, 4]],
+      ["bytes=0-1", "0-1", [0, 1]],
+      ["bytes=2-", "2-4", [2, 3, 4]],
+      ["bytes=-2", "3-4", [3, 4]],
+    ] as const) {
+      const response = await get(range);
+      expect(response.status).toBe(206);
+      expect(response.headers.get("content-range")).toBe(`bytes ${expected}/5`);
+      expect(response.headers.get("accept-ranges")).toBe("bytes");
+      expect(response.headers.get("content-length")).toBe(String(body.length));
+      expect([...new Uint8Array(await response.arrayBuffer())]).toEqual(body);
+    }
+    expect((await get("bytes=5-")).status).toBe(416);
+    expect((await get("bytes=1-3", { "if-range": '"older"' })).status).toBe(
+      200,
+    );
   });
 
   it("keeps the embargoed study outside the public asset bundle", async () => {

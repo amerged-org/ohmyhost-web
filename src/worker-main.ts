@@ -15,6 +15,7 @@ import { appendPaidCampaign } from "./paid-campaign.js";
 import {
   CONVERSION_RECEIPT_HASH,
   CONVERSION_RECEIPT_SCRIPT,
+  LAUNCH_MEDIA,
   SITE_ICON,
 } from "./generated-site-frame.js";
 import { sitemapEntries, WEBSITE_PAGE_PATHS } from "./page-meta.js";
@@ -28,6 +29,51 @@ import { websiteIndexNowKey } from "./indexnow.js";
 // A shell-single-quoted assignment carries this value into the installer script.
 const SHELL_SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 const HOME = "https://ohmyho.st/";
+
+// Static assets can ignore the single byte ranges browsers use for MP4 playback.
+// Keep the initial open-ended request streaming and leave native 206s untouched.
+async function playableFilm(
+  request: Request,
+  response: Response,
+  fileSize: number,
+): Promise<Response> {
+  if (response.status !== 200) return response;
+  const headers = response.headers;
+  const size = Number(headers.get("content-length") ?? fileSize);
+  if (!Number.isSafeInteger(size) || size <= 0) return response;
+  headers.set("accept-ranges", "bytes");
+  const match = /^bytes=(\d*)-(\d*)$/iu.exec(
+    request.headers.get("range") ?? "",
+  );
+  const validator = request.headers.get("if-range");
+  if (
+    request.method !== "GET" ||
+    !match ||
+    (!match[1] && !match[2]) ||
+    (validator &&
+      validator !== headers.get("etag") &&
+      validator !== headers.get("last-modified"))
+  )
+    return response;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start > end) {
+    await response.body?.cancel();
+    headers.set("content-range", `bytes */${size}`);
+    headers.delete("content-length");
+    return new Response(null, { status: 416, headers });
+  }
+  const body =
+    start === 0 && end === size - 1
+      ? response.body
+      : (await response.blob()).slice(start, end + 1);
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  headers.set("content-length", String(end - start + 1));
+  return new Response(body, { status: 206, headers });
+}
 const OPENAI_CONVERSION_TAG =
   '<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"SfPX2M62tCoHqKxz13wywr",debug:true});oaiq("measure","contents_viewed",{type:"contents"});</script>';
 const ROBOTS = [
@@ -384,7 +430,9 @@ export default {
       headers.set("cache-control", "public, max-age=0, must-revalidate");
       return new Response(request.method === "HEAD" ? null : file, { headers });
     }
+    const launchMedia = LAUNCH_MEDIA.get(url.pathname);
     if (
+      launchMedia ||
       url.pathname === "/review/2026-10-08/ohmyhost-review.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v2.mp4" ||
       url.pathname === "/review/2026-10-08/ohmyhost-review-v3.mp4"
@@ -407,15 +455,19 @@ export default {
       );
       for (const [name, value] of headers) response.headers.set(name, value);
       if (response.ok || response.status === 304) {
-        response.headers.set("content-type", "video/mp4");
+        response.headers.set("content-type", launchMedia?.type ?? "video/mp4");
         response.headers.set(
           "cache-control",
-          "public, max-age=31536000, immutable",
+          launchMedia
+            ? "public, max-age=86400"
+            : "public, max-age=31536000, immutable",
         );
         response.headers.set(
           "content-security-policy",
           "default-src 'none'; media-src 'self'; base-uri 'none'; frame-ancestors 'none'",
         );
+        if (launchMedia?.type === "video/mp4")
+          return playableFilm(request, response, launchMedia.size);
       }
       return response;
     }
@@ -704,7 +756,7 @@ export default {
       }
       headers.set(
         "content-security-policy",
-        `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://bzrcdn.openai.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://bzr.openai.com; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        `default-src 'none'; script-src 'self' https://www.googletagmanager.com https://bzrcdn.openai.com ${hashes.join(" ")}; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; ${page === "home.html" ? "media-src 'self'; " : ""}connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://bzr.openai.com; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
       );
       headers.set(
         "link",
