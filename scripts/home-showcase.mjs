@@ -150,6 +150,8 @@ const groups = copy.groups
   )
   .join("\n");
 
+export const telemetryFaq = commands.telemetry;
+
 // Keep the approved heading, lead and animated SVG tied to the source template.
 export async function addHomeShowcase(html) {
   const header = html.match(/<header>[\s\S]*?<\/header>/u)?.[0];
@@ -181,7 +183,15 @@ export async function addHomeShowcase(html) {
     <div class="directory">${groups}</div>
     <p class="fy-note">Features vary by plan. External AI subscriptions are separate. <a href="/pricing">Plans and usage rates <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></p>
   </section>`;
+  const dashboard =
+    /<details><summary><h3>Do you have a dashboard\?<\/h3>[\s\S]*?<\/details>/u;
+  if (!dashboard.test(html)) throw Error("Homepage dashboard FAQ missing");
   return addHomeCommands(html)
+    .replace(
+      dashboard,
+      (entry) => `${entry}
+    <details id="telemetry"><summary><h3>${escape(telemetryFaq.question)}</h3></summary><p>${escape(telemetryFaq.answer)} <a href="https://docs.ohmyho.st/troubleshooting#read-diagnostic-pages">Read the deployment log guide</a>.</p></details>`,
+    )
     .replace('data-theme="dark"', 'data-theme="light"')
     .replace(
       'name="theme-color" content="#000000"',

@@ -32,6 +32,7 @@ import {
   agents,
   featureMarkdown,
   featureNames,
+  telemetryFaq,
 } from "./home-showcase.mjs";
 import { applyBrandHero } from "./static-page-hero.mjs";
 import { startSiteAnalytics } from "../site/analytics.js";
@@ -393,6 +394,11 @@ for (const [name, digest] of Object.entries(templates)) {
           (node) => node["@type"] === "FAQPage",
         );
         if (faqNode && Array.isArray(faqNode.mainEntity)) {
+          faqNode.mainEntity.push({
+            "@type": "Question",
+            name: telemetryFaq.question,
+            acceptedAnswer: { "@type": "Answer", text: telemetryFaq.answer },
+          });
           faqNode.mainEntity.push({
             "@type": "Question",
             name: "Is ohmyho.st quantum-secured?",

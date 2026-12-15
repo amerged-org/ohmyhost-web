@@ -116,6 +116,7 @@ it("shows matching agent, CLI and API examples before a single setup action", ()
   const how =
     home.match(/<section id="how"[^>]*>[\s\S]*?<\/section>/u)?.[0] ?? "";
   expect(how).toContain("API, CLI and MCP first.");
+  expect(how).toContain("We keep the UI simple on purpose.");
   expect(how).toContain('id="example-projects" checked');
   expect(how.match(/data-start-prompt/gu)).toHaveLength(1);
   expect(how).toMatch(
@@ -127,7 +128,9 @@ it("shows matching agent, CLI and API examples before a single setup action", ()
   expect(home).not.toContain('id="hstack"');
   expect(home).not.toContain("querySelectorAll('#hstack .pcard')");
   const examples = how.split('<div class="command-list">').slice(1);
-  expect(examples).toHaveLength(3);
+  expect(examples).toHaveLength(4);
+  expect(examples[3]).toContain("structured JSON logs through MCP");
+  expect(examples[3]).toContain("OpenTelemetry (OTel) is our planned standard");
   const api = JSON.parse(page("openapi.json"));
   for (const [index, [name, cli, path]] of (
     [
@@ -141,6 +144,11 @@ it("shows matching agent, CLI and API examples before a single setup action", ()
         "Budgets",
         'ohmyhost budget get --project "$PROJECT_ID" --json',
         "/v1/projects/{project_id}/credit-budget",
+      ],
+      [
+        "Telemetry",
+        'ohmyhost deployment logs --project "$PROJECT_ID" --deployment "$DEPLOYMENT_ID" --json',
+        "/v1/projects/{project_id}/deployments/{deployment_id}/logs",
       ],
     ] as const
   ).entries()) {
@@ -159,10 +167,42 @@ it("shows matching agent, CLI and API examples before a single setup action", ()
     expect(api.paths[path].get).toBeDefined();
     const url = path
       .replace("{organization_id}", "$ORGANIZATION_ID")
-      .replace("{project_id}", "$PROJECT_ID");
+      .replace("{project_id}", "$PROJECT_ID")
+      .replace("{deployment_id}", "$DEPLOYMENT_ID");
     expect(values[2]).toContain("https://app.ohmyho.st" + url);
     expect(values[2]).toContain("Authorization: Bearer $OHMYHOST_TOKEN");
     expect(md).toContain("### " + name);
     for (const value of values) expect(md).toContain(value);
   }
+});
+
+it("describes current telemetry consistently in the FAQ, Markdown and search data", () => {
+  const home = readFileSync(
+    new URL("../public/pages/home.html", import.meta.url),
+    "utf8",
+  );
+  const md = readFileSync(
+    new URL("../public/pages/index.md", import.meta.url),
+    "utf8",
+  );
+  const question = "What telemetry can my agent read?";
+  const answer =
+    home.match(/<details id="telemetry">.*?<p>(.*?) <a href=/u)?.[1] ?? "";
+  expect(answer).toContain("route, HTTP status, request ID and duration");
+  expect(home).toContain(`<h3>${question}</h3>`);
+  expect(md).toContain(question);
+  expect(md).toContain(answer);
+  const graph = JSON.parse(
+    home.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u,
+    )?.[1] ?? "{}",
+  )["@graph"];
+  const faq = graph.find(
+    (entry: { "@type": string }) => entry["@type"] === "FAQPage",
+  );
+  expect(faq.mainEntity).toContainEqual({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  });
 });

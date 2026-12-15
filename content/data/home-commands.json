@@ -1,7 +1,11 @@
 {
   "title": "API, CLI and MCP first.",
-  "lead": "Manage everything from deployments to project budgets through your agent, your terminal or your code.",
+  "lead": "We keep the UI simple on purpose. Ask your agent to deploy your app, set a budget or check telemetry when a request fails.",
   "action": "Copy prompt to start",
+  "telemetry": {
+    "question": "What telemetry can my agent read?",
+    "answer": "Through MCP, your agent can check build failures, failed health checks and runtime errors. Each deployment log entry includes a timestamp, source and error code. For a failed request, your agent may also see the route, HTTP status, request ID and duration."
+  },
   "examples": [
     {
       "label": "Projects",
@@ -23,6 +27,13 @@
       "cli": "ohmyhost budget get --project \"$PROJECT_ID\" --json",
       "path": "/v1/projects/$PROJECT_ID/credit-budget",
       "hint": "Use `ohmyhost project list --json` to find your project ID."
+    },
+    {
+      "label": "Telemetry",
+      "mcp": "Check my latest OhMyHost deployment logs. What failed and why?",
+      "cli": "ohmyhost deployment logs --project \"$PROJECT_ID\" --deployment \"$DEPLOYMENT_ID\" --json",
+      "path": "/v1/projects/$PROJECT_ID/deployments/$DEPLOYMENT_ID/logs",
+      "hint": "Your agent reads structured JSON logs through MCP. OpenTelemetry (OTel) is our planned standard for platform monitoring."
     }
   ]
 }
