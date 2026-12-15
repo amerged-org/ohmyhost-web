@@ -143,9 +143,18 @@ identity. The original design templates stay immutable.
 
 The homepage omits the extra credit-balance paragraph beneath its lead to keep the primary start action higher in the initial viewport (owner correction, 2026-09-21).
 
-The homepage hero renders its text, complete diagram and primary action immediately, without an
-entry sequence or waiting for the diagram. Header-scoped overrides preserve the ambient dots and
-halo and scroll animations (owner-approved, 2026-10-16). The “Start in 1 click” actions open a
+The homepage retains the approved headline and lead. The Ship it cover opens a native video
+player with landscape and portrait sources and optional English captions. The Worker serves
+only the media listed during preparation. It preserves native byte ranges and supports seeking
+when static assets return the entire film. Only the homepage adds same-origin media to its HTML
+policy. The six agent marks each copy the shared setup prompt. When clipboard access is
+unavailable, the prompt dialog offers a selectable copy.
+
+Page preparation moves the original animated diagram below the film. The six groups of
+feature links, Markdown mirror and SoftwareApplication feature list use
+`content/data/home-features.json`. The homepage has its own sitemap modification date.
+
+The “Start in 1 click” actions open a
 viewport-bounded dialog in the current tab and start the clipboard write on the same click. The
 dialog reports the clipboard result and uses the homepage terminal styles for the selectable prompt
 and copy control. The copy button briefly replaces its icon with a green checkmark after a successful
