@@ -130,7 +130,9 @@ it("shows matching agent, CLI and API examples before a single setup action", ()
   const examples = how.split('<div class="command-list">').slice(1);
   expect(examples).toHaveLength(4);
   expect(examples[3]).toContain("structured JSON logs through MCP");
-  expect(examples[3]).toContain("OpenTelemetry (OTel) is our planned standard");
+  expect(examples[3]).toContain(
+    "We’ve chosen OpenTelemetry (OTel) as our standard",
+  );
   const api = JSON.parse(page("openapi.json"));
   for (const [index, [name, cli, path]] of (
     [

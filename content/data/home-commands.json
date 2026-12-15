@@ -33,7 +33,7 @@
       "mcp": "Check my latest OhMyHost deployment logs. What failed and why?",
       "cli": "ohmyhost deployment logs --project \"$PROJECT_ID\" --deployment \"$DEPLOYMENT_ID\" --json",
       "path": "/v1/projects/$PROJECT_ID/deployments/$DEPLOYMENT_ID/logs",
-      "hint": "Your agent reads structured JSON logs through MCP. OpenTelemetry (OTel) is our planned standard for platform monitoring."
+      "hint": "Your agent reads structured JSON logs through MCP. We’ve chosen OpenTelemetry (OTel) as our standard for platform monitoring."
     }
   ]
 }
