@@ -168,7 +168,7 @@ export function jsonLdGraph(
     name: FOUNDER.name,
     url: `${SITE_ORIGIN}${FOUNDER.path}`,
     image: `${SITE_ORIGIN}${FOUNDER.image}`,
-    jobTitle: "Founder",
+    jobTitle: "Builder",
     worksFor: { "@id": ORGANIZATION_ID },
     sameAs: [FOUNDER.profile],
   };

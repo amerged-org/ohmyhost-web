@@ -1,7 +1,7 @@
 // Generated from the approved template and site request assets.
 export const LAUNCH_MEDIA = new Map<string, { type: string; size: number }>([
-  ["/video/ship-it-wide.mp4", { type: "video/mp4", size: 14792779 }],
-  ["/video/ship-it-tall.mp4", { type: "video/mp4", size: 14892269 }],
+  ["/video/ship-it-wide.mp4", { type: "video/mp4", size: 14905196 }],
+  ["/video/ship-it-tall.mp4", { type: "video/mp4", size: 14910185 }],
   ["/video/ship-it-wide.webp", { type: "image/webp", size: 119282 }],
   ["/video/ship-it-tall.webp", { type: "image/webp", size: 68704 }],
   ["/video/ship-it.en.vtt", { type: "text/vtt; charset=utf-8", size: 2454 }],

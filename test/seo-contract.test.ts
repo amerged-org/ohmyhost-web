@@ -213,6 +213,10 @@ it("publishes the SEO contract for every rendered page", async () => {
   expect(customerDocument("/about.md")?.text).toContain(
     "[Sebastian Mertens](https://www.linkedin.com/in/auto-mate/)",
   );
+  expect(aboutHtml).toContain("the builder behind OhMyHost");
+  expect(customerDocument("/philosophy.md")?.text).toContain(
+    "Sebastian Mertens, Builder",
+  );
   expect(aboutHtml).toContain("Apache-2.0");
   const blog = jsonLd(customerDocument("/blog")?.text ?? "").find(
     (node) => node["@type"] === "Blog",
@@ -488,7 +492,7 @@ class PagesFixture {
   }
 }
 
-it("describes the organization with its legal entity and official profile, and the founder separately", async () => {
+it("keeps the organization relationship separate from Sebastian’s Builder title", async () => {
   const response = await worker.fetch(new Request("https://ohmyho.st/about"), {
     ASSETS: new PagesFixture(),
   } as never);
@@ -506,6 +510,7 @@ it("describes the organization with its legal entity and official profile, and t
   expect(person).toMatchObject({
     "@id": "https://ohmyho.st/about#founder",
     name: "Sebastian Mertens",
+    jobTitle: "Builder",
     sameAs: ["https://www.linkedin.com/in/auto-mate/"],
   });
 });

@@ -649,9 +649,9 @@ function applyApprovedHomepageChanges(html) {
     'WorkOS, Better Auth, Auth0 or anything else that speaks OAuth or SAML — wire it in, we don\'t lock you into ours.</p>\n  <div class="cells logos stag" style="grid-template-columns:repeat(4,1fr)">':
       'Use Omh Native Auth for email and password sign-in on approved projects, or connect Better Auth, WorkOS, or another compatible OAuth, OIDC, or SAML integration. <a href="https://docs.ohmyho.st/application-auth">Set up application auth</a>.</p>\n  <div class="cells logos stag" id="auth-logos" style="grid-template-columns:repeat(3,1fr)">',
     '<span class="avatar" aria-hidden="true"></span>':
-      '<img src="/brand/assets/founder.png" width="96" height="96" loading="lazy" alt="Founder of ohmyho.st" style="border-radius:50%;flex:0 0 96px;object-fit:cover">',
+      '<img src="/brand/assets/founder.png" width="96" height="96" loading="lazy" alt="Builder of ohmyho.st" style="border-radius:50%;flex:0 0 96px;object-fit:cover">',
     "<b>Sebastian</b> · founder, ohmyho.st":
-      '<b><a href="https://www.linkedin.com/in/auto-mate/">Sebastian</a></b> · founder, ohmyho.st',
+      '<b><a href="https://www.linkedin.com/in/auto-mate/">Sebastian</a></b> · Builder, ohmyho.st',
     // PRICING.md is the only price source: no AI product, and every example equals the rate card.
     '<text x="748" y="234">ai models</text>':
       '<text x="748" y="234">functions &amp; cron</text>',

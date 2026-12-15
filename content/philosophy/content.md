@@ -62,7 +62,7 @@ The sources are screenshots in the repository, one per vendor, taken at a fixed 
 
 Prices move. When a vendor changes a plan, the date on our page goes stale before the number does, and the stale date is the signal. Nothing here is generated from a vendor's live page at build time. Every competitor number is typed once into one source file, and a page cannot quote a number that is not there; the build fails on a price typed by hand. The same rule applies to our own rates: a rate card is published with a date, is immutable once published, and every credit price on this site is computed from the card rather than repeated from memory.
 
-— Sebastian Mertens, founder
+— Sebastian Mertens, Builder
 
 ## FAQ
 
