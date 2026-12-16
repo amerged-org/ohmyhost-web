@@ -26,7 +26,7 @@ const paths = Object.keys(PAGE_META).filter(
     path === "/blog" || path.startsWith("/blog/") || path.startsWith("/vs/"),
 );
 
-it("keeps the shared navigation and adds the features shortcut only on the homepage", async () => {
+it("shares the homepage navigation and illustrates the heroes on inner pages", async () => {
   const env = { ASSETS: assets, RESEARCH_FILES: new PrivateStudyFixture() };
   let homepageNav = "";
   const illustrations = new Set<string>();
@@ -52,11 +52,7 @@ it("keeps the shared navigation and adds the features shortcut only on the homep
       expect(homepageNav).toContain(">FAQ<");
       expect(homepageNav).not.toContain("Markdown");
     }
-    const shortcut = '<a href="/#features">Features</a>';
-    expect(homepageNav).toContain(shortcut);
-    expect(nav, path).toBe(
-      path === "/" ? homepageNav : homepageNav.replace(shortcut, ""),
-    );
+    expect(nav, path).toBe(homepageNav);
     expect(
       html.match(/<dialog\b[^>]*\bid="start-prompt"/gu),
       path,

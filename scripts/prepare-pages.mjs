@@ -2,14 +2,7 @@ import { existsSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { format } from "prettier";
 import { createHash } from "node:crypto";
-import {
-  mkdir,
-  readdir,
-  readFile,
-  writeFile,
-  rm,
-  stat,
-} from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile, rm } from "node:fs/promises";
 import { fileURLToPath, URL } from "node:url";
 import TurndownService from "turndown";
 import {
@@ -27,13 +20,7 @@ import {
 } from "../src/site-identity.ts";
 import { appendPaidCampaign } from "../src/paid-campaign.ts";
 import { PAGE_HERO_CSS } from "../src/page-hero.ts";
-import {
-  addHomeShowcase,
-  agents,
-  featureMarkdown,
-  featureNames,
-  telemetryFaq,
-} from "./home-showcase.mjs";
+import { addHomeShowcase, telemetryFaq } from "./home-showcase.mjs";
 import { applyBrandHero } from "./static-page-hero.mjs";
 import { startSiteAnalytics } from "../site/analytics.js";
 import { startConversionReceipt } from "../site/conversion-receipt.js";
@@ -113,11 +100,6 @@ const markdown = new TurndownService({
   headingStyle: "atx",
   codeBlockStyle: "fenced",
 });
-markdown.addRule("hostingFeatures", {
-  filter: (node) =>
-    node.nodeName === "DIV" && node.classList.contains("directory"),
-  replacement: () => "\n\n" + featureMarkdown + "\n\n",
-});
 markdown.addRule("commandExample", {
   filter: (node) =>
     node.nodeName === "LABEL" &&
@@ -172,10 +154,6 @@ const siteHeader =
     .replace("{{siteName}}", SITE_NAME)
     .replace("{{siteWordmark}}", SITE_WORDMARK) +
   `<script>${await readFile(`${directory}site/site-header.js`, "utf8")}</script>`;
-const homepageHeader = siteHeader.replace(
-  '<div class="links">',
-  '<div class="links"><a href="/#features">Features</a>',
-);
 const startPromptMarkdown = await readFile(
   `${directory}site/start-prompt.md`,
   "utf8",
@@ -207,24 +185,10 @@ const receiptScriptHash = createHash("sha256")
   .update(receiptScript)
   .digest("base64");
 if (!sharedCss) throw new Error("The approved design stylesheet is missing");
-// The asset binding sometimes supplies a stream without a Content-Length header.
-const launchMedia = [];
-for (const [file, type] of [
-  ["ship-it-wide.mp4", "video/mp4"],
-  ["ship-it-tall.mp4", "video/mp4"],
-  ["ship-it-wide.webp", "image/webp"],
-  ["ship-it-tall.webp", "image/webp"],
-  ["ship-it.en.vtt", "text/vtt; charset=utf-8"],
-  ...agents.map((_, i) => [`agent-${i}.webp`, "image/webp"]),
-]) {
-  const { size } = await stat(`${directory}public/video/${file}`);
-  launchMedia.push([`/video/${file}`, { type, size }]);
-}
 await writeFile(
   `${directory}src/generated-site-frame.ts`,
   await format(
     "// Generated from the approved template and site request assets.\n" +
-      `export const LAUNCH_MEDIA = new Map<string, { type: string; size: number }>(${JSON.stringify(launchMedia)});\n` +
       `export const SITE_CSS = ${JSON.stringify(fontCss + sharedCss + frameOverrides)};\n` +
       `export const MOBILE_THEME_SCRIPT = ${JSON.stringify(mobileThemeScript)};\n` +
       `export const SITE_HEADER = ${JSON.stringify(siteHeader)};\n` +
@@ -265,7 +229,7 @@ for (const [name, digest] of Object.entries(templates)) {
         useSharedHomepageActions(
           html.replace(
             /<div class="top" id="top">[\s\S]*?<\/nav>\s*<\/div>\s*<\/div>/u,
-            () => homepageHeader,
+            () => siteHeader,
           ),
         ),
       ),
@@ -386,10 +350,6 @@ for (const [name, digest] of Object.entries(templates)) {
         organization.name = SITE_NAME;
         organization.alternateName = WEBSITE.alternateName;
         data["@graph"].push(WEBSITE);
-        const app = data["@graph"].find(
-          (node) => node["@type"] === "SoftwareApplication",
-        );
-        app.featureList = featureNames;
         const faqNode = data["@graph"].find(
           (node) => node["@type"] === "FAQPage",
         );
@@ -422,7 +382,7 @@ for (const [name, digest] of Object.entries(templates)) {
   );
   await writeFile(
     `${output}/${name === "home" ? "index" : name}.md`,
-    `${markdown.turndown(html.replace(name === "home" ? homepageHeader : siteHeader, ""))}\n`,
+    `${markdown.turndown(html.replace(siteHeader, ""))}\n`,
   );
 }
 
@@ -798,13 +758,13 @@ function applyApprovedHomepageChanges(html) {
     html = html.replace(before, after);
   }
   const loadingStyles =
-    "<style>#features .art .dot{opacity:1;animation:none}#halostop{animation:none}.hero-halo{opacity:.7272727;animation:haloBreath 6s ease-in-out 1.6s infinite}@keyframes haloBreath{0%,100%{opacity:.4545455}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hero-halo{animation:none}}</style>";
+    "<style>header .art .dot{opacity:1;animation:none}#halostop{animation:none}.hero-halo{opacity:.7272727;animation:haloBreath 6s ease-in-out 1.6s infinite}@keyframes haloBreath{0%,100%{opacity:.4545455}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.hero-halo{animation:none}}</style>";
   const heroFonts =
     '<link rel="preload" href="/fonts/ec926d5065eaca49.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="/fonts/3e756954468ff1cb.ttf" as="font" type="font/ttf" crossorigin>';
   html = html.replace("</head>", `${loadingStyles}${heroFonts}</head>`);
   // Show the complete hero on first paint; continuous dot motion and halo breathing remain.
   const heroReady =
-    "<style>header .hero-a,#features .art .fadein{opacity:1;transform:none;animation:none}#features .art .wire{stroke-dashoffset:0;animation:none}</style>";
+    "<style>header .hero-a,header .art .fadein{opacity:1;transform:none;animation:none}header .art .wire{stroke-dashoffset:0;animation:none}</style>";
   const freePlanDetailsCss =
     "<style>.free-more{margin:14px 0 0;font-size:13.5px;color:var(--muted-foreground)}.free-more a{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}</style>";
   return html

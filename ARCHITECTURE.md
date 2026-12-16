@@ -143,16 +143,10 @@ identity. The original design templates stay immutable.
 
 The homepage omits the extra credit-balance paragraph beneath its lead to keep the primary start action higher in the initial viewport (owner correction, 2026-09-21).
 
-The homepage retains the approved headline and lead. The Ship it cover opens a native video
-player with landscape and portrait sources and optional English captions. The Worker serves
-only the media listed during preparation. It preserves native byte ranges and supports seeking
-when static assets return the entire film. Only the homepage adds same-origin media to its HTML
-policy. The six agent marks each copy the shared setup prompt. When clipboard access is
-unavailable, the prompt dialog offers a selectable copy.
-
-Page preparation moves the original animated diagram below the film. The six groups of
-feature links, Markdown mirror and SoftwareApplication feature list use
-`content/data/home-features.json`. The homepage has its own sitemap modification date.
+The homepage again displays the approved headline, lead, animated diagram and start action
+on first paint (2026-12-16). The shared header includes the Free offer. The film layout and
+its media remain in the history at `154f6e1`. The current build excludes the launch assets
+and the Worker no longer serves them. The homepage has its own sitemap modification date.
 
 The homepage's `#how` section presents projects, credits, budgets and deployment diagnostics
 through MCP, the CLI and the REST API. Native radio buttons select a task. Each example uses the shared code-copy
