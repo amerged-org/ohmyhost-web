@@ -1,3 +1,7 @@
+/* Keep the rightmost diagram label visible beyond the SVG viewBox. */
+header .art{max-width:85vw}
+header .art svg{overflow:visible}
+
 :root {
   --home-secondary:#52525b;
   --home-line:#dedfe0;
