@@ -207,7 +207,7 @@ export function crumbLabel(meta: PageMeta): string {
 }
 
 const WEBSITE_PAGES = [
-  { path: "/", lastmod: "2026-12-15" },
+  { path: "/", lastmod: "2026-12-16" },
   { path: "/brand", lastmod: SITE_MODIFIED },
   ...Object.entries(PAGE_META)
     .filter(([path]) => path !== "/login")

@@ -13,8 +13,6 @@
 !images/**
 !shots/
 !shots/**
-!video/
-!video/**
 !.well-known/
 !.well-known/openai-apps-challenge
 !review/
