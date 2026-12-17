@@ -1,6 +1,6 @@
 # Open source at ohmyhost
 
-Every client you run is open source. The command-line client, the MCP server, the TypeScript SDK, the application runtime and the Better Auth integration are published on npm under Apache-2.0, with their source and third-party notices inside the package. The website and documentation are MIT. The PostgreSQL platform under every database, PGCF, is Apache-2.0 too. The hosted platform source is available under the Elastic License 2.0.
+Amerged publishes the ohmyho.st CLI, MCP server, TypeScript SDK, application runtime and Better Auth integration on npm under Apache-2.0. Each package includes its source and third-party notices. You can also browse the MCP server, website, documentation and framework examples in [Amerged’s GitHub organization](https://github.com/amerged-org).
 
 ## Apache-2.0: the client packages
 
@@ -26,10 +26,6 @@ The MCP server's source is also on GitHub: with every release, [amerged-org/ohmy
 
 The runtime and auth packages matter most for portability: they are the code your application imports, so the parts of your app that touch our platform are readable, forkable and licensed to you.
 
-## Apache-2.0: the PostgreSQL platform
-
-[amerged-org/cloudflare-postgres](https://github.com/amerged-org/cloudflare-postgres) (PGCF) is the open-source serverless PostgreSQL platform every ohmyhost database runs on: real PostgreSQL on Contabo servers, reachable only through Cloudflare, backed up to R2 with point-in-time recovery. Its own code is Apache-2.0; the upstream components it runs keep their own licences.
-
 ## MIT: the documentation
 
 [amerged-org/ohmyhost-docs](https://github.com/amerged-org/ohmyhost-docs) holds the source of [docs.ohmyho.st](https://docs.ohmyho.st/) under the MIT licence. Fix a typo, add a framework note or improve a guide with a pull request.
@@ -47,18 +43,12 @@ The runtime and auth packages matter most for portability: they are the code you
 - [OpenAPI 3.1 contract](https://ohmyho.st/api/openapi.json) — the REST `/v1` API the CLI, the MCP server and the SDK all call.
 - [auth.md](https://ohmyho.st/auth.md) — how an agent authenticates.
 
-## The hosting platform under Elastic License 2.0
+## Where to find working examples
 
-The [ohmyho.st platform repository](https://github.com/amerged-org/ohmyhost) contains the code for application deployment, database provisioning, mail and the credit ledger. Read its [license](https://github.com/amerged-org/ohmyhost/blob/main/LICENSE) for the terms that cover the platform source. Customer data and deployment credentials stay in the managed installation.
-
-## How agents discover the code
-
-The index, Skills, tool catalog and API contract describe the supported interfaces.
-
-Anyone can read the [ohmyho.st platform source](https://github.com/amerged-org/ohmyhost) to trace a build or deployment, and the [managed PostgreSQL source](https://github.com/amerged-org/cloudflare-postgres) to trace a database change or inspect our [quantum-safe hosting architecture](/blog/post-quantum-security-on-ohmyho-st). Your app’s code stays in your project.
+The [framework examples](https://github.com/amerged-org/ohmyhost-framework-examples) show how to deploy a Next.js, Vite or TanStack Start app. To see how traffic reaches a managed PostgreSQL database, read about [encryption and database connections](/blog/post-quantum-security-on-ohmyho-st).
 
 ## How to contribute
 
-Use the [platform contribution guide](https://github.com/amerged-org/ohmyhost/blob/main/CONTRIBUTING.md) to propose a platform change. Open a pull request on the [website repository](https://github.com/amerged-org/ohmyhost-web) for website changes or the [docs repository](https://github.com/amerged-org/ohmyhost-docs) for documentation. Send product bugs and feature requests through your agent's `feedback_submit` tool, and read ohmyhost's replies to your own report with `feedback_status`. Reports stay private; they are not published. Roadmap votes live on the [homepage](/).
+Open a pull request on the [website repository](https://github.com/amerged-org/ohmyhost-web) for website changes or the [docs repository](https://github.com/amerged-org/ohmyhost-docs) for documentation. Send product bugs and feature requests through your agent's `feedback_submit` tool, and read ohmyhost's replies to your own report with `feedback_status`. Reports stay private; they are not published. Roadmap votes live on the [homepage](/).
 
 [Documentation](https://docs.ohmyho.st/) · [Philosophy](/philosophy) · [About](/about) · [Contact](/contact)
