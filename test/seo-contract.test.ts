@@ -10,9 +10,6 @@ import { PAGE_META, pageMeta } from "../src/page-meta.js";
 import { footerColumnsHtml } from "../src/site-links.js";
 import worker from "../src/worker-main.js";
 
-const platformRepository =
-  /github\.com\/amerged-org\/(?:ohmyhost|cloudflare-postgres)(?![\w-])/u;
-
 // These contracts inspect every compiled article in its published state.
 beforeAll(() => vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2100, 0, 1)));
 afterAll(() => vi.restoreAllMocks());
@@ -200,8 +197,6 @@ it("publishes the SEO contract for every rendered page", async () => {
       );
     }
     const mirror = customerDocument(`${path}.md`)?.text ?? "";
-    expect(html, path).not.toMatch(platformRepository);
-    expect(mirror, path).not.toMatch(platformRepository);
     expect(mirror.startsWith("# "), `${path} markdown mirror`).toBe(true);
     expect(mirror).not.toContain("<svg");
   }
@@ -249,10 +244,6 @@ it("links every article's existing byline to the author's LinkedIn in HTML and M
 
 it("serves crawler, cache and transport metadata", async () => {
   const assets = new PagesFixture();
-  const index = await worker.fetch(new Request("https://ohmyho.st/llms.txt"));
-  const text = await index.text();
-  expect(text).toContain("[Amerged on GitHub](https://github.com/amerged-org)");
-  expect(text).not.toMatch(platformRepository);
   const robots = await worker.fetch(
     new Request("https://ohmyho.st/robots.txt"),
   );
@@ -366,7 +357,7 @@ it("serves crawler, cache and transport metadata", async () => {
   expect(favicon.headers.get("cache-control")).toBe("public, max-age=86400");
 });
 
-it("links to the Amerged GitHub organization directly below footer Status", async () => {
+it("links to the public platform repository directly below footer Status", async () => {
   const assets = new PagesFixture();
   for (const path of ["/", "/about"]) {
     const response = await worker.fetch(
@@ -376,12 +367,11 @@ it("links to the Amerged GitHub organization directly below footer Status", asyn
       },
     );
     const html = await response.text();
-    expect(html, path).not.toMatch(platformRepository);
     const brand = html.match(
       /<div class="fbrand">[\s\S]*?<\/a>\s*<\/div>/u,
     )?.[0];
     expect(brand, path).toMatch(
-      /Status(?:<\/span>)?<\/a>\s*<a class="footer-github" href="https:\/\/github\.com\/amerged-org" rel="noopener"><img src="\/logos\/github\.svg" alt="Amerged on GitHub"/u,
+      /Status(?:<\/span>)?<\/a>\s*<a class="footer-github" href="https:\/\/github\.com\/amerged-org\/ohmyhost" rel="noopener"><img src="\/logos\/github\.svg" alt="OhMyHost on GitHub"/u,
     );
   }
 });

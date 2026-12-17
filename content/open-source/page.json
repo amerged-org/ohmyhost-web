@@ -1,6 +1,6 @@
 {
   "title": "Open source — OhMyHost clients, website and docs",
-  "description": "Find the ohmyho.st CLI, MCP server, SDK, runtime and auth packages on npm. Browse the source for the website, documentation and framework examples on GitHub.",
+  "description": "Browse the ohmyho.st source under Elastic License 2.0, Apache-2.0 clients and PGCF PostgreSQL infrastructure, and the MIT-licensed website and documentation.",
   "kind": "page",
   "status": "published",
   "crumb": "Open source",
@@ -10,5 +10,5 @@
     "title": "OhMyHost — Open-source clients. Your workflow.",
     "description": "Apache-2.0 clients for CLI, MCP and application integrations."
   },
-  "modified": "2026-12-17"
+  "modified": "2026-10-30"
 }
