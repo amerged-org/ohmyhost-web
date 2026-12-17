@@ -118,7 +118,7 @@ InsForge's free plan lists {{ text vendor.insforge.free.includes }}. Frontend ho
 
 Check out Neon if you need PostgreSQL itself, and compare the other Supabase services separately if your app uses them. Neon Free offers {{ text vendor.neon.free.includes }} without a credit card. The free plan has clear limits and pauses compute at each one: "If you use up your CU hours or public network transfer, your compute will be suspended until the next billing cycle," write operations that increase storage will fail at the storage limit, and "None of these limits will delete your data" ([Neon Plans](https://neon.com/docs/introduction/plans), accessed September 28, 2026).
 
-This database plan still needs an app host from elsewhere. Have your agent specify both parts of the planned setup so that the deployment plan is complete. Vercel has migrated its legacy Postgres databases to Neon, while ohmyho.st runs its managed Postgres database on PGCF.
+This database plan still needs an app host from elsewhere. Have your agent specify both parts of the planned setup so that the deployment plan is complete. Vercel has migrated its legacy Postgres databases to Neon, while ohmyho.st runs its managed Postgres database on [PGCF](https://github.com/amerged-org/cloudflare-postgres), an open-source PostgreSQL platform.
 
 {{ checked neon }}
 

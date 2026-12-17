@@ -64,7 +64,7 @@ Release 0.1.42 adds database webhooks, schedules and execution counters, managed
 
 ## October 30, 2026
 
-Release 0.1.41 is a breaking client release: the credit account was rebuilt, and every customer database now runs on PGCF, our managed PostgreSQL platform. Neon is retired. Update the CLI and MCP server together to 0.1.41 or newer; clients older than 0.1.41 no longer match the credits and usage responses and must update.
+Release 0.1.41 is a breaking client release: the credit account was rebuilt, and every customer database now runs on [PGCF](https://github.com/amerged-org/cloudflare-postgres), the open-source PostgreSQL platform. Neon is retired. Update the CLI and MCP server together to 0.1.41 or newer; clients older than 0.1.41 no longer match the credits and usage responses and must update.
 
 Credits you buy never expire. Top-up, automatic recharge, signup-bonus and referral credits stay until they are spent, also after a downgrade to Free. Monthly credits ({{ number plan.freeCredits }} on Free per UTC month, {{ number plan.paidCredits }} on Paid per billing period) still expire at the end of their period and are spent before one-time credits. Only an effective Paid workspace buys top-ups or turns on automatic recharge. This replaces the rule of the September 27 entry below under which top-ups expired on a downgrade to Free.
 
@@ -72,7 +72,7 @@ The credits response (`organization_credits_get`, `GET /v1/organizations/{id}/cr
 
 The usage report changed shape. `organization_usage_get` and `ohmyhost credits usage` take no month and no cursor any more, and `--month` and `--cursor` are gone from the CLI. The report lists the billed charges of the last 14 UTC days grouped by day, project and meter, plus what each project has used so far this month. Older days are not kept.
 
-Databases run on real PostgreSQL on Contabo servers that are reachable only through Cloudflare, with backups in R2 and point-in-time recovery. See [pricing](/pricing) for the database sizes and what each one includes.
+Databases run on real PostgreSQL on Contabo servers that are reachable only through Cloudflare, with backups in R2 and point-in-time recovery. The [open-source page](/open-source) links the PGCF repository, and [pricing](/pricing) lists the database sizes and what they include.
 
 ## September 28, 2026
 
