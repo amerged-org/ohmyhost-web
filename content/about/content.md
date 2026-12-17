@@ -36,7 +36,9 @@ See [pricing](/pricing) for the plans and the [cost breakdown](/pricing/breakdow
 
 Your application source remains in your GitHub repository. Database exports provide portable SQL, and application authentication follows the choices made for your project.
 
-The CLI, MCP server, TypeScript SDK, runtime clients and Better Auth integration are available under Apache-2.0. The website and documentation are MIT-licensed; the hosted platform is private. Every database runs on [PGCF](https://github.com/amerged-org/cloudflare-postgres), an open-source PostgreSQL platform on Contabo servers that is reachable only through Cloudflare. The [open-source page](/open-source) explains the boundaries and links to the packages.
+The CLI, MCP server, TypeScript SDK, runtime clients and Better Auth integration are available under Apache-2.0. The website and documentation use the MIT license. You can find the [public repositories on GitHub](https://github.com/amerged-org) and the [client packages on our open-source page](/open-source).
+
+PGCF runs each managed PostgreSQL database on Contabo servers that are reachable only through Cloudflare.
 
 ## Learn more
 
