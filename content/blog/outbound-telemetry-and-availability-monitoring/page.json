@@ -1,0 +1,17 @@
+{
+  "title": "Outbound Telemetry, Webhooks, and Uptime Signals",
+  "description": "Stream project telemetry events, configure encrypted webhook and OTLP/HTTP sinks, and monitor production uptime on ohmyho.st via REST API, CLI, and MCP.",
+  "kind": "article",
+  "status": "published",
+  "crumb": "Outbound telemetry & uptime",
+  "social": {
+    "image": "/og/blog-outbound-telemetry-and-availability-monitoring.png",
+    "alt": "OhMyHost: outbound telemetry event stream, webhooks, OTLP/HTTP export, and production availability monitoring.",
+    "title": "Outbound Telemetry, Webhooks, and Uptime Signals on ohmyho.st",
+    "description": "Stream deployment, runtime, and uptime signals from ohmyho.st into Slack alerts, PagerDuty, Grafana Cloud, Axiom, or Datadog with signed webhooks and OTLP/HTTP."
+  },
+  "parent": "/blog",
+  "author": "Sebastian Mertens",
+  "published": "2026-12-17",
+  "modified": "2026-12-17"
+}

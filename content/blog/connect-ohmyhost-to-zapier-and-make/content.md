@@ -1,6 +1,6 @@
 # Connect Your ohmyhost App to Zapier and Make
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published November 16, 2026 · Updated December 2, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published November 16, 2026 · Updated December 17, 2026
 
 A customer submits a form in your app. You want your workflow to notice the new record, send the right information to another tool, and update the record when the next step is complete. The ohmyhost integrations for Zapier and Make connect those workflows to your hosted application's database and project operations.
 
@@ -16,6 +16,8 @@ whenever a new deployment is created for my ohmyho.st project.
 ```
 
 Your assistant can use the **New Deployment** trigger and a Slack action. Connect your ohmyho.st and Slack accounts in Zapier, then review the project and channel before publishing the Zap. Zapier manages the connections and runs the workflow each time the trigger fires, even after you close the chat. You can also ask for a workflow that runs on a schedule. See [Zapier’s setup guide](https://docs.zapier.com/zaps/get-started-with-zaps) for supported tools, availability, and plan requirements.
+
+For operational platform events—such as deployment failures, sanitized runtime diagnostics, and production uptime transitions—use the dedicated [outbound telemetry and availability monitoring webhooks](/blog/outbound-telemetry-and-availability-monitoring) instead of polling deployment endpoints.
 
 ## Choose what should start the workflow
 
