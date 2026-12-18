@@ -25,6 +25,7 @@ export const OG_IMAGES: readonly string[] = [
   "blog",
   "blog-all-in-one-vercel-supabase-alternatives",
   "blog-best-astro-hosting-2027",
+  "blog-company-login-and-scoped-database-grants",
   "blog-connect-ohmyhost-to-zapier-and-make",
   "blog-free-vercel-supabase-alternatives-2026",
   "blog-host-a-lovable-app-after-export",

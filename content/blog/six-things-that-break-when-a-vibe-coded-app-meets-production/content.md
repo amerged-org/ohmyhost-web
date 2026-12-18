@@ -1,6 +1,6 @@
 # Six Things That Break When a Vibe-Coded App Meets Production
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 13, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 18, 2026
 
 Your app renders cleanly in a builder preview, but live traffic exposes six gaps fast: hardcoded `localhost` URLs, broken OAuth callbacks and CORS, local SQLite assumptions, leaked secrets, build-time vs. runtime env mismatches, and unverified transactional email. A passing preview build only verifies compilation, not production readiness.
 
@@ -38,7 +38,7 @@ Always confirm which database Dev and Prod each hit before creating test rows. D
 
 Sign-in can pass on `localhost` and fail immediately on a deployed hostname. Identity providers reject unregistered redirect URIs, and session cookies tied to an old preview domain stop authenticating once the hostname changes.
 
-Give your agent both your Dev and Prod origins so it can align callback URLs, logout URLs, and trusted origins with your auth provider. Remember that the ohmyhost account used to deploy the project is completely separate from your application's end-user authentication. Better Auth and customer-managed WorkOS AuthKit are documented in the [application auth guide](https://docs.ohmyho.st/application-auth), and keeping an existing external auth provider works fine too.
+Give your agent both your Dev and Prod origins so it can align callback URLs, logout URLs, and trusted origins with your auth provider. Remember that the ohmyhost account used to deploy the project is completely separate from your application's end-user authentication. Better Auth and customer-managed WorkOS AuthKit are documented in the [application auth guide](https://docs.ohmyho.st/application-auth), and for internal team dashboards you can enforce employee SSO and least-privilege database boundaries directly with [Company Login and Scoped Database Grants](/blog/company-login-and-scoped-database-grants).
 
 For third-party APIs, separate browser calls from server calls. APIs requiring private keys belong behind your own server route rather than in client JavaScript. For public browser APIs, do not accept "CORS enabled" at face value—verify the exact allowed origin and auth header, since wildcard `*` origins break credentialed requests.
 

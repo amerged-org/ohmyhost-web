@@ -1,0 +1,17 @@
+{
+  "title": "Company Login and Scoped Database Grants on ohmyho.st",
+  "description": "Protect internal ohmyho.st apps behind Cloudflare Zero Trust SSO on Paid and isolate shared Postgres tables with scoped database grants on Free and Paid.",
+  "kind": "article",
+  "status": "published",
+  "crumb": "Company login & database grants",
+  "social": {
+    "image": "/og/blog-company-login-and-scoped-database-grants.png",
+    "alt": "Company Login with Cloudflare Zero Trust and Scoped Database Grants on ohmyho.st: shared internal Postgres isolation and centralized employee SSO.",
+    "title": "Company Login and Scoped Database Grants on ohmyho.st",
+    "description": "Centralize employee access with Cloudflare Zero Trust and share one Postgres database safely across apps and coding agents using scoped database grants."
+  },
+  "parent": "/blog",
+  "author": "Sebastian Mertens",
+  "published": "2026-12-18",
+  "modified": "2026-12-18"
+}
