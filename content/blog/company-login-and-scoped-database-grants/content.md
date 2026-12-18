@@ -22,7 +22,7 @@ Your platform login for managing ohmyho.st billing, API tokens, and deployments 
 
 Three mechanisms keep internal routing predictable once a project turns Company Login on:
 
-- **Default host lock:** Enabling `block_default_host` prevents anyone from bypassing your custom domain and its Cloudflare Access policy through the generated `.ohmyho.st` or `.check.omh.st` hostname.
+- **Default host and preview lock:** Enabling `block_default_host` on a protected `prod` environment prevents anyone from bypassing your custom domain and its Cloudflare Access policy through the generated `.ohmyho.st` or `.check.omh.st` hostname. Live Preview URLs (`*.preview.omh.st` and `*.preview.dev.omh.st`) and preview access tickets are refused on environments protected by Company Login. Keep `dev` on OhMyHost's protected Dev access flow rather than enabling `block_default_host` on `dev`.
 - **Public health paths:** Normalized `public_paths` allow explicit routes such as health probes or Stripe webhook listeners to respond without locking out external monitors or third-party callbacks.
 - **Instant group and member sync:** Changes to organization groups, per-project access grants, or member revocations sync directly to your Cloudflare Access policies through `ohmyhost company-access sync-cloudflare`.
 
@@ -85,7 +85,7 @@ Verify that the default check.omh.st hostname blocks unauthenticated bypass afte
 sync, and confirm the organization access state with the company-access matrix.
 ```
 
-For full provider parameters, bundle definitions, and onboarding webhook verification details, read [Company Login with Cloudflare Zero Trust](https://docs.ohmyho.st/company-login) or inspect the operations listed in [the MCP tool catalog](/mcp-tools.json).
+For full provider parameters, verified identity headers (`X-OhMyHost-User-Email`, `X-OhMyHost-User-Sub`, `X-OhMyHost-User-Groups`, `X-OhMyHost-User-Roles`, and `X-OhMyHost-Company-Member-Id`), bundle definitions, and onboarding webhook verification details, read [Company Login with Cloudflare Zero Trust](https://docs.ohmyho.st/company-login) or inspect the operations listed in [the MCP tool catalog](/mcp-tools.json).
 
 ### Workspace Portal and employee onboarding automation
 
@@ -108,7 +108,7 @@ Each rule inside a grant policy targets a schema and optional table under one of
 | `read_filtered` | Yes | Column + `row_filter_sql` view | Denied | Exposing anonymized customer cohorts or lookup columns via a dedicated view |
 | `append_only` | Yes | Denied | `rpc_functions` / insert path | Recording campaign events or form leads without reading existing rows |
 | `write_scoped` | Yes | Explicit grant scope | Scoped mutations / `rpc_functions` | Updating campaign lead state or inserting conversion records safely |
-| `schema_owner` | Yes | Full owned schema | Full DDL and DML | Letting a marketing app own its own `marketing` schema without owning `public` |
+| `schema_owner` | Yes | Full owned schema | DML via grant role; DDL via workspace migrations | Letting a marketing app own its own `marketing` schema without owning `public` |
 
 ### Schema-only agent introspection without row exposure
 
@@ -150,7 +150,7 @@ Notice `allow_references: true` on `public.customers` combined with `read_filter
 
 ### Scoped keys (`omh_dgk_*`) and multi-app runtime bindings
 
-Once your schema layout looks right in Dev, bind a grant directly to a secondary Worker with `ohmyhost database grant bind` or mint a scoped key (`omh_dgk_*`) for controlled queries and migrations. Minting grant keys and executing raw `omh_dgk_*` queries stay restricted from unprivileged model prompts so keys remain strictly server-side credentials.
+Once your schema layout looks right in Dev, bind a grant directly to a secondary Worker with `ohmyhost database grant bind` or mint a scoped key (`omh_dgk_*`) for controlled `mode: "query"` queries (`mode: "migrate"` is disabled on scoped keys; apply DDL for an `owned_schema` through reviewed workspace migrations). Minting grant keys and executing raw `omh_dgk_*` queries stay restricted from unprivileged model prompts so keys remain strictly server-side credentials.
 
 ```sh
 ohmyhost database grant bind \
