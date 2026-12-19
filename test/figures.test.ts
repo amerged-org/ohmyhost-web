@@ -153,7 +153,7 @@ it("keeps the pinned homepage's bill and credit examples equal to the data modul
     `Our small-app example uses ≈ ${Math.round(priceWorkload(WORKLOADS.smallApp).microcredits / MICROCREDITS)}, including 2,000 emails.`,
   );
   expect(home).toContain("including the deployed script and mail");
-  expect(home).toContain("transactional email when you need to reach users");
+  expect(home).toContain("Transactional email");
   expect(home).not.toContain("mail_status");
   expect(home).not.toContain("mail_domain_status");
   expect(home).toContain(
