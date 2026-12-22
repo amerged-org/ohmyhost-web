@@ -220,7 +220,9 @@ export const WEBSITE_PAGE_PATHS: ReadonlySet<string> = new Set(
 
 const INDEXABLE_PATHS = new Set([
   "/",
+  "/about",
   "/blog",
+  "/contact",
   "/for/claude-code",
   "/for/codex",
   "/for/cursor",
@@ -232,6 +234,8 @@ const INDEXABLE_PATHS = new Set([
   "/frameworks/nextjs",
   "/frameworks/tanstack",
   "/frameworks/vite",
+  "/open-source",
+  "/pricing",
   ...BLOG_POSTS.map(({ path }) => path),
   ...CONTENT_PAGE_LIST.filter(({ path }) => path.startsWith("/vs/")).map(
     ({ path }) => path,

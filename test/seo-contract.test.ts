@@ -294,6 +294,10 @@ it("serves crawler, cache and transport metadata", async () => {
       "/frameworks/nextjs",
       "/frameworks/tanstack",
       "/frameworks/vite",
+      "/about",
+      "/contact",
+      "/open-source",
+      "/pricing",
     ].sort(),
   );
   for (const [, path, lastmod] of urls) {
