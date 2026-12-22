@@ -86,8 +86,9 @@ trailing-slash routes redirect to their slashless page; unknown paths still retu
 mirrors and negotiated Markdown advertise the HTML canonical through the HTTP Link header, and
 Accept quality weights select the representation with HTML winning ties.
 
-The XML sitemap includes the homepage, the blog index, every published article and comparison, and
-the approved agent, migration and framework pages. The Worker applies the same policy through
+The XML sitemap includes the homepage, the blog index, every published article and comparison, the
+approved agent, migration and framework pages, and `/pricing`, `/about`, `/contact` and
+`/open-source` (owner revision, 2026-12-22). The Worker applies the same policy through
 `X-Robots-Tag`. Other editorial pages and separate Markdown URLs stay crawlable and serve
 `noindex, follow`. The full route registry continues to drive redirects, caching and content
 negotiation.
