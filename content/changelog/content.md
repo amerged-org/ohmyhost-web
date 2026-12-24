@@ -5,6 +5,7 @@ What changed on ohmyho.st, newest first. Your agent reads the changes that affec
 ## December 24, 2026 (0.1.123)
 
 - **Your agent sees the updates for your app.** `ohmyhost project status` and the connected chat now list the changes that affect this app, based on what its live version uses. Your agent tells you about a required change before the next one it makes. [Updates for your app](https://docs.ohmyho.st/app-updates).
+- **All DNS records for your domain at once.** When you set up a domain by hand, your agent now gives you the ownership record and the record that brings visitors to your app in one list, with the host name to type at your DNS provider. It also tells you when a provider cannot connect a root domain such as `example.com`. [Other DNS providers](https://docs.ohmyho.st/domains#other-dns-providers).
 
 ## December 23, 2026 (0.1.121)
 
