@@ -3,6 +3,55 @@ import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 import { MOBILE_THEME_SCRIPT } from "../src/generated-site-frame.js";
 
+it("flags the lower price per credit beside the amount only above $100", () => {
+  const home = readFileSync(
+    new URL("../public/pages/home.html", import.meta.url),
+    "utf8",
+  );
+  expect(home).toMatch(
+    /class="price-line">[^\n]*id="s-amt"[^\n]*<u>\/mo<\/u><\/div><span id="s-discount"><\/span>/u,
+  );
+  const script = Array.from(home.matchAll(/<script>([\s\S]*?)<\/script>/gu))
+    .map((match) => match[1])
+    .find((body) => body?.includes("getElementById('s-dial')"));
+  const attributes = new Map<string, string>();
+  const dial = Object.assign(new EventTarget(), {
+    value: 0,
+    setAttribute: (name: string, value: string) => attributes.set(name, value),
+  });
+  const amount = { textContent: "" };
+  const discount = { textContent: "" };
+  const credits = { textContent: "" };
+  const rate = { innerHTML: "" };
+  const elements: Record<string, unknown> = {
+    "s-dial": dial,
+    "s-amt": amount,
+    "s-cred": credits,
+    "s-rate": rate,
+    "s-discount": discount,
+    "s-auto": { addEventListener() {}, getAttribute: () => "false" },
+  };
+  runInNewContext(script ?? "", {
+    document: { getElementById: (id: string) => elements[id] },
+  });
+  const select = (step: number) => {
+    dial.value = step;
+    dial.dispatchEvent(new Event("input"));
+    return [amount.textContent, credits.textContent, discount.textContent];
+  };
+  const flag = "20% less per credit above $100";
+  expect(select(9)).toEqual(["$100", "10,000 credits", ""]);
+  expect(select(10)).toEqual(["$200", "22,500 credits", flag]);
+  expect(select(16)).toEqual(["$800", "97,500 credits", flag]);
+  expect(attributes.get("aria-valuetext")).toBe(
+    `$800 per month, 97,500 credits, ${flag}`,
+  );
+  expect(select(18)).toEqual(["$1,000", "122,500 credits", flag]);
+  expect(rate.innerHTML).toContain('href="/contact"');
+  expect(select(0)).toEqual(["$10", "1,000 credits", ""]);
+  expect(attributes.get("aria-valuetext")).toBe("$10 per month, 1,000 credits");
+});
+
 it("follows the mobile system theme and restores the desktop selection after resizing", () => {
   const systemLight = Object.assign(new EventTarget(), { matches: true });
   const mobileViewport = Object.assign(new EventTarget(), { matches: true });

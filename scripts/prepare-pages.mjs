@@ -86,10 +86,14 @@ await writeFile(
   `${directory}src/generated-mcp-tools.json`,
   `${JSON.stringify(mcpTools(), null, 2)}\n`,
 );
-const { credits, number, priceLine, priceWorkload } = await import(
+const { credits, number, priceLine, priceWorkload, usd } = await import(
   "../src/content/format.ts"
 );
 const { WORKLOADS } = await import("../src/content/sources.ts");
+const topUpThreshold = 100;
+const topUpDiscount = Math.round(
+  (1 - plans.topUpPerUsd / plans.topUpPerUsdAbove100) * 100,
+);
 const smallAppCredits = Math.round(
   priceWorkload(WORKLOADS.smallApp).microcredits / 1_000_000,
 );
@@ -659,9 +663,20 @@ function applyApprovedHomepageChanges(html) {
     "<span><h3>1 GB served</h3><u>40 credits</u></span>": `<div><dt>1M requests</dt><dd>${credits(priceLine("wfp.requests", 1_000_000), 0)}</dd></div>`,
     "<span><h3>a quiet month</h3><u>≈ 0 credits</u></span>":
       "<div><dt>Database disk and backups</dt><dd>included</dd></div>",
-    // The slider states the purchase rule of PRICING.md: more credits above USD 100, never a cheaper consumption rate.
-    ": '20% off above $100 — 125 credits per dollar';":
-      ": '125 credits per dollar above $100';",
+    // The discount applies to the cost per credit on the portion above the threshold.
+    ".slid .amount{": `.slid .price-line{display:flex;align-items:center;gap:12px}
+  #s-discount:empty{display:none}
+  #s-discount{padding:5px 16px 5px 10px;background:var(--primary);color:var(--primary-foreground);
+    border-radius:4px 0 0 4px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%);
+    font-size:12px;line-height:1.25;font-weight:500;text-align:center;text-wrap:pretty}
+  @media(max-width:540px){.slid .row{row-gap:6px}.slid .row>div:first-child{width:100%}}
+  .slid .amount{white-space:nowrap;`,
+    '<div class="amount"><span id="s-amt">$10</span><u>/mo</u></div>': `<div class="price-line"><div class="amount"><span id="s-amt">${usd(plans.paidUsd)}</span><u>/mo</u></div><span id="s-discount"></span></div>`,
+    "amt.textContent='$'+f(v);": `amt.textContent="$"+f(v);
+    var discount = v>${topUpThreshold} ? '${topUpDiscount}% less per credit above ${usd(topUpThreshold)}' : '';
+    document.getElementById('s-discount').textContent=discount;
+    dial.setAttribute('aria-valuetext',amt.textContent+' per month, '+f(credits)+' credits'+(discount ? ', '+discount : ''));`,
+    ": '20% off above $100 — 125 credits per dollar';": `: '${plans.topUpPerUsdAbove100} credits per dollar above ${usd(topUpThreshold)}';`,
     "autotext.textContent='On. Every $10 of credits after this costs 10% less. Refills $'+f(v)+' when you drop below 10%.';":
       "autotext.textContent='On. Refills 1,000 credits for $9 when you drop below 100 credits.';",
     ": 'On. Every $10 of credits after this costs 10% less. Refills $'+f(steps[+dial.value])+' when you drop below 10%.';":
