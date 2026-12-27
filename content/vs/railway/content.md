@@ -27,7 +27,7 @@ Memory is the silent multiplier on container hosts. A running container holds it
 
 ## What ohmyhost meters
 
-ohmyhost has no per-second memory meter for your web runtime and no per-project base fee. Every project in a workspace draws from one shared credit pool: {{ number plan.freeCredits }} credits per UTC month on Free, or {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits on Paid. Monthly credits expire at period end; both Free and Paid workspaces can buy non-expiring top-up credits at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge requires Paid and stays disabled unless enabled by the owner).
+ohmyhost has no per-second memory meter for your web runtime and no per-project base fee. Every project in a workspace draws from one shared credit pool: {{ number plan.freeCredits }} credits per UTC month on Free, or {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits on Paid. Monthly credits expire at period end. Free and Paid workspaces can buy top-ups that never expire. Each top-up below {{ usd plan.topUpVolumeMinimumUsd }} before tax gives you {{ number plan.topUpPerUsd }} credits per dollar. At {{ usd plan.topUpVolumeMinimumUsd }} or more, every dollar in that checkout buys {{ number plan.topUpVolumePerUsd }} credits. Auto-recharge is optional and requires Paid.
 
 Usage meters align with request-driven web workloads:
 

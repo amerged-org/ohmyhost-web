@@ -1,6 +1,6 @@
 # Supabase vs. Vercel: Do You Need Both?
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 13, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 27, 2026
 
 You do not automatically need both Supabase and Vercel: Vercel runs your frontend and server functions, while Supabase supplies Postgres, auth, storage, and realtime APIs. Before picking plans, have your agent inspect what your app actually calls. Paid plans start at {{ usd vendor.vercel.pro }}/month for Vercel Pro and {{ usd vendor.supabase.pro }}/month for Supabase Pro, though single-platform stacks are also viable.
 
@@ -63,7 +63,7 @@ ohmyhost combines app hosting (Astro, Next.js, Vite/React, and TanStack Start) w
 
 Every project gets Dev and Prod hosts on `check.omh.st` with zero per-project base subscription. Custom domains and custom mail sender domains unlock on Paid, and custom domains also work on Free when displaying the `Powered by ohmyho.st` banner (which waives domain credits on both plans). Manage projects, budgets, and API tokens at `app.ohmyho.st` while your agent handles builds and promotions.
 
-The Free plan grants {{ number plan.freeCredits }} credits per UTC month. Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (expiring at period end), with optional non-expiring top-ups on Free or Paid at {{ number plan.topUpPerUsd }} credits per dollar ({{ usd plan.usdPerCredit }} face value).
+The Free plan grants {{ number plan.freeCredits }} credits per UTC month. Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (expiring at period end). Free and Paid workspaces can buy non-expiring top-ups. Each top-up below {{ usd plan.topUpVolumeMinimumUsd }} before tax gives you {{ number plan.topUpPerUsd }} credits per dollar. At {{ usd plan.topUpVolumeMinimumUsd }} or more, every dollar in that checkout buys {{ number plan.topUpVolumePerUsd }} credits. A credit has a nominal value of {{ usd plan.usdPerCredit }}.
 
 Key metered rates are straightforward: requests run {{ shortRate wfp.requests }}, active Postgres costs {{ credits unit.activeDatabaseHour512 }} per awake hour at {{ number 512 }} MiB RAM (or {{ credits unit.activeDatabaseHour256 }} at {{ number 256 }} MiB on Free), and databases sleep after five minutes idle with zero active RAM charges while asleep. Disk allocation and seven-day backups are included with the database profile, deployed scripts run about {{ credits unit.deployedScriptMonth }} per script per month, and worker bandwidth is free. Always verify whether background cron jobs or health checks keep Postgres awake overnight.
 

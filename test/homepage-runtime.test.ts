@@ -3,13 +3,16 @@ import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 import { MOBILE_THEME_SCRIPT } from "../src/generated-site-frame.js";
 
-it("flags the lower price per credit beside the amount only above $100", () => {
+it("marks the discount on the slider and shows the flag from $100", () => {
   const home = readFileSync(
     new URL("../public/pages/home.html", import.meta.url),
     "utf8",
   );
   expect(home).toMatch(
     /class="price-line">[^\n]*id="s-amt"[^\n]*<u>\/mo<\/u><\/div><span id="s-discount"><\/span>/u,
+  );
+  expect(home).toContain(
+    '<span>$100</span><span class="tier-discount">−20%</span>',
   );
   const script = Array.from(home.matchAll(/<script>([\s\S]*?)<\/script>/gu))
     .map((match) => match[1])
@@ -22,7 +25,7 @@ it("flags the lower price per credit beside the amount only above $100", () => {
   const amount = { textContent: "" };
   const discount = { textContent: "" };
   const credits = { textContent: "" };
-  const rate = { innerHTML: "" };
+  const rate = { innerHTML: "", textContent: "" };
   const elements: Record<string, unknown> = {
     "s-dial": dial,
     "s-amt": amount,
@@ -39,14 +42,17 @@ it("flags the lower price per credit beside the amount only above $100", () => {
     dial.dispatchEvent(new Event("input"));
     return [amount.textContent, credits.textContent, discount.textContent];
   };
-  const flag = "20% less per credit above $100";
-  expect(select(9)).toEqual(["$100", "10,000 credits", ""]);
-  expect(select(10)).toEqual(["$200", "22,500 credits", flag]);
-  expect(select(16)).toEqual(["$800", "97,500 credits", flag]);
+  const flag = "20% less per credit from $100";
+  expect(select(8)).toEqual(["$90", "9,000 credits", ""]);
+  expect(rate.textContent).toBe("100 credits per dollar on one top-up");
+  expect(select(9)).toEqual(["$100", "12,500 credits", flag]);
+  expect(rate.textContent).toBe("125 credits per dollar on one top-up");
+  expect(select(10)).toEqual(["$200", "25,000 credits", flag]);
+  expect(select(16)).toEqual(["$800", "100,000 credits", flag]);
   expect(attributes.get("aria-valuetext")).toBe(
-    `$800 per month, 97,500 credits, ${flag}`,
+    `$800 per month, 100,000 credits, ${flag}`,
   );
-  expect(select(18)).toEqual(["$1,000", "122,500 credits", flag]);
+  expect(select(18)).toEqual(["$1,000", "125,000 credits", flag]);
   expect(rate.innerHTML).toContain('href="/contact"');
   expect(select(0)).toEqual(["$10", "1,000 credits", ""]);
   expect(attributes.get("aria-valuetext")).toBe("$10 per month, 1,000 credits");

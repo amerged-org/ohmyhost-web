@@ -1,6 +1,6 @@
 # What Vercel, Supabase, and Resend Cost for Five Side Projects
 
-By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 13, 2026
+By [Sebastian Mertens](https://www.linkedin.com/in/auto-mate/) · Published September 20, 2026 · Updated December 27, 2026
 
 Running Vercel Pro, Supabase Pro, and Resend Pro together lists at {{ usd scenario.threeSubscriptions }}/month for one project and {{ usd scenario.fiveProjects }}/month for five projects under the instance sizes priced here. Your actual total depends on which tiers your apps require and how much compute each project consumes—hand that inventory to your agent before comparing subscriptions against usage-based hosting.
 
@@ -53,7 +53,7 @@ Of course, not every portfolio needs three Pro tiers. Vercel Hobby costs {{ usd 
 
 ## Price the exact same five projects on ohmyhost
 
-ohmyhost charges zero base fee per project; every project draws from one shared organization credit balance. Free includes {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (which expire at period end). Both Free and Paid workspaces can also buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar (and {{ number plan.topUpPerUsdAbove100 }} credits per dollar above the first hundred dollars).
+ohmyhost charges zero base fee per project; every project draws from one shared organization credit balance. Free includes {{ number plan.freeCredits }} credits per UTC month, and Paid costs {{ usd plan.paidUsd }}/month for {{ number plan.paidCredits }} monthly credits (which expire at period end). Both Free and Paid workspaces can buy top-ups that never expire. A top-up of {{ usd plan.topUpVolumeMinimumUsd }} or more before tax gives you {{ number plan.topUpVolumePerUsd }} credits per dollar on the full purchase. Smaller top-ups give you {{ number plan.topUpPerUsd }} per dollar.
 
 On the [rate card](https://docs.ohmyho.st/pricing), requests bill {{ shortRate wfp.requests }}, {{ number 512 }} MiB Postgres bills {{ credits unit.activeDatabaseHour512 }} per awake hour (with disk and seven-day backups included in the profile), and transactional email bills {{ shortRate mail.sent }}. Database CPU, connection count, worker bandwidth, and SQL exports carry zero separate meter.
 
