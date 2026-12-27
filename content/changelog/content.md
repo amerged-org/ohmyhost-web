@@ -2,6 +2,11 @@
 
 What changed on ohmyho.st, newest first. Your agent reads the changes that affect your app by itself: [Updates for your app](https://docs.ohmyho.st/app-updates).
 
+## December 27, 2026 (0.1.125)
+
+- **Several apps can share one backend.** One project can open chosen tables and private folders to other projects of the same workspace. Each app keeps its own build, domain and users. You choose the tables, columns, operations and folders, approve them once and can end access at any time. No key is copied into the other app. Deploy the app that uses the data once after you created the share. Available on Free and Paid. [Shared Backends](https://docs.ohmyho.st/shared-backends).
+- **Roles for people across two apps.** Projects with Omh Native Auth can also let a person link their accounts of two apps and give them roles, so that everybody sees only their own rows and files. It is off until you turn it on, and accounts are never linked by email address. [Shared Backends](https://docs.ohmyho.st/shared-backends#people-and-roles).
+
 ## December 27, 2026 (0.1.124)
 
 - **Saving a guest preview keeps all of its data.** Saving a preview that was built without an account could fail when its database used the managed login or tables outside the `public` schema, or when you had changed rows that came with the app. This is fixed. If saving failed for you, open the same claim link again. [Live previews](https://docs.ohmyho.st/previews#loginless-preview-drafts).
