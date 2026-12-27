@@ -598,8 +598,14 @@ function applyApprovedHomepageChanges(html) {
       "Spend the credits on any app. Get 1000 credits each paid month; buy non-expiring top-ups on Free or Paid.",
     "<li>1000 fresh credits each month</li>":
       "<li>1000 credits per month, no rollover</li>",
-    "<li>Scales up on its own</li>":
-      "<li>More capacity when you need it <em>uses credits</em></li>",
+    // Fit the shared usage label in the existing gap so both plan lists stay aligned.
+    ".plan.on ul{":
+      ".plan-usage{margin-top:4px;font:11px/16px var(--mono);color:var(--muted-foreground)}\n  .plan.on ul{margin-top:2px;",
+    '<ul class="stag">\n        <li>All of that</li>':
+      '<p class="plan-usage">uses credits</p>\n      <ul class="stag">\n        <li>All of that</li>',
+    "<li>Email that sends <em>uses credits</em></li>":
+      "<li>Email that sends</li>",
+    "<li>Scales up on its own</li>": "<li>More capacity when you need it</li>",
     '<span class="sales">Bigger than this? Talk to us.</span>':
       '<a class="sales" href="/contact">Bigger than this? Talk to us.</a>',
     "Dev and prod, both included": "Test and live environments (Dev and Prod)",
