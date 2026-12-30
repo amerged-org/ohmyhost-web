@@ -51,7 +51,7 @@ During setup, Cursor prompts only for choices the workspace lacks: browser sign-
 
 Projects expose Dev and Prod under `<three-words>.check.omh.st`. Dev returns HTTP `404` to anonymous visitors unless configured as public Dev at creation; owners share Dev via a non-expiring share link that can be rotated or revoked anytime. Promoting Dev copies the exact artifact to Prod without rebuilding and—when using isolated data—runs schema migrations without copying Dev rows into Prod ([Environments](https://docs.ohmyho.st/environments)).
 
-Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per month while active or staged for rollback. Custom domains on Prod require a Paid plan—or, on Free, enabling the "Powered by ohmyho.st" badge, which waives custom-hostname credits on both plans (otherwise about {{ credits unit.customHostnameMonth }} per month). Cursor outputs exact DNS records or configures Cloudflare DNS directly if authorized ([Domains](https://docs.ohmyho.st/domains)).
+Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per month while active or stored for rollback; you can [delete old versions](https://docs.ohmyho.st/stored-versions). Custom domains on Prod require a Paid plan—or, on Free, enabling the "Powered by ohmyho.st" badge, which waives custom-hostname credits on both plans (otherwise about {{ credits unit.customHostnameMonth }} per month). Cursor outputs exact DNS records or configures Cloudflare DNS directly if authorized ([Domains](https://docs.ohmyho.st/domains)).
 
 ## Safety controls
 

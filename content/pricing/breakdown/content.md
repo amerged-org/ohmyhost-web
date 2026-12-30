@@ -87,7 +87,7 @@ Three things a pricing-showdown reader expects to pay for cost nothing here:
 Three things keep using credits while nobody visits:
 
 - Customer-uploaded files use their R2 storage and operation rates. Database disk and seven-day backups stay included while the database sleeps; there is no separate database-storage charge.
-- Each deployed script, about {{ credits unit.deployedScriptMonth }} a month. Every deployment stages one immutable script that stays for rollback until it is cleaned up or the project is deleted.
+- Each deployed script, about {{ credits unit.deployedScriptMonth }} a month. Every version that goes live stays stored for rollback until you [delete that version](https://docs.ohmyho.st/stored-versions) or the project.
 - A linked custom hostname, about {{ credits unit.customHostnameMonth }} a month, nothing while the project shows the “Powered by ohmyho.st” flag. It needs Paid or that flag on Free.
 
 Periodic SQL health checks keep idle compute awake. The agent reads database state through database_compute_get, which does not wake the database.
@@ -130,7 +130,7 @@ Monthly credits do not roll over: the {{ number plan.freeCredits }} Free credits
 
 ### What does a project cost when nobody visits it?
 
-Only separately metered resources: customer files, retained deployed scripts at about {{ credits unit.deployedScriptMonth }} a month each, and a custom hostname if you linked one, with domain credits waived while the “Powered by ohmyho.st” flag shows. Database RAM stops charging after five idle minutes; allocated disk and seven-day backups remain included.
+Only separately metered resources: customer files, stored versions at about {{ credits unit.deployedScriptMonth }} a month each until you [delete them](https://docs.ohmyho.st/stored-versions), and a custom hostname if you linked one, with domain credits waived while the “Powered by ohmyho.st” flag shows. Database RAM stops charging after five idle minutes; allocated disk and seven-day backups remain included.
 
 ### Can I cap what one project spends?
 

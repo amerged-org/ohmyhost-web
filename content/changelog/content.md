@@ -2,6 +2,12 @@
 
 What changed on ohmyho.st, newest first. Your agent reads the changes that affect your app by itself: [Updates for your app](https://docs.ohmyho.st/app-updates).
 
+## December 30, 2026 (0.1.127)
+
+- **Delete old versions.** Every version that goes live stays stored, so that you can roll back to it, and each one costs about 6.57 credits a month. You can now delete the ones you no longer need: name them, or keep only the newest of Dev or Prod. The version that is running always stays. Free and Paid. [Stored versions](https://docs.ohmyho.st/stored-versions).
+- **Sharing the preview of Prod needs write access.** Opening the live preview of Prod to others, its private link and its one-time tickets need a token with `projects:write`, like the live site. A token that may only open the Dev site still manages the preview of Dev. [Previews](https://docs.ohmyho.st/previews).
+- **The answer of a query with a grant key is described correctly.** The API reference and the SDK named fields that the answer does not have. They now show what you get: `statements` with columns and rows, the database role and the duration. The answer itself has not changed. [Scoped database grants](https://docs.ohmyho.st/database-grants).
+
 ## December 30, 2026 (0.1.126)
 
 - **20% lower price per credit on top-ups of $100 or more.** Buy at least ten $10 packs in one checkout and every pack gives you 1,250 credits. A $100 top-up adds 12,500 credits and an $800 top-up adds 100,000. Smaller purchases still give 1,000 credits per pack. The threshold is before tax. [Top-ups](https://docs.ohmyho.st/billing).
