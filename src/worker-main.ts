@@ -11,7 +11,7 @@ import {
 } from "./customer-entry.js";
 import { BRAND_ASSET_FILES } from "./brand-assets.js";
 import { HOME_IMAGE_PATH } from "./home-positioning.js";
-import { appendPaidCampaign } from "./paid-campaign.js";
+import { appendPaidCampaign, creatorCampaign } from "./paid-campaign.js";
 import {
   CONVERSION_RECEIPT_HASH,
   CONVERSION_RECEIPT_SCRIPT,
@@ -123,6 +123,48 @@ function campaignParameters(search: URLSearchParams): URLSearchParams {
   return new URLSearchParams(accepted);
 }
 
+/** Only the registered r code selects a creator. Free-form labels cannot establish one. */
+function resolveCampaign(search: URLSearchParams, cookieSource?: string) {
+  const sources = search.getAll("r");
+  const querySource =
+    sources.length === 1 ? signupSource(sources[0]) : undefined;
+  let source = sources.length ? querySource : cookieSource;
+  const labels = creatorCampaign(source);
+  const campaign = campaignParameters(search);
+  if (labels) {
+    if (cookieSource && /^(?:ref|flag)-/u.test(cookieSource)) {
+      source = cookieSource;
+    } else {
+      // Check the raw entries before campaignParameters collapses duplicates.
+      const seen = new Set<string>();
+      for (const [rawKey, value] of search) {
+        const key = rawKey.toLowerCase();
+        if (!Object.hasOwn(labels, key)) continue;
+        if (seen.has(key) || labels[key as keyof typeof labels] !== value) {
+          source = undefined;
+          break;
+        }
+        seen.add(key);
+      }
+    }
+  }
+  const creator = creatorCampaign(source);
+  const reserved =
+    campaign.get("utm_campaign") === "omh_jan27" ||
+    campaign.get("utm_medium") === "paid_creator" ||
+    sources.some((value) => value.startsWith("sp-j27-"));
+  return {
+    source,
+    remember: querySource && source === querySource,
+    campaign: creator
+      ? new URLSearchParams(creator)
+      : reserved
+        ? new URLSearchParams()
+        : campaign,
+    creator,
+  };
+}
+
 /** Carry campaigns only through known website navigation, never into external links or assets. */
 function campaignLinks(
   html: string,
@@ -130,6 +172,7 @@ function campaignLinks(
   source?: string,
 ): string {
   if (!campaign.size) return html;
+  const creator = creatorCampaign(source);
   return html
     .split(/(<script\b[^>]*>[\s\S]*?<\/script>)/giu)
     .map((part) => {
@@ -155,6 +198,10 @@ function campaignLinks(
             const portalLogin =
               target.origin === "https://app.ohmyho.st" &&
               target.pathname === "/login";
+            // Same-site navigation already carries the source in the referral cookie.
+            // Only a direct link to the portal needs its own campaign fields.
+            if (creator && (!portalLogin || target.searchParams.has("r")))
+              return attribute;
             if (
               !portalLogin &&
               (target.origin !== new URL(HOME).origin ||
@@ -196,7 +243,8 @@ function signupSourceMeta(source: string): string {
     /["&'<>]/gu,
     (character) => ATTRIBUTE_ESCAPES[character] ?? "",
   );
-  return `<meta name="ohmyhost-signup-source" content="${escaped}"></head>`;
+  const marker = creatorCampaign(source) ? ' data-creator="true"' : "";
+  return `<meta name="ohmyhost-signup-source" content="${escaped}"${marker}></head>`;
 }
 
 function browserRegionMeta(request: Request): string {
@@ -286,10 +334,6 @@ export default {
       const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ohmyho.st</title></head><body><script>${CONVERSION_RECEIPT_SCRIPT}</script></body></html>`;
       return new Response(request.method === "HEAD" ? null : html, { headers });
     }
-    const sources = url.searchParams.getAll("r");
-    const campaign = campaignParameters(url.searchParams);
-    const querySource =
-      sources.length === 1 ? signupSource(sources[0]) : undefined;
     if (
       host === "www.ohmyho.st" ||
       (host === "ohmyho.st" && url.protocol === "http:")
@@ -343,7 +387,10 @@ export default {
     } catch {
       /* Ignore malformed optional attribution cookies. */
     }
-    const source = sources.length ? querySource : cookieSource;
+    const { source, remember, campaign, creator } = resolveCampaign(
+      url.searchParams,
+      cookieSource,
+    );
     // Signup is open: the source is attribution only, so it never hides or unlocks anything.
     const attribution =
       source !== undefined && SHELL_SAFE_SOURCE.test(source)
@@ -359,11 +406,12 @@ export default {
       host === "ohmyho.st" &&
       url.protocol === "https:" &&
       contentPage &&
-      querySource
+      remember &&
+      source
     ) {
       headers.set(
         "set-cookie",
-        `omh_referral=${encodeURIComponent(querySource)}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000`,
+        `omh_referral=${encodeURIComponent(source)}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000`,
       );
     }
     if (
@@ -512,7 +560,12 @@ export default {
       const intents = url.searchParams.getAll("intent");
       if (intents.length === 1 && intents[0] === "signup")
         target.searchParams.set("intent", "signup");
-      appendPaidCampaign(url.searchParams, target.searchParams);
+      if (creator) {
+        for (const [key, value] of campaign)
+          target.searchParams.set(key, value);
+      } else {
+        appendPaidCampaign(url.searchParams, target.searchParams);
+      }
       headers.set("location", target.href);
       return new Response(null, { status: 302, headers });
     }

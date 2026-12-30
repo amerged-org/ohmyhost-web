@@ -5,6 +5,7 @@ import {
   registerFeatureInterest,
   getFeatureInterests,
 } from "@amerged/ohmyhost-sdk";
+import { creatorCampaign } from "./paid-campaign.js";
 export interface PublicControlBinding {
   fetch(request: Request): Promise<Response>;
 }
@@ -49,6 +50,8 @@ export function publicApiClient(
 }
 /** Signup is open; a single bounded r value is acquisition attribution, never an access gate. */
 export function signupSource(source: string | undefined): string | undefined {
+  if (source?.startsWith("sp-j27-") && !creatorCampaign(source))
+    return undefined;
   return source !== undefined && /^[^\p{Cc}]{1,64}$/u.test(source)
     ? source
     : undefined;

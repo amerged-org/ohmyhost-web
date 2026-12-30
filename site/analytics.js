@@ -1,5 +1,5 @@
 /* Shared, consent-gated analytics for the public website and Mintlify docs. */
-export function startSiteAnalytics(appendPaidCampaign) {
+export function startSiteAnalytics(appendPaidCampaign, creatorCampaign) {
   if (!['ohmyho.st', 'docs.ohmyho.st'].includes(location.hostname) || globalThis.omhAnalytics) return;
   globalThis.omhAnalytics = true;
   const id = 'G-C1PWJM238R';
@@ -21,9 +21,20 @@ export function startSiteAnalytics(appendPaidCampaign) {
   };
   const clean = value => { try { const url = new globalThis.URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin + url.pathname : ''; } catch { return ''; } };
   // Rebuild the measurement URL from known public campaign labels. Never copy the raw query.
-  const pageLocation = () => {
+  const pageLocation = (action = false) => {
     const target = new globalThis.URL(location.origin + location.pathname);
-    appendPaidCampaign(new globalThis.URL(location.href).searchParams, target.searchParams);
+    const query = new globalThis.URL(location.href).searchParams;
+    const hints = query.getAll('r');
+    const source = document.querySelector('meta[name="ohmyhost-signup-source"]')?.content;
+    // Only an actual entry counts as a creator landing. Subsequent actions can use
+    // the same Worker-selected source, including on an internal navigation.
+    const supplied = (hints.length === 1 && hints[0] === source) || (action && !hints.length);
+    const creator = location.hostname === 'ohmyho.st' && supplied && creatorCampaign(source);
+    if (creator) {
+      for (const [key, value] of Object.entries(creator)) target.searchParams.set(key, value);
+    } else {
+      appendPaidCampaign(query, target.searchParams);
+    }
     return target.href;
   };
   let loaded = false, lastPage = '', granted = consent() === 'v1.granted', conversionsGranted = conversionAllowed(), footerButton;
@@ -40,7 +51,7 @@ export function startSiteAnalytics(appendPaidCampaign) {
     if (!['cta_click', 'prompt_copy_success', 'prompt_copy_failure'].includes(name)) return;
     const cta = context?.cta;
     if (!['login', 'prompt_nav', 'prompt_page'].includes(cta)) return;
-    const fields = { send_to: id, cta, page_group: location.pathname === '/' ? 'home' : 'other' };
+    const fields = { send_to: id, cta, page_group: location.pathname === '/' ? 'home' : 'other', page_location: pageLocation(true) };
     if (name === 'cta_click') {
       // A tag callback confirms processing, not delivery. Give its transport one
       // bounded turn before leaving; blocked or cold tags never hold sign-in.

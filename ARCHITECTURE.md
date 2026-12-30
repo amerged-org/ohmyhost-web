@@ -105,6 +105,20 @@ cookie. The local `/login` redirect carries the validated referral source, liter
 `intent=signup` hint and recognized paid campaign labels to the portal. The website uses the same
 public campaign field allowlist for this handoff and its consented GA4 page views. The platform owns signup attribution.
 
+Creator links use a single public `r` value. The Worker maps only registered placements in
+`src/paid-campaign.ts` to source, medium, campaign and content labels. Duplicate sources,
+unregistered codes in the reserved `sp-j27-` namespace and conflicting campaign fields do not
+establish a creator attribution. Existing `ref-` and `flag-` cookies take precedence over creator
+links. The last valid creator link otherwise wins under the existing referral cookie policy.
+The same choice drives the portal redirect, direct portal links and the optional first-account
+signup link in the copied agent prompt. Existing sign-ins and guest flows stay available.
+
+The consented page tag uses that same closed registry to rebuild the measurement URL. It labels
+creator entries only when the query matches the Worker-selected source. A later login click or
+prompt copy can retain that placement without recording a second landing. No raw referral code
+or private query goes to GA4. The website does not infer a signup or deployment from a click.
+Conversion receipts keep their separate consent and campaign validation.
+
 The production portal delivers confirmed events to an isolated `/analytics/conversion-receipt` iframe
 on ohmyho.st. The frame checks the parent origin, current conversion grant and grant timestamp before
 loading GA4. It sends a signup or the first paid subscription, without a portal page view. A random

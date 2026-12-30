@@ -177,6 +177,25 @@ it.each([
   },
 );
 
+it("keeps creator landing attribution separate from conversion receipts", async () => {
+  const f = await frame();
+  expect(
+    await f.send({
+      ...receipt,
+      campaign: {
+        r: "sp-j27-zac-yt-desc",
+        utm_source: "zac",
+        utm_medium: "paid_creator",
+        utm_campaign: "omh_jan27",
+        utm_content: "yt-desc",
+      },
+    }),
+  ).toBe("queued");
+  expect(JSON.stringify(f.calls)).not.toMatch(
+    /sp-j27|paid_creator|omh_jan27|yt-desc|zac/u,
+  );
+});
+
 it("submits one consented signup with clean context and public campaign values", async () => {
   const f = await frame();
   expect(await f.send({ ...receipt, email: "private@example.org" })).toBe(
