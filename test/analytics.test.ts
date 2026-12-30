@@ -13,7 +13,7 @@ const analyticsScript =
   )?.[1] ?? "";
 if (!analyticsScript) throw new Error("Missing website analytics script");
 
-function browser(host = "ohmyho.st", initialCookie = "") {
+function browser(host = "ohmyho.st", initialCookie = "", source?: string) {
   const nodes = new Map<string, Element>();
   const cookies = new Map(
     initialCookie ? [["omh_analytics", initialCookie]] : [],
@@ -64,6 +64,8 @@ function browser(host = "ohmyho.st", initialCookie = "") {
     body: new Element(),
     createElement: () => new Element(),
     querySelector: (selector: string) => {
+      if (selector === 'meta[name="ohmyhost-signup-source"]' && source)
+        return { content: source };
       if (host === "docs.ohmyho.st")
         return selector.includes("Switch to system theme")
           ? themeControl
@@ -328,6 +330,81 @@ it("loads no Google code until explicit consent and stops after withdrawal", asy
 
 const paidCampaign =
   "utm_source=chatgpt&utm_medium=paid&utm_campaign=ohmyho_kampagne";
+
+it("uses the registered placement for consented landing and acquisition events", () => {
+  const b = browser("ohmyho.st", "", "sp-j27-vibebauer-x2");
+  b.location.href =
+    "https://ohmyho.st/?r=sp-j27-vibebauer-x2&token=private&utm_extra=private#private";
+  b.run();
+  b.context.trackAcquisition?.("cta_click", { cta: "login" });
+  expect(b.context.dataLayer).toHaveLength(0);
+  b.click("omh-analytics-accept");
+  const events = ["cta_click", "prompt_copy_success", "prompt_copy_failure"];
+  for (const name of events)
+    b.context.trackAcquisition?.(name, {
+      cta: "prompt_page",
+      url: "private",
+      utm_content: "private",
+    });
+  const calls = b.context.dataLayer.filter((call) => call[0] === "event");
+  expect(calls.map((c) => c[1])).toEqual(["page_view", ...events]);
+  for (const call of calls)
+    expect(call[2]).toMatchObject({
+      page_location:
+        "https://ohmyho.st/?utm_source=vibebauer&utm_medium=paid_creator&utm_campaign=omh_jan27&utm_content=x2",
+    });
+  expect(JSON.stringify(b.context.dataLayer)).not.toMatch(/private|sp-j27/u);
+  expect(b.cookies.get("omh_ga_conversions")).toBe("v1.denied");
+  expect(b.cookies.has("omh_ga_conversions_since")).toBe(false);
+  b.click("omh-analytics-settings");
+  b.click("omh-analytics-off");
+  b.context.trackAcquisition?.("prompt_copy_failure", { cta: "prompt_page" });
+  expect(
+    b.context.dataLayer.filter((call) => call[0] === "event"),
+  ).toHaveLength(4);
+});
+
+it("keeps a later action attributable without turning an internal page view into a landing", () => {
+  const b = browser("ohmyho.st", "v1.granted", "sp-j27-zac-yt-pin");
+  b.location.pathname = "/pricing";
+  b.location.href = "https://ohmyho.st/pricing?private=1";
+  b.run();
+  b.context.trackAcquisition?.("cta_click", { cta: "login" });
+  const calls = b.context.dataLayer.filter((call) => call[0] === "event");
+  expect(calls[0]?.[2]).toMatchObject({
+    page_location: "https://ohmyho.st/pricing",
+  });
+  expect(calls[1]?.[2]).toMatchObject({
+    page_location:
+      "https://ohmyho.st/pricing?utm_source=zac&utm_medium=paid_creator&utm_campaign=omh_jan27&utm_content=yt-pin",
+  });
+});
+
+it.each([
+  ["ohmyho.st", "ref-example", "r=sp-j27-zac-yt-desc"],
+  ["ohmyho.st", "sp-j27-no-x1", "r=sp-j27-no-x1"],
+  [
+    "ohmyho.st",
+    "sp-j27-zac-yt-desc",
+    "r=sp-j27-zac-yt-desc&r=sp-j27-zac-yt-desc",
+  ],
+  [
+    "ohmyho.st",
+    "",
+    "utm_source=zac&utm_medium=paid_creator&utm_campaign=omh_jan27&utm_content=yt-desc",
+  ],
+  ["docs.ohmyho.st", "sp-j27-zac-yt-desc", "r=sp-j27-zac-yt-desc"],
+])(
+  "ignores unverified campaign input on %s (%s, %s)",
+  (host, source, query) => {
+    const b = browser(host, "v1.granted", source);
+    b.location.href = `https://${host}/?${query}`;
+    b.run();
+    expect(JSON.stringify(b.context.dataLayer)).not.toMatch(
+      /utm_|sp-j27|ref-example/u,
+    );
+  },
+);
 
 it.each([
   "vercel_supabase_alternative",

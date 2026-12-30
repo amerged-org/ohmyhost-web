@@ -1,6 +1,7 @@
 /* Signup is open; the server supplies any r attribution as signup_source only. */
 (() => {
-  const source = document.querySelector('meta[name="ohmyhost-signup-source"]')?.content;
+  const sourceMeta = document.querySelector('meta[name="ohmyhost-signup-source"]');
+  const source = sourceMeta?.content;
   const region = document.querySelector('meta[name="ohmyhost-region-hint"]')?.content;
   const promptDialog = document.getElementById("start-prompt");
   const promptField = promptDialog?.querySelector("textarea.prompt");
@@ -11,7 +12,9 @@
     : "For a new project, ask me once whether to use EU or US unless I already specified a region.";
   const prompt = [
     basePrompt,
-    source && "I came from https://ohmyho.st/?r=" + encodeURIComponent(source) + ".",
+    source && (sourceMeta.dataset?.creator === "true"
+      ? "If I need a new account, offer me the option to sign up at https://ohmyho.st/login?r=" + encodeURIComponent(source) + " before connecting the agent. Keep any existing sign-in or guest flow."
+      : "I came from https://ohmyho.st/?r=" + encodeURIComponent(source) + "."),
     regionChoice,
     "Keep existing projects in their current region.",
   ].filter(Boolean).join(" ");

@@ -1,3 +1,30 @@
+/** This exact public registry is also inlined by prepare-pages. Keep it self-contained. */
+export function creatorCampaign(source?: string) {
+  const placements = [
+    "sp-j27-zac-yt-desc",
+    "sp-j27-zac-yt-pin",
+    "sp-j27-zac-skool",
+    "sp-j27-pe48-yt-desc",
+    "sp-j27-josh-yt-desc",
+    "sp-j27-vibebauer-nl",
+    "sp-j27-vibebauer-x1",
+    "sp-j27-vibebauer-x2",
+    "sp-j27-dhruvam-x1",
+    "sp-j27-jeff-x1",
+    "sp-j27-maurice-x1",
+    "sp-j27-zain-yt-desc",
+  ];
+  if (!source || !placements.includes(source)) return undefined;
+  const [, , alias, ...placement] = source.split("-");
+  if (!alias || !placement.length) return undefined;
+  return {
+    utm_source: alias,
+    utm_medium: "paid_creator",
+    utm_campaign: "omh_jan27",
+    utm_content: placement.join("-"),
+  };
+}
+
 /** Shared by the Worker and the browser. Only public labels from the paid campaign may leave the page. */
 export function appendPaidCampaign(
   source: URLSearchParams,

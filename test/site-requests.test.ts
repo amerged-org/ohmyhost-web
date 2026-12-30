@@ -196,6 +196,9 @@ it("maps an upstream refusal to the customer's answer without leaking its detail
 
 it("keeps only a safe attribution source", () => {
   expect(signupSource("launch-week")).toBe("launch-week");
+  expect(signupSource("sp-j27-zac-yt-desc")).toBe("sp-j27-zac-yt-desc");
+  expect(signupSource("sp-j27-zac-yt")).toBeUndefined();
+  expect(signupSource("sp-j27-Zac-yt-desc")).toBeUndefined();
   expect(signupSource("a".repeat(200))).toBeUndefined();
   expect(signupSource(undefined)).toBeUndefined();
 });

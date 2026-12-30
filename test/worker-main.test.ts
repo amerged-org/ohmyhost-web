@@ -1580,6 +1580,178 @@ class SiteAssetFixture {
 }
 
 describe("signup attribution", () => {
+  const creator = "sp-j27-zac-yt-desc";
+  const creatorLabels =
+    "utm_source=zac&utm_medium=paid_creator&utm_campaign=omh_jan27&utm_content=yt-desc";
+  const portal = "https://app.ohmyho.st/login";
+
+  it.each([
+    ["zac", "yt-desc"],
+    ["zac", "yt-pin"],
+    ["zac", "skool"],
+    ["pe48", "yt-desc"],
+    ["josh", "yt-desc"],
+    ["vibebauer", "nl"],
+    ["vibebauer", "x1"],
+    ["vibebauer", "x2"],
+    ["dhruvam", "x1"],
+    ["jeff", "x1"],
+    ["maurice", "x1"],
+    ["zain", "yt-desc"],
+  ])(
+    "maps the registered %s/%s placement at sign-in",
+    async (alias, placement) => {
+      const r = `sp-j27-${alias}-${placement}`;
+      const response = await worker.fetch(
+        new Request(
+          `https://ohmyho.st/login?r=${r}&intent=signup&token=private&utm_extra=private`,
+        ),
+      );
+      expect(response.status).toBe(302);
+      const target = new URL(response.headers.get("location") ?? "");
+      expect(target.origin + target.pathname).toBe(portal);
+      expect([...target.searchParams]).toEqual(
+        Object.entries({
+          r,
+          intent: "signup",
+          utm_source: alias,
+          utm_medium: "paid_creator",
+          utm_campaign: "omh_jan27",
+          utm_content: placement,
+        }),
+      );
+      expect(response.headers.get("set-cookie")).toBe(
+        `omh_referral=${r}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000`,
+      );
+    },
+  );
+
+  it("preserves the winning source through the prompt and both routes to the portal", async () => {
+    const page = await worker.fetch(
+      new Request(`https://ohmyho.st/?r=${creator}&token=private`, {
+        headers: { cookie: "omh_referral=sp-j27-vibebauer-x2" },
+      }),
+      { ASSETS: new SiteAssetFixture() },
+    );
+    const html = await page.text();
+    expect(page.headers.get("cache-control")).toBe("no-store");
+    const cookie = page.headers.get("set-cookie")?.split(";")[0] ?? "";
+    expect(cookie).toBe("omh_referral=" + creator);
+    expect(html).toContain(`href="/login?r=${creator}"`);
+    expect(html).not.toMatch(
+      /href="https:\/\/(?:docs\.ohmyho\.st|github\.com)[^"]*sp-j27/u,
+    );
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gu)].find(
+      (match) => match[1]?.includes('meta[name="ohmyhost-region-hint"]'),
+    )?.[1];
+    const meta = html.match(
+      /<meta name="ohmyhost-signup-source" content="([^"]+)"([^>]*)>/u,
+    );
+    const prompt = { value: START_PROMPT };
+    runInNewContext(script ?? "", {
+      document: {
+        querySelector: (selector: string) =>
+          selector.includes("signup-source")
+            ? {
+                content: meta?.[1],
+                dataset: {
+                  creator: meta?.[2]?.includes('data-creator="true"')
+                    ? "true"
+                    : undefined,
+                },
+              }
+            : null,
+        querySelectorAll: () => [],
+        getElementById: (id: string) =>
+          id === "start-prompt"
+            ? { querySelector: () => prompt, addEventListener() {} }
+            : null,
+        addEventListener() {},
+      },
+    });
+    expect(prompt.value).toContain(`https://ohmyho.st/login?r=${creator}`);
+    expect(prompt.value).not.toMatch(/token|utm_/u);
+    const login = await worker.fetch(
+      new Request("https://ohmyho.st/login", { headers: { cookie } }),
+    );
+    expect(login.headers.get("location")).toBe(
+      `${portal}?r=${creator}&${creatorLabels}`,
+    );
+    const direct = await worker.fetch(
+      new Request("https://ohmyho.st/", { headers: { cookie } }),
+      {
+        ASSETS: {
+          fetch: async () =>
+            new Response(
+              `<a href="${portal}">Sign in</a><a href="${portal}?r=ref-example">Partner</a>`,
+            ),
+        },
+      },
+    );
+    expect(await direct.text()).toBe(
+      `<a href="${portal}?r=${creator}&amp;${creatorLabels.replaceAll("&", "&amp;")}">Sign in</a><a href="${portal}?r=ref-example">Partner</a>`,
+    );
+  });
+
+  it.each(["ref-example", "flag-example"])(
+    "never overwrites a %s cookie with a creator link",
+    async (partner) => {
+      const request = (path: string) =>
+        new Request(`https://ohmyho.st${path}?r=${creator}`, {
+          headers: { cookie: "omh_referral=" + partner },
+        });
+      const assets = { ASSETS: new SiteAssetFixture() };
+      const landing = await worker.fetch(request("/pricing"), assets);
+      expect(landing.headers.has("set-cookie")).toBe(false);
+      const html = await landing.text();
+      expect(html).toContain(
+        `<meta name="ohmyhost-signup-source" content="${partner}">`,
+      );
+      expect(html).toContain(`href="/login?r=${partner}"`);
+      expect(
+        (await worker.fetch(request("/login"))).headers.get("location"),
+      ).toBe(`${portal}?r=${partner}`);
+      expect(
+        await (await worker.fetch(request("/0.sh"), assets)).text(),
+      ).toContain(`OHMYHOST_SIGNUP_SOURCE='${partner}'`);
+    },
+  );
+
+  it.each([
+    `r=${creator}&r=sp-j27-jeff-x1`,
+    "r=sp-j27-zac-x1",
+    "r=sp-j27-zac-yt-desc-extra",
+    `r=${creator}&utm_source=jeff`,
+    `r=${creator}&utm_content=yt-desc&utm_content=yt-desc`,
+    creatorLabels,
+  ])("rejects ambiguous or forged creator attribution (%s)", async (query) => {
+    const login = await worker.fetch(
+      new Request("https://ohmyho.st/login?" + query),
+    );
+    expect(login.headers.get("location")).toBe(portal);
+    expect(login.headers.has("set-cookie")).toBe(false);
+    const direct = await worker.fetch(
+      new Request("https://ohmyho.st/?" + query),
+      {
+        ASSETS: {
+          fetch: async () => new Response(`<a href="${portal}">Sign in</a>`),
+        },
+      },
+    );
+    expect(await direct.text()).toBe(`<a href="${portal}">Sign in</a>`);
+  });
+
+  it("a new ad click takes precedence over an older creator cookie", async () => {
+    const paid =
+      "utm_source=chatgpt&utm_medium=paid&utm_campaign=ohmyho_kampagne";
+    const login = await worker.fetch(
+      new Request("https://ohmyho.st/login?" + paid, {
+        headers: { cookie: "omh_referral=" + creator },
+      }),
+    );
+    expect(login.headers.get("location")).toBe(portal + "?" + paid);
+  });
+
   it.each([
     ["vercel_supabase_alternative", "stack_switchers"],
     ["keep_nextjs_leave_vercel", "business_apps"],
