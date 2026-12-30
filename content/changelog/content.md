@@ -2,6 +2,26 @@
 
 What changed on ohmyho.st, newest first. Your agent reads the changes that affect your app by itself: [Updates for your app](https://docs.ohmyho.st/app-updates).
 
+## December 30, 2026 (0.1.129)
+
+- **Saving many files takes seconds.** `ohmyhost source publish` and the local MCP server now send the files of a save together. Before, each file was a call of its own, and more than 100 files took several minutes. Update your CLI or local MCP server. Your own client can use `PUT /v1/projects/{project_id}/source/uploads/{operation_id}/files:batch`. [Managed source](https://docs.ohmyho.st/sources).
+- **A deployment waits while another app saves.** Planning a deployment could be refused with `service_unavailable` when another app saved its source at the same moment, and one cancelled request could block others for minutes. The plan now waits for its turn. You do not need to do anything.
+- **The CLI names the refused migration file.** When a deployment refuses a database change, the error of `ohmyhost` now carries the file and the reason under `migration`. [Schema changes](https://docs.ohmyho.st/migrations).
+
+## December 30, 2026 (0.1.128)
+
+- **Connect a main domain with an A record.** Some DNS providers refuse a CNAME at the main domain such as `example.com`. The domain plan and status now also return `apex_addresses`: create an A record at `@` for each address instead, plus the `_cf-custom-hostname` TXT that the status shows after the first apply. ALIAS and ANAME records need that TXT too, a plain CNAME does not. The CNAME (or ALIAS/ANAME) stays the first choice, and a subdomain such as `www` always uses it. Cloudflare can change these addresses; then you have to update an A record yourself. Update your CLI or local MCP server, older ones cannot read the answer for a main domain. [Domains](https://docs.ohmyho.st/domains).
+- **Applying a domain again checks it again.** If a domain no longer points to ohmyho.st, its status says `moved`. Correct the DNS record, apply the same hostname again, then publish the TXT value that the status shows now: the old one is no longer valid.
+- **A fifth build waits instead of being refused.** A workspace builds at most four versions at once. One more deployment now waits up to 30 minutes for a free place and then starts by itself. [Limits](https://docs.ohmyho.st/limits).
+- **A deployment always ends with a result.** An app that never answers its start test now ends the deployment with status 504 and a reason, after tries of 5, 5, 5 and 15 seconds. A deployment also no longer hangs when a confirmation gets lost inside the platform, and the next one takes over a database whose creation gave up before. [Diagnose a deployment](https://docs.ohmyho.st/troubleshooting).
+- **Your build can call its package manager.** A script that runs during the build can now call the app's own `pnpm`, `yarn` or `bun` by name. Before, such a build could stop with `pnpm: not found`. A source above 8 MiB is refused with its size and the limit. [Managed source](https://docs.ohmyho.st/sources).
+- **Saving right after creating a project.** While a project is still being created, saving source now answers `project_operation_in_progress`: wait a few seconds and save again. Before, the project could stay blocked for further saves. [Managed source](https://docs.ohmyho.st/sources).
+- **Static pages can load their own files.** A static page can now `fetch` files from its own address, such as a JSON file. Every other address still needs a declaration in `ohmyhost.yaml`. You do not need to deploy again. [Browser origins](https://docs.ohmyho.st/browser-security).
+- **Mails sent at the same moment are accepted.** Several mails sent at the same moment could be refused with `503`. They are now accepted up to your daily limit and your budget. [Email](https://docs.ohmyho.st/email).
+- **A preview whose stop failed ends by itself.** When stopping a live preview failed once, ohmyho.st went on setting credits aside for it. The stop is now repeated until it succeeds, and you pay only until the preview has stopped. [Previews](https://docs.ohmyho.st/previews).
+- **The check before a deployment names a too long name.** PostgreSQL keeps only the first 63 bytes of a table or column name, so a migration with a longer name is refused. `ohmyhost init --dry-run` now names the table or column, and the answer of a refused deployment names the file. [Schema changes](https://docs.ohmyho.st/migrations).
+- **The app templates are our own examples.** The template list of the Workspace Portal called its apps verified replacements for known products. They are example apps built by ohmyho.st, and the vendors of those products have not checked them. Three of them now have a neutral name. [Company login](https://docs.ohmyho.st/company-login).
+
 ## December 30, 2026 (0.1.127)
 
 - **Delete old versions.** Every version that goes live stays stored, so that you can roll back to it, and each one costs about 6.57 credits a month. You can now delete the ones you no longer need: name them, or keep only the newest of Dev or Prod. The version that is running always stays. Free and Paid. [Stored versions](https://docs.ohmyho.st/stored-versions).
