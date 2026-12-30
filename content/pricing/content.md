@@ -36,6 +36,6 @@ Copy your referral link with the Refer and earn button in your account menu, or 
 
 ## Control your spending
 
-Ask your agent for remaining credits, the billed usage of the last 14 days and optional project budgets. A top-up adds credits that never expire but does not extend a subscription. A top-up above $100 adds 125 credits per dollar for the part above $100; consumption prices stay the same. Automatic recharge stays off unless the Owner turns it on with a monthly spending limit.
+Ask your agent for remaining credits, the billed usage of the last 14 days and optional project budgets. A top-up adds credits that never expire but does not extend a subscription. Each top-up below {{ usd plan.topUpVolumeMinimumUsd }} before tax gives you {{ number plan.topUpPerUsd }} credits per dollar. At {{ usd plan.topUpVolumeMinimumUsd }} or more, every dollar in that checkout buys {{ number plan.topUpVolumePerUsd }} credits. That lowers the cost per credit by {{ number 20 }}%. Usage rates stay the same. Automatic recharge stays off unless the Owner turns it on with a monthly spending limit.
 
 [All usage rates](https://docs.ohmyho.st/pricing) · [Worked cost example](/pricing/breakdown) · [Usage guide](https://docs.ohmyho.st/usage) · [Compare Vercel](/vs/vercel) · [Free Vercel and Supabase alternatives](/blog/free-vercel-supabase-alternatives-2026) · [Vercel and Supabase in one platform](/blog/all-in-one-vercel-supabase-alternatives)
