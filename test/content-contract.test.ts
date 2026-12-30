@@ -54,6 +54,7 @@ const DOCS_SLUGS = new Set([
   "post-quantum-security",
   "secrets",
   "environments",
+  "stored-versions",
   "migrations",
   "database",
   "database-grants",

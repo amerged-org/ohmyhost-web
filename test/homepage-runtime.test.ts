@@ -3,6 +3,61 @@ import { runInNewContext } from "node:vm";
 import { expect, it } from "vitest";
 import { MOBILE_THEME_SCRIPT } from "../src/generated-site-frame.js";
 
+it("marks the discount on the slider and shows the flag from $100", () => {
+  const home = readFileSync(
+    new URL("../public/pages/home.html", import.meta.url),
+    "utf8",
+  );
+  expect(home).toMatch(
+    /class="price-line">[^\n]*id="s-amt"[^\n]*<u>\/mo<\/u><\/div><span id="s-discount"><\/span>/u,
+  );
+  expect(home).toContain(
+    '<span>$100</span><span class="tier-discount">−20%</span>',
+  );
+  const script = Array.from(home.matchAll(/<script>([\s\S]*?)<\/script>/gu))
+    .map((match) => match[1])
+    .find((body) => body?.includes("getElementById('s-dial')"));
+  const attributes = new Map<string, string>();
+  const dial = Object.assign(new EventTarget(), {
+    value: 0,
+    setAttribute: (name: string, value: string) => attributes.set(name, value),
+  });
+  const amount = { textContent: "" };
+  const discount = { textContent: "" };
+  const credits = { textContent: "" };
+  const rate = { innerHTML: "", textContent: "" };
+  const elements: Record<string, unknown> = {
+    "s-dial": dial,
+    "s-amt": amount,
+    "s-cred": credits,
+    "s-rate": rate,
+    "s-discount": discount,
+    "s-auto": { addEventListener() {}, getAttribute: () => "false" },
+  };
+  runInNewContext(script ?? "", {
+    document: { getElementById: (id: string) => elements[id] },
+  });
+  const select = (step: number) => {
+    dial.value = step;
+    dial.dispatchEvent(new Event("input"));
+    return [amount.textContent, credits.textContent, discount.textContent];
+  };
+  const flag = "20% less per credit from $100";
+  expect(select(8)).toEqual(["$90", "9,000 credits", ""]);
+  expect(rate.textContent).toBe("100 credits per dollar on one top-up");
+  expect(select(9)).toEqual(["$100", "12,500 credits", flag]);
+  expect(rate.textContent).toBe("125 credits per dollar on one top-up");
+  expect(select(10)).toEqual(["$200", "25,000 credits", flag]);
+  expect(select(16)).toEqual(["$800", "100,000 credits", flag]);
+  expect(attributes.get("aria-valuetext")).toBe(
+    `$800 per month, 100,000 credits, ${flag}`,
+  );
+  expect(select(18)).toEqual(["$1,000", "125,000 credits", flag]);
+  expect(rate.innerHTML).toContain('href="/contact"');
+  expect(select(0)).toEqual(["$10", "1,000 credits", ""]);
+  expect(attributes.get("aria-valuetext")).toBe("$10 per month, 1,000 credits");
+});
+
 it("follows the mobile system theme and restores the desktop selection after resizing", () => {
   const systemLight = Object.assign(new EventTarget(), { matches: true });
   const mobileViewport = Object.assign(new EventTarget(), { matches: true });

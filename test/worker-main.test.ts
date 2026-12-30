@@ -143,6 +143,12 @@ describe("public entry and unassigned Free-host fallback", () => {
       '<span class="keep">Top-ups never expire</span>',
     );
     expect(paidCard).toContain("<li>1000 credits per month, no rollover</li>");
+    expect(paidCard.match(/uses credits/gu)).toHaveLength(1);
+    expect(paidCard).toMatch(
+      /<p class="plan-usage">uses credits<\/p>\s*<ul class="stag">/u,
+    );
+    expect(paidCard).toContain("<li>Email that sends</li>");
+    expect(paidCard).toContain("<li>More capacity when you need it</li>");
     expect(pricingSection).toContain(
       "Get 1000 credits each paid month; buy non-expiring top-ups on Free or Paid.",
     );
@@ -218,9 +224,6 @@ describe("public entry and unassigned Free-host fallback", () => {
       html.indexOf('<div class="slid up">'),
     );
     expect(pricing.match(/data-copy/gu)).toHaveLength(1);
-    expect(pricing).toContain(
-      "More capacity when you need it <em>uses credits</em>",
-    );
     expect(
       html.slice(html.indexOf("<nav>"), html.indexOf("</nav>")),
     ).not.toContain('href="#export"');

@@ -10,7 +10,7 @@ Credits arrive three ways:
 
 - Free grants {{ number plan.freeCredits }} credits per UTC month. They expire at the end of that month.
 - Paid costs {{ usd plan.paidUsd }} a month before tax and grants {{ number plan.paidCredits }} credits per paid period. Unused monthly credits expire at the end of their billing period without rollover. Verified sender mail needs Paid. A customer-owned domain needs Paid or, on Free, a project that shows the “Powered by ohmyho.st” flag; mail uses credits, and the domain uses none while the flag shows.
-- Top-ups never expire, and neither do automatic recharge, signup-bonus and referral credits: all one-time credits stay until you spend them, also after a downgrade to Free. Both Free and Paid workspaces can buy non-expiring top-ups (without unlocking Paid-only features), while only Paid workspaces can turn on automatic recharge. A purchase grants {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} credits per dollar for the part above that. Monthly credits are spent before top-ups.
+- Top-ups never expire, and neither do automatic recharge, signup-bonus and referral credits: all one-time credits stay until you spend them, also after a downgrade to Free. Both Free and Paid workspaces can buy non-expiring top-ups (without unlocking Paid-only features), while only Paid workspaces can turn on automatic recharge. A top-up of {{ usd plan.topUpVolumeMinimumUsd }} or more before tax gives you {{ number plan.topUpVolumePerUsd }} credits per dollar on the full purchase. Smaller top-ups give you {{ number plan.topUpPerUsd }} per dollar. The threshold applies to each checkout separately. Monthly credits are spent before top-ups.
 
 Every project draws from the organization's one balance. There is no per-project base fee and no project-count limit. A project may carry a monthly budget in continue mode (warn, keep going) or stop mode (reject new work past the line); a budget is a ceiling, not a second wallet. A zero balance starts a {{ number plan.graceDays }}-day grace period during which funded services keep running; after it, only unfunded services suspend, and data, export and buying credit stay available. Automatic recharge stays off unless the Owner turns it on.
 
@@ -22,7 +22,7 @@ How to read it: the Credits column is what you pay for the measured quantity, ro
 
 Browser PDF uses its own published rate and the provider's measured browser duration, including fractional milliseconds, with no flat document fee or additional general margin. Its admission rate stays with the call, including work that settles after a client timeout. Read the [Browser PDF guide](https://docs.ohmyho.st/browser-pdf) before enabling it.
 
-The build row deserves a closer look. It reads {{ rate build.sandbox.standard-3 }}, but the code does not store a per-second decimal. It stores the exact sandbox rational, {{ number unit.buildRateUnit dp=4 }} for every {{ number 175 }} build seconds, and prices each build from its measured seconds, rounded up to the full second. Sandbox start-up time is not billed. A deployment plan holds the build price before the build starts and releases what the build did not use. So 20 build minutes cost {{ credits unit.twentyBuildMinutes dp=6 }}, and the workloads below all use that figure.
+Build time costs {{ shortRate build.sandbox.standard-3 }}. We round each build up to a whole second and exclude sandbox start-up time. A deployment plan holds the build price before the build starts and releases what the build did not use. So 20 build minutes cost {{ credits unit.twentyBuildMinutes dp=6 }}, and the workloads below all use that figure.
 
 ## Where the credits go
 
@@ -87,7 +87,7 @@ Three things a pricing-showdown reader expects to pay for cost nothing here:
 Three things keep using credits while nobody visits:
 
 - Customer-uploaded files use their R2 storage and operation rates. Database disk and seven-day backups stay included while the database sleeps; there is no separate database-storage charge.
-- Each deployed script, about {{ credits unit.deployedScriptMonth }} a month. Every deployment stages one immutable script that stays for rollback until it is cleaned up or the project is deleted.
+- Each deployed script, about {{ credits unit.deployedScriptMonth }} a month. Every version that goes live stays stored for rollback until you [delete that version](https://docs.ohmyho.st/stored-versions) or the project.
 - A linked custom hostname, about {{ credits unit.customHostnameMonth }} a month, nothing while the project shows the “Powered by ohmyho.st” flag. It needs Paid or that flag on Free.
 
 Periodic SQL health checks keep idle compute awake. The agent reads database state through database_compute_get, which does not wake the database.
@@ -112,7 +112,7 @@ Railway for containers. Railway runs any container and bills CPU and memory by t
 
 ## How to read your own usage
 
-Ask the agent; whether you deploy from Claude Code or another MCP client, it has the tools. organization_usage_get returns the billed usage of the last 14 days by day, project and published meter, and each project's use this month, in microcredits (one credit is a million); older days are not kept. organization_credits_get returns the shared balance, any grace-period dates and the published rate cards. organization_account_get shows the effective plan, the monthly credits that expire at period end and the one-time credits (top-up, recharge, signup-bonus, referral) that never expire. project_budget_get reads a project's monthly ceiling and project_budget_set changes it, in continue or stop mode; the portal's Usage page edits the same setting.
+Ask your agent to show the last 14 days of charges by project and meter, then compare them with each project’s total for this month. One credit equals a million microcredits. For the balance, ask which credits expire at the end of the month or billing period, which stay available and when any grace period ends. The agent can also show the current rate card and the monthly limit for each project. You can change that limit with your agent or on the portal’s Usage page.
 
 Two things to know when reading a report. Posted usage lags measurement: Worker requests and CPU are posted once an hour, a few minutes after the hour ends, database hours about two hours after the hour ends, and storage, R2 requests, scripts and hostnames once a day, after the UTC day ends, so a fresh deploy that shows nothing has not cost nothing. And a project budget is a limit on that project, not a wallet; the credits still come from the organization's one balance.
 
@@ -130,15 +130,15 @@ Monthly credits do not roll over: the {{ number plan.freeCredits }} Free credits
 
 ### What does a project cost when nobody visits it?
 
-Only separately metered resources: customer files, retained deployed scripts at about {{ credits unit.deployedScriptMonth }} a month each, and a custom hostname if you linked one, with domain credits waived while the “Powered by ohmyho.st” flag shows. Database RAM stops charging after five idle minutes; allocated disk and seven-day backups remain included.
+Only separately metered resources: customer files, stored versions at about {{ credits unit.deployedScriptMonth }} a month each until you [delete them](https://docs.ohmyho.st/stored-versions), and a custom hostname if you linked one, with domain credits waived while the “Powered by ohmyho.st” flag shows. Database RAM stops charging after five idle minutes; allocated disk and seven-day backups remain included.
 
 ### Can I cap what one project spends?
 
-Yes. A project budget is a monthly ceiling in credits with two modes: continue keeps the project running past the line and warns, stop rejects new work past it. The agent sets it with project_budget_set and reads it back with project_budget_get. It is a limit, not a separate balance; every project still draws from the organization's one wallet.
+Yes. A project budget is a monthly ceiling in credits with two modes: continue keeps the project running past the line and warns, stop rejects new work past it. Ask your agent to set the limit and confirm the saved amount. It is a limit, not a separate balance; every project still draws from the organization's one wallet.
 
 ### Why is the build price a fraction?
 
-Because the sandbox is billed per second and the rate is kept exact. The published row is {{ rate build.sandbox.standard-3 }}; in code it is stored as {{ number unit.buildRateUnit dp=4 }} for every {{ number 175 }} seconds so no per-second decimal ever rounds. Twenty build minutes therefore cost {{ credits unit.twentyBuildMinutes dp=6 }}, the figure every table on this page uses.
+The rate card rounds the displayed price. We calculate the charge for the full build at the exact rate before rounding up to the next microcredit. Twenty build minutes therefore cost {{ credits unit.twentyBuildMinutes dp=6 }}, the figure every table on this page uses.
 
 {{ sources vercel supabase resend railway }}
 

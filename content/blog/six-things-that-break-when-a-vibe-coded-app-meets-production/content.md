@@ -94,7 +94,7 @@ export async function handleRequest(env: { API_SECRET?: string }) {
 
 Before running a build, your agent shows the deployment plan and build quote—reserving roughly {{ credits unit.buildReservation }} and settling actual build time at {{ shortRate build.sandbox.standard-3 }}. If a build fails, inspect the build logs via the [deployment troubleshooting skill](/skills/ohmyhost-troubleshoot-deployment/SKILL.md) before ripping out packages.
 
-After deployment, hard-reload deep routes directly in your browser rather than only checking `/`. Also prune stale rollback scripts periodically—each retained script version consumes about {{ credits unit.deployedScriptMonth }} per month while kept available for instant rollbacks.
+After deployment, hard-reload deep routes directly in your browser rather than only checking `/`. Also [delete old versions](https://docs.ohmyho.st/stored-versions) you no longer need: each stored version consumes about {{ credits unit.deployedScriptMonth }} per month while kept available for instant rollbacks.
 
 ## 6. Test real transactional email delivery
 

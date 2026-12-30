@@ -51,7 +51,7 @@ During setup, Cursor prompts only for choices the workspace lacks: browser sign-
 
 Projects expose Dev and Prod under `<three-words>.check.omh.st`. Dev returns HTTP `404` to anonymous visitors unless configured as public Dev at creation; owners share Dev via a non-expiring share link that can be rotated or revoked anytime. Promoting Dev copies the exact artifact to Prod without rebuilding and—when using isolated data—runs schema migrations without copying Dev rows into Prod ([Environments](https://docs.ohmyho.st/environments)).
 
-Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per month while active or staged for rollback. Custom domains on Prod require a Paid plan—or, on Free, enabling the "Powered by ohmyho.st" badge, which waives custom-hostname credits on both plans (otherwise about {{ credits unit.customHostnameMonth }} per month). Cursor outputs exact DNS records or configures Cloudflare DNS directly if authorized ([Domains](https://docs.ohmyho.st/domains)).
+Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per month while active or stored for rollback; you can [delete old versions](https://docs.ohmyho.st/stored-versions). Custom domains on Prod require a Paid plan—or, on Free, enabling the "Powered by ohmyho.st" badge, which waives custom-hostname credits on both plans (otherwise about {{ credits unit.customHostnameMonth }} per month). Cursor outputs exact DNS records or configures Cloudflare DNS directly if authorized ([Domains](https://docs.ohmyho.st/domains)).
 
 ## Safety controls
 
@@ -62,7 +62,7 @@ Each deployed script consumes about {{ credits unit.deployedScriptMonth }} per m
 
 ## How much it costs
 
-Free includes {{ number plan.freeCredits }} credits per UTC month; Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits and unlocks verified sender mail (and unbranded custom domains). Monthly credits expire at period end; both Free and Paid workspaces can buy non-expiring top-ups at {{ number plan.topUpPerUsd }} credits per dollar up to {{ usd 100 }} and {{ number plan.topUpPerUsdAbove100 }} per dollar above that (auto-recharge requires Paid and stays off unless enabled). All projects share one balance with zero per-project base fees:
+Free includes {{ number plan.freeCredits }} credits per UTC month; Paid costs {{ usd plan.paidUsd }} per month for {{ number plan.paidCredits }} credits and unlocks verified sender mail (and unbranded custom domains). Monthly credits expire at period end. Free and Paid workspaces can buy top-ups that never expire. A top-up of {{ usd plan.topUpVolumeMinimumUsd }} or more before tax gives you {{ number plan.topUpVolumePerUsd }} credits per dollar on the full purchase. Smaller top-ups give you {{ number plan.topUpPerUsd }} per dollar. Auto-recharge is optional and requires Paid. All projects share one balance with zero per-project base fees:
 
 {{ table workload.threeStaticSites }}
 

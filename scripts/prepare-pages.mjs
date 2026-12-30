@@ -86,10 +86,15 @@ await writeFile(
   `${directory}src/generated-mcp-tools.json`,
   `${JSON.stringify(mcpTools(), null, 2)}\n`,
 );
-const { credits, number, priceLine, priceWorkload } = await import(
+const { credits, number, priceLine, priceWorkload, usd } = await import(
   "../src/content/format.ts"
 );
 const { WORKLOADS } = await import("../src/content/sources.ts");
+const topUpThreshold = plans.topUpVolumeMinimumUsd;
+const topUpDiscount = Math.round(
+  (1 - plans.topUpPerUsd / plans.topUpVolumePerUsd) * 100,
+);
+const discountLabel = `${topUpDiscount}% less per credit from ${usd(topUpThreshold)}`;
 const smallAppCredits = Math.round(
   priceWorkload(WORKLOADS.smallApp).microcredits / 1_000_000,
 );
@@ -123,6 +128,10 @@ markdown.addRule("commandExample", {
     node.nodeName === "LABEL" &&
     node.parentElement.classList.contains("command-examples"),
   replacement: (label) => "\n\n### " + label + "\n\n",
+});
+markdown.addRule("topUpDiscount", {
+  filter: (node) => node.nodeName === "DIV" && node.classList.contains("ticks"),
+  replacement: () => `\n\n${discountLabel} on the full top-up before tax.\n\n`,
 });
 markdown.addRule("creditRates", {
   filter: (node) => node.nodeName === "DL" && node.classList.contains("worth"),
@@ -594,8 +603,14 @@ function applyApprovedHomepageChanges(html) {
       "Spend the credits on any app. Get 1000 credits each paid month; buy non-expiring top-ups on Free or Paid.",
     "<li>1000 fresh credits each month</li>":
       "<li>1000 credits per month, no rollover</li>",
-    "<li>Scales up on its own</li>":
-      "<li>More capacity when you need it <em>uses credits</em></li>",
+    // Fit the shared usage label in the existing gap so both plan lists stay aligned.
+    ".plan.on ul{":
+      ".plan-usage{margin-top:4px;font:11px/16px var(--mono);color:var(--muted-foreground)}\n  .plan.on ul{margin-top:2px;",
+    '<ul class="stag">\n        <li>All of that</li>':
+      '<p class="plan-usage">uses credits</p>\n      <ul class="stag">\n        <li>All of that</li>',
+    "<li>Email that sends <em>uses credits</em></li>":
+      "<li>Email that sends</li>",
+    "<li>Scales up on its own</li>": "<li>More capacity when you need it</li>",
     '<span class="sales">Bigger than this? Talk to us.</span>':
       '<a class="sales" href="/contact">Bigger than this? Talk to us.</a>',
     "Dev and prod, both included": "Test and live environments (Dev and Prod)",
@@ -659,9 +674,38 @@ function applyApprovedHomepageChanges(html) {
     "<span><h3>1 GB served</h3><u>40 credits</u></span>": `<div><dt>1M requests</dt><dd>${credits(priceLine("wfp.requests", 1_000_000), 0)}</dd></div>`,
     "<span><h3>a quiet month</h3><u>≈ 0 credits</u></span>":
       "<div><dt>Database disk and backups</dt><dd>included</dd></div>",
-    // The slider states the purchase rule of PRICING.md: more credits above USD 100, never a cheaper consumption rate.
-    ": '20% off above $100 — 125 credits per dollar';":
-      ": '125 credits per dollar above $100';",
+    // At the threshold the entire purchase qualifies, including the first pack.
+    ".slid .amount{": `.slid .price-line{display:flex;align-items:center;gap:12px}
+  #s-discount:empty{display:none}
+  #s-discount{padding:5px 16px 5px 10px;background:var(--primary);color:var(--primary-foreground);
+    border-radius:4px 0 0 4px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%);
+    font-size:12px;line-height:1.25;font-weight:500;text-align:center;text-wrap:pretty}
+  @media(max-width:540px){.slid .row{row-gap:6px}.slid .row>div:first-child{width:100%}}
+  .slid .amount{white-space:nowrap;`,
+    '<div class="amount"><span id="s-amt">$10</span><u>/mo</u></div>': `<div class="price-line"><div class="amount"><span id="s-amt">${usd(plans.paidUsd)}</span><u>/mo</u></div><span id="s-discount"></span></div>`,
+    "var credits = v<=100 ? v*100 : 10000 + (v-100)*125;": `var qualifies = v >= ${topUpThreshold};
+    var perDollar = qualifies ? ${plans.topUpVolumePerUsd} : ${plans.topUpPerUsd};
+    var credits = v * perDollar;
+    var discount = qualifies ? '${discountLabel}' : '';
+    document.getElementById('s-discount').textContent=discount;
+    dial.setAttribute('aria-valuetext',"$"+f(v)+' per month, '+f(credits)+' credits'+(discount ? ', '+discount : ''));`,
+    "rate.textContent = v<=100 ? '100 credits per dollar'\n                                : '20% off above $100 — 125 credits per dollar';":
+      "rate.textContent = perDollar + ' credits per dollar on one top-up';",
+    '<div class="rate" id="s-rate">100 credits per dollar</div>': `<div class="rate" id="s-rate">${plans.topUpPerUsd} credits per dollar on one top-up</div>`,
+    // The threshold is the middle stop (9 of 18). Keep its tick centered under the thumb.
+    ".slid .rate{font-size:12px;color:var(--subtle);":
+      ".slid .rate{font-size:12px;color:var(--muted-foreground);",
+    "background:transparent;cursor:grab;margin-top:16px;display:block}":
+      "background:linear-gradient(var(--muted-foreground),var(--muted-foreground)) center/1px 11px no-repeat;cursor:grab;margin-top:16px;display:block}",
+    "height:3px;background:var(--border-strong);border-radius:2px}":
+      "height:3px;background:linear-gradient(to right,var(--border-strong) 50%,var(--muted-foreground) 50%);border-radius:2px}",
+    ".ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;\n    color:var(--subtle);margin-top:2px}": `.ticks{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    color:var(--muted-foreground);font:11px/20px var(--mono);margin-top:2px}
+  .ticks span:last-child{text-align:right}
+  .ticks .tier-discount{position:absolute;left:75%;transform:translateX(-50%);padding:0 6px;
+    color:var(--foreground);background:var(--muted);border:1px solid var(--border);border-radius:5px;line-height:16px}`,
+    'aria-label="Monthly credits"': `aria-label="Monthly credits" aria-description="${discountLabel} on a single top-up before tax."`,
+    '<div class="ticks"><span>$10</span><span>$100</span><span>$1000</span></div>': `<div class="ticks" aria-hidden="true"><span>${usd(plans.paidUsd)}</span><span>${usd(topUpThreshold)}</span><span class="tier-discount">−${topUpDiscount}%</span><span>${usd(1000)}</span></div>`,
     "autotext.textContent='On. Every $10 of credits after this costs 10% less. Refills $'+f(v)+' when you drop below 10%.';":
       "autotext.textContent='On. Refills 1,000 credits for $9 when you drop below 100 credits.';",
     ": 'On. Every $10 of credits after this costs 10% less. Refills $'+f(steps[+dial.value])+' when you drop below 10%.';":
