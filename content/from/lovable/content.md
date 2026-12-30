@@ -99,7 +99,7 @@ Choose either the managed Better Auth bridge (which requires managed Postgres an
 6. **Deploy to Dev.** The agent creates or reuses a project (US default or EU, chosen once at creation at identical pricing), links the repo or saves managed source, and builds Dev behind a private reusable share link.
 7. **Verify auth and deep routes.** Sign in with Google or email on Dev, load a protected route, hard-reload it, test a deep link, and log out.
 8. **Promote to Prod.** Promote the exact verified Dev build artifact to Prod without rebuilding; isolated data mode keeps Prod rows untouched by Dev tests.
-9. **Attach a custom domain.** Once Prod passes checks, configure the DNS CNAME and validation records (waiving custom-hostname credits on Free or Paid if you enable the "Powered by ohmyho.st" badge), add the custom domain to Supabase Redirect URLs, and re-verify login ([Domains](https://docs.ohmyho.st/domains)).
+9. **Attach a custom domain.** Once Prod passes checks, configure the DNS records (a CNAME and validation records, or A records for a main domain whose DNS provider refuses a CNAME) (waiving custom-hostname credits on Free or Paid if you enable the "Powered by ohmyho.st" badge), add the custom domain to Supabase Redirect URLs, and re-verify login ([Domains](https://docs.ohmyho.st/domains)).
 
 These steps map directly to [Getting Started](/skills/ohmyhost-get-started/SKILL.md), [Deploy](/skills/ohmyhost-deploy/SKILL.md), and [Domains and Email](/skills/ohmyhost-domains-and-mail/SKILL.md).
 
