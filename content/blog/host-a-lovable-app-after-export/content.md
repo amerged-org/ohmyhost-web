@@ -127,7 +127,7 @@ Hold off on DNS changes until Prod is verified. A custom domain attaches to the 
 
 Custom domains require a Paid plan, or a Free plan with the `Powered by ohmyho.st` banner enabled (which waives domain credits on both plans). Without the banner, a linked custom hostname costs about {{ credits unit.customHostnameMonth dp=0 }} per month. Decide whether to keep the banner before provisioning the hostname.
 
-If your DNS is on Cloudflare, your agent can guide the authorized setup or print the exact records for another provider: usually a `CNAME` and `TXT` records. If your provider refuses a `CNAME` at your main domain, such as `example.com`, your agent gives you `A` records instead. Warn your agent if the domain already serves live traffic so DNS updates wait for your explicit cutover sign-off.
+If your DNS is on Cloudflare, your agent can guide the authorized setup or print the exact records for another provider: usually a `CNAME` and `TXT` records. If your provider refuses a `CNAME` at your main domain, such as `example.com`, your agent gives you `A` records instead. In that case, disconnect the domain at Lovable as soon as these records are in place, because Lovable [keeps it until then](https://docs.ohmyho.st/domains#your-previous-host-still-holds-the-domain). Warn your agent if the domain already serves live traffic so DNS updates wait for your explicit cutover sign-off.
 
 Managed transactional email requires a Paid plan and a verified sender domain; attaching a web domain does not enable mail. There is no monthly fee per sender domain, and sending costs about {{ credits unit.thousandMailRecipients dp=0 }} per thousand recipients. Tell your agent if you already use the domain for company inboxes so existing `MX` records remain untouched.
 
