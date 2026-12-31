@@ -86,7 +86,7 @@ Keep Resend as-is if you prefer, or switch low-volume transactional mail onto oh
 2. **Create or reuse the project.** Pick US or EU once for a new project, choose shared or isolated Dev/Prod data, and link an authorized GitHub repository or save managed source snapshots.
 3. **Plan, set secrets, and build Dev.** Review the deployment plan and build reservation, pipe private secrets through local stdin commands (or the remote portal prompt—never in chat), and start the Dev build.
 4. **Verify Dev and promote.** Open the protected Dev environment using its reusable share link, test login and real database reads/writes, and promote the tested artifact to Prod without rebuilding.
-5. **Attach DNS and mail, then retire old plans.** Plan and apply your custom domain ([Domains](https://docs.ohmyho.st/domains)) and optional verified sender subdomain ([Email](https://docs.ohmyho.st/email)), then cancel Vercel Pro once production traffic is verified.
+5. **Attach DNS and mail, then retire old plans.** Plan and apply your custom domain, with a CNAME or, for a main domain whose DNS provider refuses one, with A records ([Domains](https://docs.ohmyho.st/domains#connect-your-main-domain)) and optional verified sender subdomain ([Email](https://docs.ohmyho.st/email)), then cancel Vercel Pro once production traffic is verified.
 
 ## FAQ
 
