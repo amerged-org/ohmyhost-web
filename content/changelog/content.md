@@ -2,6 +2,10 @@
 
 What changed on ohmyho.st, newest first. Your agent reads the changes that affect your app by itself: [Updates for your app](https://docs.ohmyho.st/app-updates).
 
+## January 1, 2027 (0.1.134)
+
+- **Check a local app before its first deployment.** Your local agent now checks Node.js, sign-in, the workspace and your app configuration before creating the project or uploading the first version. To [run the check yourself](https://docs.ohmyho.st/cli#check-a-first-deployment), use `ohmyhost doctor --first-deploy --json` in the repository. It tells you what to fix and leaves your files alone.
+
 ## December 31, 2026 (0.1.133)
 
 - **Saving files on Windows.** Some versions of Node.js on Windows can make unchanged files look like they changed during a save. The CLI and local MCP server now recognize this problem and explain how to fix it. [Check which Node.js version your agent uses](https://docs.ohmyho.st/cli#saving-files-on-windows), update it to a current LTS release and restart the agent before saving again.
